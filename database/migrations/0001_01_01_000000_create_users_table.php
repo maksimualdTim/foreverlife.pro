@@ -30,6 +30,8 @@ return new class extends Migration
             $table->string('status', 20)->default('pending');
             $table->string('role', 20)->default('partner');
 
+            $table->string('market', 2);
+
             $table->timestampTz('phone_verified_at')->nullable();
             $table->timestampTz('activated_at')->nullable();
 
@@ -43,12 +45,12 @@ return new class extends Migration
             $table->softDeletesTz();
 
             $table->unique(
-                'public_id',
+                ['public_id', 'market'],
                 'users_public_id_unique',
             );
 
             $table->unique(
-                'phone',
+                ['phone', 'market'],
                 'users_phone_unique',
             );
 

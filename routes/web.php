@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\LedgerTransactionController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Office\BalanceController;
 use App\Http\Controllers\Office\NotificationController;
 use App\Http\Controllers\Office\PersonalPartnersController;
 use App\Http\Controllers\Office\SettingsController;
@@ -9,19 +11,40 @@ use App\Http\Controllers\Office\TreeController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::middleware('guest')->group(function () {
-    Route::get(
-        '/login',
-        [LoginController::class, 'create'],
-    )->name('login');
+Route::middleware('guest')
+    ->group(function (): void {
+        Route::get(
+            '/login',
+            [
+                LoginController::class,
+                'create',
+            ],
+        )->name('login');
 
-    Route::post(
-        '/login',
-        [LoginController::class, 'store'],
-    )
-        ->middleware('throttle:6,1')
-        ->name('login.store');
-});
+        Route::post(
+            '/login',
+            [
+                LoginController::class,
+                'store',
+            ],
+        )->name('login.store');
+
+        Route::get(
+            '/login/branch',
+            [
+                LoginController::class,
+                'branch',
+            ],
+        )->name('login.branch');
+
+        Route::post(
+            '/login/branch',
+            [
+                LoginController::class,
+                'selectBranch',
+            ],
+        )->name('login.branch.store');
+    });
 
 Route::middleware('auth')->group(function () {
     Route::get('/office', function () {
@@ -151,4 +174,16 @@ Route::middleware('auth')->group(function () {
         ->name(
             'office.settings.password',
         );
+
+    Route::get(
+        '/office/balance',
+        BalanceController::class,
+    )->name('office.balance');
+    Route::get(
+        '/api/v1/ledger/transactions',
+        [
+            LedgerTransactionController::class,
+            'index',
+        ],
+    )->name('api.ledger.transactions.index');
 });

@@ -16,8 +16,7 @@ class SettingsController extends Controller
 {
     public function __construct(
         private readonly ChangePasswordService $changePasswordService,
-    ) {
-    }
+    ) {}
 
     public function index(): Response
     {
@@ -35,16 +34,13 @@ class SettingsController extends Controller
         $result =
             $this->changePasswordService
                 ->change(
-                    user:
-                        $request->user(),
+                    user: $request->user(),
 
-                    currentPassword:
-                        $validated[
+                    currentPassword: $validated[
                             'current_password'
                         ],
 
-                    newPassword:
-                        $validated[
+                    newPassword: $validated[
                             'new_password'
                         ],
                 );
@@ -56,11 +52,9 @@ class SettingsController extends Controller
         ) {
             return response()->json(
                 [
-                    'code' =>
-                        $result->value,
+                    'code' => $result->value,
 
-                    'message' =>
-                        'Current password is invalid.',
+                    'message' => 'Current password is invalid.',
                 ],
                 422,
             );
@@ -73,11 +67,9 @@ class SettingsController extends Controller
         ) {
             return response()->json(
                 [
-                    'code' =>
-                        $result->value,
+                    'code' => $result->value,
 
-                    'message' =>
-                        'New password must differ from current password.',
+                    'message' => 'New password must differ from current password.',
                 ],
                 422,
             );

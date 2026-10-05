@@ -13,4 +13,6 @@ enum LoginResult: string
     case AccountNotActive = 'ACCOUNT_NOT_ACTIVE';
 
     case AccountBlocked = 'ACCOUNT_BLOCKED';
+
+    case BranchSelectionRequired = 'branch_selection_required';
 }

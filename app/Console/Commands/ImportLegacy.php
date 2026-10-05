@@ -8,9 +8,9 @@ use App\Services\Migration\LegacyImporter;
 use Illuminate\Console\Command;
 use Throwable;
 
-class ImportLegacyUz extends Command
+class ImportLegacy extends Command
 {
-    protected $signature = 'legacy:import-uz';
+    protected $signature = 'legacy:import';
 
     protected $description =
         'Import users, sponsors, ranks, binary tree and volumes from legacy UZ database';

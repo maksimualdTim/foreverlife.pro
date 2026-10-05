@@ -12,11 +12,9 @@ use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Throwable;
 
-class LegacyImporter
+final class LegacyImporter
 {
     private const LEGACY_PARTNER_GROUP = 1;
-
-    private Connection $legacy;
 
     private Connection $target;
 
@@ -24,7 +22,6 @@ class LegacyImporter
 
     public function __construct()
     {
-        $this->legacy = DB::connection('legacy_uz');
         $this->target = DB::connection('pgsql');
 
         $this->logger = static function (): void {
@@ -32,45 +29,116 @@ class LegacyImporter
         };
     }
 
+    /**
+     * @return array<int, LegacySource>
+     */
+    private function sources(): array
+    {
+        return [
+            new LegacySource(
+                market: 'UZ',
+                connection: 'legacy_uz',
+            ),
+
+            new LegacySource(
+                market: 'KZ',
+                connection: 'legacy_kz',
+            ),
+        ];
+    }
+
     public function run(
         ?callable $logger = null,
     ): array {
         if ($logger !== null) {
-            $this->logger = Closure::fromCallable($logger);
+            $this->logger = Closure::fromCallable(
+                $logger,
+            );
         }
 
-        $this->log('Loading legacy packages...');
+        /*
+         * Сначала загружаем обе legacy базы.
+         *
+         * Target transaction пока не открываем, чтобы
+         * не держать PostgreSQL transaction во время
+         * чтения MySQL.
+         */
+        $datasets = [];
 
-        $packages = $this->loadPackages();
+        foreach ($this->sources() as $source) {
+            $legacy = DB::connection(
+                $source->connection,
+            );
 
-        $this->log(
-            sprintf(
-                'Loaded %d legacy packages.',
-                count($packages),
-            ),
-        );
+            $this->log(
+                sprintf(
+                    '[%s] Loading legacy packages...',
+                    $source->market,
+                ),
+            );
 
-        $this->log('Loading legacy users...');
+            $packages = $this->loadPackages(
+                $legacy,
+                $source,
+            );
 
-        $users = $this->loadUsers();
+            $this->log(
+                sprintf(
+                    '[%s] Loaded %d legacy packages.',
+                    $source->market,
+                    count($packages),
+                ),
+            );
 
-        $this->log(
-            sprintf(
-                'Loaded %d legacy users.',
-                count($users),
-            ),
-        );
+            $this->log(
+                sprintf(
+                    '[%s] Loading legacy users...',
+                    $source->market,
+                ),
+            );
 
-        $this->log('Loading legacy ranks...');
+            $users = $this->loadUsers(
+                $legacy,
+                $source,
+            );
 
-        $ranks = $this->loadRanks();
+            $this->log(
+                sprintf(
+                    '[%s] Loaded %d legacy users.',
+                    $source->market,
+                    count($users),
+                ),
+            );
 
-        $this->log(
-            sprintf(
-                'Loaded %d legacy ranks.',
-                count($ranks),
-            ),
-        );
+            $this->log(
+                sprintf(
+                    '[%s] Loading legacy ranks...',
+                    $source->market,
+                ),
+            );
+
+            $ranks = $this->loadRanks(
+                $legacy,
+                $source,
+            );
+
+            $this->log(
+                sprintf(
+                    '[%s] Loaded %d legacy ranks.',
+                    $source->market,
+                    count($ranks),
+                ),
+            );
+
+            $datasets[] = [
+                'source' => $source,
+                'packages' => $packages,
+                'users' => $users,
+                'ranks' => $ranks,
+            ];
+        }
+
+        $marketReports = [];
 
         $this->target->beginTransaction();
 
@@ -82,47 +150,119 @@ class LegacyImporter
                 'SET TRANSACTION ISOLATION LEVEL SERIALIZABLE',
             );
 
+            /*
+             * Проверяем target только один раз.
+             *
+             * После импорта UZ target уже, естественно,
+             * не будет пустым, поэтому нельзя делать это
+             * внутри importSource().
+             */
             $this->ensureTargetEmpty();
 
-            $this->log('Importing users...');
+            foreach ($datasets as $dataset) {
+                /** @var LegacySource $source */
+                $source = $dataset['source'];
 
-            $mapping = $this->importUsers(
-                $users,
-            );
+                /** @var array $users */
+                $users = $dataset['users'];
 
-            $this->log('Importing sponsors...');
+                /** @var array $packages */
+                $packages = $dataset['packages'];
 
-            $this->importSponsors(
-                $users,
-                $mapping,
-            );
+                /** @var array $ranks */
+                $ranks = $dataset['ranks'];
 
-            $this->log('Importing ranks...');
+                $this->log(
+                    sprintf(
+                        '[%s] Importing users...',
+                        $source->market,
+                    ),
+                );
 
-            $this->importRanks(
-                $ranks,
-                $mapping,
-            );
+                /*
+                 * Этот mapping намеренно локален для source.
+                 *
+                 * Поэтому KZ ref/chap/ong никогда не смогут
+                 * разрешиться через UZ пользователя.
+                 *
+                 * key => target users.id
+                 */
+                $mapping = $this->importUsers(
+                    $source,
+                    $users,
+                );
 
-            $this->log('Building binary tree...');
+                $this->log(
+                    sprintf(
+                        '[%s] Importing sponsors...',
+                        $source->market,
+                    ),
+                );
 
-            $nodes = $this->buildTree(
-                $users,
-                $mapping,
-                $packages,
-            );
+                $this->importSponsors(
+                    $source,
+                    $users,
+                    $mapping,
+                );
 
-            $this->log('Calculating upgrade volumes...');
+                $this->log(
+                    sprintf(
+                        '[%s] Importing ranks...',
+                        $source->market,
+                    ),
+                );
 
-            $this->calculateVolumes(
-                $nodes,
-            );
+                $this->importRanks(
+                    $source,
+                    $ranks,
+                    $mapping,
+                );
 
-            $this->log('Persisting binary tree...');
+                $this->log(
+                    sprintf(
+                        '[%s] Building binary tree...',
+                        $source->market,
+                    ),
+                );
 
-            $this->persistTree(
-                $nodes,
-            );
+                $nodes = $this->buildTree(
+                    $source,
+                    $users,
+                    $mapping,
+                    $packages,
+                );
+
+                $this->log(
+                    sprintf(
+                        '[%s] Calculating upgrade volumes...',
+                        $source->market,
+                    ),
+                );
+
+                $this->calculateVolumes(
+                    $source,
+                    $nodes,
+                );
+
+                $this->log(
+                    sprintf(
+                        '[%s] Persisting binary tree...',
+                        $source->market,
+                    ),
+                );
+
+                $this->persistTree(
+                    $source,
+                    $nodes,
+                );
+
+                $marketReports[$source->market] =
+                    $this->buildReport(
+                        $source,
+                        $users,
+                        $nodes,
+                    );
+            }
 
             $this->target->commit();
         } catch (Throwable $e) {
@@ -131,15 +271,16 @@ class LegacyImporter
             throw $e;
         }
 
-        return $this->buildReport(
-            $users,
-            $nodes,
+        return $this->buildTotalReport(
+            $marketReports,
         );
     }
 
-    private function loadPackages(): array
-    {
-        $rows = $this->legacy->select(
+    private function loadPackages(
+        Connection $legacy,
+        LegacySource $source,
+    ): array {
+        $rows = $legacy->select(
             <<<'SQL'
             SELECT
                 id,
@@ -155,7 +296,8 @@ class LegacyImporter
             $volume = $this->decimal(
                 (string) $row->volume,
                 sprintf(
-                    'package_id=%d',
+                    '[%s] package_id=%d',
+                    $source->market,
                     $row->id,
                 ),
             );
@@ -167,7 +309,8 @@ class LegacyImporter
             ) {
                 throw new RuntimeException(
                     sprintf(
-                        'Negative package volume: package_id=%d volume=%s',
+                        '[%s] Negative package volume: package_id=%d volume=%s',
+                        $source->market,
                         $row->id,
                         $volume,
                     ),
@@ -184,9 +327,11 @@ class LegacyImporter
         return $packages;
     }
 
-    private function loadUsers(): array
-    {
-        $rows = $this->legacy->select(
+    private function loadUsers(
+        Connection $legacy,
+        LegacySource $source,
+    ): array {
+        $rows = $legacy->select(
             <<<'SQL'
             SELECT
                 id,
@@ -246,17 +391,25 @@ class LegacyImporter
             if ($key <= 0) {
                 throw new RuntimeException(
                     sprintf(
-                        'Legacy user has invalid key: id=%d key=%d',
+                        '[%s] Legacy user has invalid key: id=%d key=%d',
+                        $source->market,
                         $row->id,
                         $key,
                     ),
                 );
             }
 
+            /*
+             * Duplicate key внутри ОДНОЙ страны запрещён.
+             *
+             * Но одинаковый key между UZ и KZ разрешён,
+             * потому что loadUsers() вызывается отдельно.
+             */
             if (isset($seenKeys[$key])) {
                 throw new RuntimeException(
                     sprintf(
-                        'Duplicate legacy key=%d users=%d,%d',
+                        '[%s] Duplicate legacy key=%d users=%d,%d',
+                        $source->market,
                         $key,
                         $seenKeys[$key],
                         $row->id,
@@ -299,7 +452,8 @@ class LegacyImporter
                 'balance' => $this->decimal(
                     (string) $row->balance,
                     sprintf(
-                        'balance user_key=%d',
+                        '[%s] balance user_key=%d',
+                        $source->market,
                         $key,
                     ),
                 ),
@@ -313,9 +467,11 @@ class LegacyImporter
                 ),
 
                 'consumed_volume_without_upgrade' => $this->decimal(
-                    (string) $row->consumed_volume_without_upgrade,
+                    (string) $row
+                        ->consumed_volume_without_upgrade,
                     sprintf(
-                        'consumed volume user_key=%d',
+                        '[%s] consumed volume user_key=%d',
+                        $source->market,
                         $key,
                     ),
                 ),
@@ -329,9 +485,11 @@ class LegacyImporter
         return $users;
     }
 
-    private function loadRanks(): array
-    {
-        $rows = $this->legacy->select(
+    private function loadRanks(
+        Connection $legacy,
+        LegacySource $source,
+    ): array {
+        $rows = $legacy->select(
             <<<'SQL'
             SELECT
                 ranked.user_key,
@@ -374,7 +532,8 @@ class LegacyImporter
             ) {
                 throw new RuntimeException(
                     sprintf(
-                        'Invalid legacy rank: user_key=%d rank=%d',
+                        '[%s] Invalid legacy rank: user_key=%d rank=%d',
+                        $source->market,
                         $row->user_key,
                         $rank,
                     ),
@@ -393,7 +552,13 @@ class LegacyImporter
         return $ranks;
     }
 
+    /**
+     * @return array<int, int>
+     *
+     * legacy key => target users.id
+     */
     private function importUsers(
+        LegacySource $source,
         array $users,
     ): array {
         $mapping = [];
@@ -408,7 +573,8 @@ class LegacyImporter
             if (strlen($publicId) > 8) {
                 throw new RuntimeException(
                     sprintf(
-                        'Legacy public ID exceeds VARCHAR(8): key=%d',
+                        '[%s] Legacy public ID exceeds VARCHAR(8): key=%d',
+                        $source->market,
                         $user['key'],
                     ),
                 );
@@ -423,8 +589,13 @@ class LegacyImporter
                     $user['registered_at'],
                 );
 
+            $phone = $this->legacyPhone(
+                $user['phone'],
+            );
+
             /*
              * IMPORTANT:
+             *
              * Query Builder is intentional here.
              *
              * Do not use User::create(), otherwise the
@@ -434,19 +605,22 @@ class LegacyImporter
                 ->table('users')
                 ->insertGetId(
                     [
+                        'market' => $source->market,
+
                         'public_id' => $publicId,
 
                         'first_name' => $user['first_name'],
 
                         'last_name' => $user['last_name'],
 
-                        'phone' => '+'.$user['phone'],
+                        'phone' => $phone,
 
                         'password' => $this->legacyPasswordHash(
                             $user['password_hash'],
                         ),
 
                         'role' => $role,
+
                         'status' => $status,
 
                         /*
@@ -468,14 +642,48 @@ class LegacyImporter
                     'id',
                 );
 
-            $mapping[$user['key']] =
+            $targetUserId =
                 (int) $targetUserId;
+
+            /*
+             * Persist legacy -> new mapping.
+             *
+             * Нужен не только для дерева, но и позже для:
+             *
+             * - summs.user
+             * - summs.ank
+             * - cp_user_id
+             * - purchases
+             * - bonus history
+             * - прочих legacy references
+             */
+            $this->target
+                ->table('legacy_user_mappings')
+                ->insert([
+                    'market' => $source->market,
+
+                    'legacy_user_id' => $user['id'],
+
+                    'legacy_key' => $user['key'],
+
+                    'user_id' => $targetUserId,
+
+                    'created_at' => CarbonImmutable::now(),
+                ]);
+
+            /*
+             * Этот mapping нужен только для текущей
+             * страны и текущего запуска buildTree().
+             */
+            $mapping[$user['key']] =
+                $targetUserId;
         }
 
         return $mapping;
     }
 
     private function importSponsors(
+        LegacySource $source,
         array $users,
         array $mapping,
     ): void {
@@ -494,12 +702,21 @@ class LegacyImporter
             if ($userId === null) {
                 throw new RuntimeException(
                     sprintf(
-                        'User mapping not found: key=%d',
+                        '[%s] User mapping not found: key=%d',
+                        $source->market,
                         $user['key'],
                     ),
                 );
             }
 
+            /*
+             * IMPORTANT:
+             *
+             * Sponsor ищется ТОЛЬКО в mapping текущей
+             * страны.
+             *
+             * Никакого fallback в другую страну.
+             */
             $sponsorId =
                 $mapping[$sponsorKey]
                 ?? null;
@@ -507,7 +724,8 @@ class LegacyImporter
             if ($sponsorId === null) {
                 throw new RuntimeException(
                     sprintf(
-                        'Sponsor mapping not found: user_key=%d sponsor_key=%d',
+                        '[%s] Sponsor mapping not found: user_key=%d sponsor_key=%d',
+                        $source->market,
                         $user['key'],
                         $sponsorKey,
                     ),
@@ -517,7 +735,8 @@ class LegacyImporter
             if ($userId === $sponsorId) {
                 throw new RuntimeException(
                     sprintf(
-                        'User references itself as sponsor: key=%d',
+                        '[%s] User references itself as sponsor: key=%d',
+                        $source->market,
                         $user['key'],
                     ),
                 );
@@ -528,13 +747,15 @@ class LegacyImporter
                 ->where('id', $userId)
                 ->update([
                     'sponsor_id' => $sponsorId,
+
                     'updated_at' => CarbonImmutable::now(),
                 ]);
 
             if ($affected !== 1) {
                 throw new RuntimeException(
                     sprintf(
-                        'Unexpected sponsor update count: user_key=%d rows=%d',
+                        '[%s] Unexpected sponsor update count: user_key=%d rows=%d',
+                        $source->market,
                         $user['key'],
                         $affected,
                     ),
@@ -544,6 +765,7 @@ class LegacyImporter
     }
 
     private function importRanks(
+        LegacySource $source,
         array $ranks,
         array $mapping,
     ): void {
@@ -555,7 +777,8 @@ class LegacyImporter
             if ($userId === null) {
                 throw new RuntimeException(
                     sprintf(
-                        'User mapping not found for rank: legacy_key=%d',
+                        '[%s] User mapping not found for rank: legacy_key=%d',
+                        $source->market,
                         $rank['user_key'],
                     ),
                 );
@@ -578,6 +801,7 @@ class LegacyImporter
     }
 
     private function buildTree(
+        LegacySource $source,
         array $users,
         array $mapping,
         array $packages,
@@ -599,7 +823,8 @@ class LegacyImporter
             if ($targetUserId === null) {
                 throw new RuntimeException(
                     sprintf(
-                        'Target user mapping not found: legacy_key=%d',
+                        '[%s] Target user mapping not found: legacy_key=%d',
+                        $source->market,
                         $user['key'],
                     ),
                 );
@@ -616,7 +841,8 @@ class LegacyImporter
                 if ($package === null) {
                     throw new RuntimeException(
                         sprintf(
-                            'Package not found: user_key=%d vip=%d',
+                            '[%s] Package not found: user_key=%d vip=%d',
+                            $source->market,
                             $user['key'],
                             $user['vip_id'],
                         ),
@@ -627,12 +853,19 @@ class LegacyImporter
                     $package['volume'];
             }
 
+            /*
+             * nodes индексируется legacy key ТОЛЬКО
+             * внутри текущего source.
+             *
+             * Поэтому одинаковый key в UZ/KZ не мешает.
+             */
             $nodes[$user['key']] = [
                 'legacy' => $user,
 
                 'target_user_id' => $targetUserId,
 
                 'parent_key' => 0,
+
                 'position' => null,
 
                 'own_upgrade_volume' => $ownVolume,
@@ -650,6 +883,7 @@ class LegacyImporter
 
             if ($legacy['left_key'] > 0) {
                 $this->attachChild(
+                    $source,
                     $nodes,
                     $key,
                     $legacy['left_key'],
@@ -659,6 +893,7 @@ class LegacyImporter
 
             if ($legacy['right_key'] > 0) {
                 $this->attachChild(
+                    $source,
                     $nodes,
                     $key,
                     $legacy['right_key'],
@@ -671,6 +906,7 @@ class LegacyImporter
     }
 
     private function attachChild(
+        LegacySource $source,
         array &$nodes,
         int $parentKey,
         int $childKey,
@@ -679,17 +915,25 @@ class LegacyImporter
         if ($parentKey === $childKey) {
             throw new RuntimeException(
                 sprintf(
-                    'Self reference: user_key=%d position=%s',
+                    '[%s] Self reference: user_key=%d position=%s',
+                    $source->market,
                     $parentKey,
                     $position,
                 ),
             );
         }
 
+        /*
+         * Если KZ ссылается на key, которого нет в KZ,
+         * здесь будет ошибка.
+         *
+         * Мы НИКОГДА не ищем его в UZ.
+         */
         if (! isset($nodes[$childKey])) {
             throw new RuntimeException(
                 sprintf(
-                    'Binary child not found: parent_key=%d child_key=%d position=%s',
+                    '[%s] Binary child not found: parent_key=%d child_key=%d position=%s',
+                    $source->market,
                     $parentKey,
                     $childKey,
                     $position,
@@ -703,7 +947,8 @@ class LegacyImporter
         ) {
             throw new RuntimeException(
                 sprintf(
-                    'Binary node has multiple parents: child_key=%d existing_parent=%d new_parent=%d',
+                    '[%s] Binary node has multiple parents: child_key=%d existing_parent=%d new_parent=%d',
+                    $source->market,
                     $childKey,
                     $nodes[$childKey]['parent_key'],
                     $parentKey,
@@ -719,6 +964,7 @@ class LegacyImporter
     }
 
     private function calculateVolumes(
+        LegacySource $source,
         array &$nodes,
     ): void {
         /*
@@ -730,6 +976,7 @@ class LegacyImporter
 
         foreach (array_keys($nodes) as $key) {
             $this->calculateNodeVolume(
+                $source,
                 $key,
                 $nodes,
                 $state,
@@ -738,6 +985,7 @@ class LegacyImporter
     }
 
     private function calculateNodeVolume(
+        LegacySource $source,
         int $key,
         array &$nodes,
         array &$state,
@@ -745,7 +993,8 @@ class LegacyImporter
         if (! isset($nodes[$key])) {
             throw new RuntimeException(
                 sprintf(
-                    'Tree node not found: key=%d',
+                    '[%s] Tree node not found: key=%d',
+                    $source->market,
                     $key,
                 ),
             );
@@ -757,7 +1006,8 @@ class LegacyImporter
         if ($currentState === 1) {
             throw new RuntimeException(
                 sprintf(
-                    'Cycle detected at user_key=%d',
+                    '[%s] Cycle detected at user_key=%d',
+                    $source->market,
                     $key,
                 ),
             );
@@ -783,6 +1033,7 @@ class LegacyImporter
         if ($legacy['left_key'] > 0) {
             $leftVolume =
                 $this->calculateNodeVolume(
+                    $source,
                     $legacy['left_key'],
                     $nodes,
                     $state,
@@ -792,6 +1043,7 @@ class LegacyImporter
         if ($legacy['right_key'] > 0) {
             $rightVolume =
                 $this->calculateNodeVolume(
+                    $source,
                     $legacy['right_key'],
                     $nodes,
                     $state,
@@ -821,11 +1073,14 @@ class LegacyImporter
     }
 
     private function persistTree(
+        LegacySource $source,
         array $nodes,
     ): void {
         /*
          * First create every node without parent.
-         * This guarantees referenced parent rows exist.
+         *
+         * UZ и KZ users имеют разные target user_id,
+         * поэтому PK user_id не конфликтует.
          */
         $rows = [];
 
@@ -858,7 +1113,8 @@ class LegacyImporter
             if ($parent === null) {
                 throw new RuntimeException(
                     sprintf(
-                        'Parent node not found: child_key=%d parent_key=%d',
+                        '[%s] Parent node not found: child_key=%d parent_key=%d',
+                        $source->market,
                         $node['legacy']['key'],
                         $node['parent_key'],
                     ),
@@ -882,7 +1138,8 @@ class LegacyImporter
             if ($affected !== 1) {
                 throw new RuntimeException(
                     sprintf(
-                        'Unexpected binary node update count: child_key=%d rows=%d',
+                        '[%s] Unexpected binary node update count: child_key=%d rows=%d',
+                        $source->market,
                         $node['legacy']['key'],
                         $affected,
                     ),
@@ -920,7 +1177,10 @@ class LegacyImporter
         }
 
         foreach (
-            array_chunk($volumes, 1000) as $chunk
+            array_chunk(
+                $volumes,
+                1000,
+            ) as $chunk
         ) {
             $this->target
                 ->table('binary_tree_volumes')
@@ -934,6 +1194,7 @@ class LegacyImporter
             'user_rank_history',
             'binary_tree_volumes',
             'binary_tree_nodes',
+            'legacy_user_mappings',
             'users',
         ];
 
@@ -954,6 +1215,7 @@ class LegacyImporter
     }
 
     private function buildReport(
+        LegacySource $source,
         array $users,
         array $nodes,
     ): array {
@@ -974,6 +1236,8 @@ class LegacyImporter
         }
 
         return [
+            'market' => $source->market,
+
             'users' => count($users),
 
             'tree_nodes' => count($nodes),
@@ -981,6 +1245,60 @@ class LegacyImporter
             'roots' => $roots,
 
             'total_own_upgrade_volume' => (string) $totalOwnUpgradeVolume,
+        ];
+    }
+
+    private function buildTotalReport(
+        array $marketReports,
+    ): array {
+        $users = 0;
+        $treeNodes = 0;
+        $roots = 0;
+
+        $totalOwnUpgradeVolume =
+            BigDecimal::of('0');
+
+        foreach ($marketReports as $report) {
+            $users +=
+                $report['users'];
+
+            $treeNodes +=
+                $report['tree_nodes'];
+
+            $roots +=
+                $report['roots'];
+
+            $totalOwnUpgradeVolume =
+                $totalOwnUpgradeVolume->plus(
+                    BigDecimal::of(
+                        $report[
+                            'total_own_upgrade_volume'
+                        ],
+                    ),
+                );
+        }
+
+        /*
+         * Старые top-level поля сохраняем.
+         *
+         * Если существующая artisan command ожидает:
+         *
+         * report['users']
+         * report['tree_nodes']
+         * report['roots']
+         *
+         * она продолжит работать.
+         */
+        return [
+            'users' => $users,
+
+            'tree_nodes' => $treeNodes,
+
+            'roots' => $roots,
+
+            'total_own_upgrade_volume' => (string) $totalOwnUpgradeVolume,
+
+            'markets' => $marketReports,
         ];
     }
 
@@ -1021,6 +1339,49 @@ class LegacyImporter
         );
     }
 
+    /**
+     * Legacy login -> normalized phone.
+     *
+     * Пустые значения и "0" не должны превращаться
+     * в "+0".
+     */
+    private function legacyPhone(
+        string $raw,
+    ): ?string {
+        $raw = trim($raw);
+
+        if (
+            $raw === ''
+            || preg_match('/^0+$/', $raw) === 1
+        ) {
+            return null;
+        }
+
+        $digits = preg_replace(
+            '/\D+/',
+            '',
+            $raw,
+        );
+
+        if (
+            $digits === null
+            || $digits === ''
+            || preg_match('/^0+$/', $digits) === 1
+        ) {
+            return null;
+        }
+
+        /*
+         * Не пытаемся угадывать код страны.
+         *
+         * Legacy уже хранит номера вроде:
+         *
+         * 998901234567
+         * 77012345678
+         */
+        return '+'.$digits;
+    }
+
     private function parseLegacyKey(
         string $raw,
     ): int {
@@ -1033,6 +1394,10 @@ class LegacyImporter
             return 0;
         }
 
+        /*
+         * Некоторые старые numeric поля могут
+         * прийти как "123.0".
+         */
         if (
             ! preg_match(
                 '/^\+?(\d+)(?:\.(\d+))?$/',

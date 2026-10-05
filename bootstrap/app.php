@@ -12,6 +12,7 @@ return Application::configure(
 )
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
@@ -20,6 +21,7 @@ return Application::configure(
     ): void {
         $middleware->web(
             append: [
+                SetLocale::class,
                 HandleInertiaRequests::class,
             ],
         );
@@ -30,16 +32,6 @@ return Application::configure(
 
         $middleware->redirectUsersTo(
             fn (Request $request) => route('office'),
-        );
-    })
-    ->withMiddleware(function (
-        Middleware $middleware,
-    ): void {
-        $middleware->web(
-            append: [
-                SetLocale::class,
-                HandleInertiaRequests::class,
-            ],
         );
     })
     ->withExceptions(function (

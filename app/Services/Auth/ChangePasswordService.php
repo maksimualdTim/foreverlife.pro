@@ -35,18 +35,16 @@ class ChangePasswordService
         }
 
         $user->forceFill([
-            'password' =>
-                Hash::make(
-                    $newPassword,
-                ),
+            'password' => Hash::make(
+                $newPassword,
+            ),
 
             /*
              * Старые remember-me cookies
              * после смены пароля больше
              * не должны оставаться валидными.
              */
-            'remember_token' =>
-                Str::random(60),
+            'remember_token' => Str::random(60),
         ]);
 
         $user->save();
