@@ -1,0 +1,255 @@
+{
+  "auth": {
+    "login": {
+      "title": "Kirish",
+      "subtitle": "Kirish uchun telefon raqamingiz va parolingizni kiriting",
+      "phone": "Telefon",
+      "phonePlaceholder": "Telefon raqamingizni kiriting",
+      "password": "Parol",
+      "passwordPlaceholder": "Parolingizni kiriting",
+      "remember": "Meni eslab qolish",
+      "forgotPassword": "Parolni unutdingizmi?",
+      "submit": "Kirish",
+      "submitting": "Kirilmoqda...",
+      "noAccount": "Hisobingiz yo‘qmi?",
+      "signup": "Ro‘yxatdan o‘tish",
+      "showPassword": "Parolni ko‘rsatish",
+      "hidePassword": "Parolni yashirish",
+      "slogan": "Jamoaning bir qismiga aylaning va hayotingizni o‘zgartiring!",
+      "errors": {
+        "invalidCredentials": "Telefon raqami yoki parol noto‘g‘ri.",
+        "accountNotActive": "Hisob hali faollashtirilmagan.",
+        "accountBlocked": "Hisob bloklangan.",
+        "network": "Serverga ulanib bo‘lmadi. Qayta urinib ko‘ring.",
+        "unknown": "Tizimga kirib bo‘lmadi. Qayta urinib ko‘ring."
+      }
+
+    },
+    "signup": {
+        "sponsorSearching": "Hamkorlar qidirilmoqda...",
+        "sponsorSearchError": "Qidiruvni amalga oshirib bo‘lmadi. Qayta urinib ko‘ring.",
+        "agreement": {
+            "title": "Ro‘yxatdan o‘tish shartlari",
+            "subtitle": "Ro‘yxatdan o‘tishni davom ettirishdan oldin hujjat bilan tanishib chiqing.",
+            "documentTitle": "Ommaviy oferta",
+            "documentPlaceholder": "Bu yerda hujjatning amaldagi versiyasi ko‘rsatiladi. To‘liq matn alohida ulanadi.",
+            "accept": "Men hujjat bilan tanishdim va uning shartlarini qabul qilaman",
+            "acceptRequired": "Hujjat shartlarini qabul qilishingiz kerak",
+            "back": "Orqaga",
+            "continue": "Davom etish",
+            "openDocument": "Hujjatni ochish"
+        },
+        "telegram": {
+            "title": "Hisobingizni faollashtiring",
+            "subtitle": "Ro‘yxatdan o‘tishni yakunlash uchun hisobingizni Telegram orqali tasdiqlashingiz kerak.",
+            "step1Title": "Telegram'ni oching",
+            "step1Description": "Telegram'ga o‘tish uchun quyidagi tugmani bosing.",
+            "step2Title": "Botni ishga tushiring",
+            "step2Description": "Hisobingizni bog‘lash uchun Telegram'da «Start» tugmasini bosing.",
+            "step3Title": "Hisobingizni tasdiqlang",
+            "step3Description": "Faollashtirishni yakunlash uchun bot ko‘rsatmalariga amal qiling.",
+            "openTelegram": "Telegram'ni ochish",
+            "hint": "Faollashtirish tugaguncha ushbu sahifani yopmang.",
+            "back": "Orqaga"
+        }
+    }
+  },
+  "validation": {
+    "required": {
+      "phone": "Telefon raqamingizni kiriting",
+      "password": "Parolingizni kiriting"
+    },
+    "phone": {
+      "invalid": "To‘g‘ri telefon raqamini kiriting"
+    },
+    "signup": {
+      "sponsor": {
+        "required": "Homiyni tanlang"
+      },
+      "firstName": {
+        "required": "Ismingizni kiriting"
+      },
+      "lastName": {
+        "required": "Familiyangizni kiriting"
+      },
+      "phone": {
+        "required": "Telefon raqamingizni kiriting",
+        "invalid": "To‘g‘ri telefon raqamini kiriting"
+      },
+      "password": {
+        "min": "Parol kamida 8 ta belgidan iborat bo‘lishi kerak"
+      },
+      "confirmPassword": {
+        "required": "Parolni tasdiqlang",
+        "mismatch": "Parollar mos kelmaydi"
+      },
+      "agreement" : {
+        "required": "Hujjat shartlarini qabul qilishingiz kerak"
+      }
+    }
+  },
+  "sponsor": "Homiy",
+  "sponsorPlaceholder": "Ism, telefon yoki hamkor ID",
+  "sponsorNotFound": "Hamkorlar topilmadi",
+  "sponsorClear": "Homiyni o‘zgartirish",
+  "office": {
+    "topbar": {
+      "balance": "Balans",
+      "settings": "Sozlamalar",
+      "exit": "Chiqish"
+    },
+    "mobileNavigation": {
+      "navigation": "Asosiy navigatsiya",
+      "home": "Bosh sahifa",
+      "store": "Do‘kon",
+      "team": "Jamoa",
+      "finance": "Moliya",
+      "users": "Foydalanuvchilar",
+      "statistics": "Statistika",
+      "more": "Yana",
+      "close": "Yopish",
+      "sections": "Bo‘limlar",
+      "logout": "Chiqish",
+      "loggingOut": "Chiqilmoqda..."
+    },
+    "navigation": {
+      "home": "Bosh sahifa",
+      "users": "Foydalanuvchilar",
+      "statistics": "Statistika",
+      "finance": "Moliya",
+      "menu": "Menyu",
+      "expectedPayouts": "Kutilayotgan to‘lovlar",
+      "balance": "Balans",
+      "tree": "Daraxt",
+      "structure": "Tuzilma",
+      "partners": "Hamkorlar",
+      "store": "Do‘kon",
+      "status": "Status",
+      "verification": "Tasdiqlash",
+      "withdrawals": "Pul yechib olish arizalari",
+      "foreverPlus": "Forever Plus",
+      "myBonuses": "Mening bonuslarim",
+      "orderHistory": "Buyurtmalar tarixi",
+      "settings": "Sozlamalar",
+      "new": "YANGI"
+    },
+    "notifications": {
+      "title": "Bildirishnomalar",
+      "open": "Bildirishnomalarni ochish",
+      "unreadCount": "O‘qilmagan: {count}",
+      "markAllRead": "Barchasini o‘qilgan qilish",
+      "emptyTitle": "Bildirishnomalar yo‘q",
+      "emptyDescription": "Hisobingizga oid muhim bildirishnomalar shu yerda paydo bo‘ladi.",
+      "end": "Barcha bildirishnomalar yuklandi"
+    },
+    "tree": {
+      "title": "Daraxt",
+      "description": "Hamkorlarning binar tuzilmasini boshqarish",
+      "search": "Ism, ID yoki telefon raqami bo'yicha qidirish",
+      "myTree": "Mening daraxtim",
+      "leftBranch": "Chap tarmoq",
+      "rightBranch": "O'ng tarmoq",
+      "status": "Status",
+      "sponsor": "Sponsor ID",
+      "regDate": "Ro'yxatdan o'tgan sana",
+      "close": "Yopish",
+      "loadTreeError": "Daraxtni yuklab bo'lmadi",
+      "notFound": "Daraxt topilmadi",
+      "noData": "Daraxtni ko'rsatish uchun ma'lumotlar mavjud emas."
+    },
+    "status": {
+      "title": "Status",
+      "description": "Keyingi statuslarga erishish uchun talablarning bajarilishini kuzating.",
+      "leftBranch": "Chap tarmoq",
+      "rightBranch": "O‘ng tarmoq",
+      "pointsShort": "B",
+      "progressTitle": "Yutuqlar",
+      "progressDescription": "Har bir status uchun hajm va shaxsiy hamkorlar bo‘yicha progress.",
+      "volumeRequirement": "Hajm",
+      "partnersRequirement": "Shaxsiy hamkorlar",
+      "countedPartners": "Status uchun hisobga olinadigan shaxsiy hamkorlar",
+      "haveRequired": "Mavjud: {current} / Kerak: {required}",
+      "achieved": "Erishilgan",
+      "nextStatus": "Keyingi maqsad",
+      "notAchieved": "Erishilmagan",
+      "expandPartners": "Hamkorlarni ko‘rsatish",
+      "collapsePartners": "Hamkorlarni yashirish",
+      "currentGoal": "Joriy maqsad",
+      "locked": "Yopiq",
+      "ranks": {
+        "partner": "Hamkor",
+        "leader": "Lider",
+        "bronze": "Bronza",
+        "silver": "Kumush",
+        "gold": "Oltin",
+        "platinum": "Platina",
+        "ruby": "Yoqut",
+        "emerald": "Zumrad",
+        "brilliant": "Brilliant",
+        "prime": "Prime"
+      }
+    },
+    "settings": {
+      "title": "Sozlamalar",
+      "description": "Hisobingiz sozlamalari va xavfsizligini boshqaring.",
+
+      "password": {
+        "title": "Parolni o'zgartirish",
+        "description": "Joriy parolni kiriting va hisobga kirish uchun yangi parol o'rnating.",
+
+        "current": "Joriy parol",
+        "currentPlaceholder": "Joriy parolni kiriting",
+
+        "new": "Yangi parol",
+        "newPlaceholder": "Yangi parolni kiriting",
+
+        "repeat": "Parolni takrorlang",
+        "repeatPlaceholder": "Yangi parolni takrorlang",
+
+        "showPassword": "Parolni ko'rsatish",
+        "hidePassword": "Parolni yashirish",
+
+        "change": "Parolni o'zgartirish",
+        "saving": "Saqlanmoqda...",
+
+        "success": "Parol muvaffaqiyatli o'zgartirildi",
+
+        "validation": {
+          "currentRequired": "Joriy parolni kiriting",
+          "minLength": "Yangi parol kamida 8 ta belgidan iborat bo'lishi kerak",
+          "maxLength": "Parol 128 ta belgidan oshmasligi kerak",
+          "confirmRequired": "Yangi parolni tasdiqlang",
+          "notMatch": "Parollar mos kelmadi",
+          "samePassword": "Yangi parol joriy paroldan farq qilishi kerak"
+        },
+
+        "errors": {
+          "invalidCurrent": "Joriy parol noto'g'ri kiritilgan",
+          "tooWeak": "Yangi parol xavfsizlik talablariga javob bermaydi",
+          "samePassword": "Yangi parol joriy paroldan farq qilishi kerak",
+          "sessionExpired": "Sessiya muddati tugadi. Sahifani yangilang va qaytadan urinib ko'ring.",
+          "unknown": "Parolni o'zgartirib bo'lmadi"
+        }
+      }
+    },
+    "partners": {
+      "title": "Shaxsiy hamkorlar",
+      "description": "Siz shaxsan taklif qilgan hamkorlar.",
+      "total": "Jami: {count}",
+      "searchPlaceholder": "Ism, familiya yoki ID",
+      "clearSearch": "Qidiruvni tozalash",
+      "searchResult": "«{query}» bo‘yicha topildi: {count}",
+      "emptyTitle": "Hozircha hamkorlar yo‘q",
+      "emptyDescription": "Siz shaxsan taklif qilgan hamkorlar shu yerda paydo bo‘ladi.",
+      "searchEmptyTitle": "Hech narsa topilmadi",
+      "searchEmptyDescription": "Qidiruv so‘rovini o‘zgartirib ko‘ring.",
+      "loadError": "Hamkorlar ro‘yxatini yuklab bo‘lmadi.",
+      "retry": "Qayta urinish",
+      "columns": {
+        "id": "ID",
+        "partner": "Hamkor",
+        "registeredAt": "Ro‘yxatdan o‘tgan sana"
+      }
+    }
+  }
+}

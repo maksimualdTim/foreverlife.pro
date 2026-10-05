@@ -1,0 +1,44 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "vite build",
+        "dev": "vite",
+        "format": "prettier --write \"./**/*.{js,jsx,ts,tsx,css,md}\""
+    },
+    "devDependencies": {
+        "@tailwindcss/vite": "^4.3.3",
+        "@types/node": "^26.6.4",
+        "@types/react": "^19.3.0",
+        "@types/react-dom": "^19.3.0",
+        "@vitejs/plugin-react": "^6.1.1",
+        "concurrently": "^10.0.3",
+        "laravel-vite-plugin": "^3.1",
+        "prettier": "3.9.9",
+        "tailwindcss": "^4.3.3",
+        "typescript": "^7.0.2",
+        "vite": "^8.0.0"
+    },
+    "optionalDependencies": {
+        "@laravel/multiplex": "^0.4.1"
+    },
+    "dependencies": {
+        "@heroui/react": "^3.2.6",
+        "@heroui/styles": "^3.2.6",
+        "@hookform/resolvers": "^5.9.1",
+        "@inertiajs/react": "^3.8.0",
+        "@inertiajs/vite": "^3.8.0",
+        "@intl-tel-input/react": "^29.5.3",
+        "i18next": "^26.4.2",
+        "intl-tel-input": "^29.5.3",
+        "lucide-react": "^1.52.0",
+        "react": "^19.3.0",
+        "react-d3-tree": "^3.6.7",
+        "react-dom": "^19.3.0",
+        "react-hook-form": "^7.89.0",
+        "react-i18next": "^17.0.15",
+        "swr": "^2.5.1",
+        "zod": "^4.6.5"
+    }
+}

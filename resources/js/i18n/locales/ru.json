@@ -1,0 +1,275 @@
+{
+  "auth": {
+    "login": {
+      "title": "Войти",
+      "subtitle": "Введите телефон и пароль для входа",
+      "phone": "Телефон",
+      "phonePlaceholder": "Введите номер телефона",
+      "password": "Пароль",
+      "passwordPlaceholder": "Введите пароль",
+      "remember": "Запомнить меня",
+      "forgotPassword": "Забыли пароль?",
+      "submit": "Войти",
+      "submitting": "Вход...",
+      "noAccount": "Нет аккаунта?",
+      "signup": "Зарегистрироваться",
+      "showPassword": "Показать пароль",
+      "hidePassword": "Скрыть пароль",
+      "slogan": "Стань частью команды и меняй свою жизнь!",
+      "errors": {
+        "invalidCredentials": "Неверный номер телефона или пароль.",
+        "accountNotActive": "Аккаунт ещё не активирован.",
+        "accountBlocked": "Аккаунт заблокирован.",
+        "network": "Не удалось подключиться к серверу. Попробуйте ещё раз.",
+        "unknown": "Не удалось выполнить вход. Попробуйте ещё раз."
+      }
+    },
+    "signup": {
+      "title": "Регистрация",
+      "subtitle": "Создайте аккаунт Forever Life",
+      "sponsor": "Спонсор",
+      "sponsorPlaceholder": "Имя, телефон или ID партнёра",
+      "sponsorNotFound": "Партнёры не найдены",
+      "sponsorClear": "Изменить спонсора",
+      "firstName": "Имя",
+      "firstNamePlaceholder": "Введите имя",
+      "lastName": "Фамилия",
+      "lastNamePlaceholder": "Введите фамилию",
+      "phone": "Телефон",
+      "phonePlaceholder": "Введите номер телефона",
+      "password": "Пароль",
+      "passwordPlaceholder": "Введите пароль",
+      "confirmPassword": "Подтвердите пароль",
+      "confirmPasswordPlaceholder": "Повторно введите пароль",
+      "showPassword": "Показать пароль",
+      "hidePassword": "Скрыть пароль",
+      "continue": "Продолжить",
+      "alreadyHaveAccount": "Уже есть аккаунт?",
+      "sponsorSearching": "Поиск партнёров...",
+      "sponsorSearchError": "Не удалось выполнить поиск. Попробуйте ещё раз.",
+      "login": "Войти",
+        "agreement": {
+            "title": "Условия регистрации",
+            "subtitle": "Ознакомьтесь с документом перед продолжением регистрации.",
+            "documentTitle": "Публичная оферта",
+            "documentPlaceholder": "Здесь будет отображаться актуальная версия документа. Полный текст будет подключён отдельно.",
+            "accept": "Я ознакомился(-ась) с документом и принимаю его условия",
+            "acceptRequired": "Необходимо принять условия документа",
+            "back": "Назад",
+            "continue": "Продолжить",
+            "openDocument": "Открыть документ"
+        },
+        "telegram": {
+            "title": "Активируйте аккаунт",
+            "subtitle": "Для завершения регистрации необходимо подтвердить аккаунт через Telegram.",
+            "step1Title": "Откройте Telegram",
+            "step1Description": "Нажмите кнопку ниже, чтобы перейти в Telegram.",
+            "step2Title": "Запустите бота",
+            "step2Description": "Нажмите «Старт» в Telegram, чтобы связать аккаунт.",
+            "step3Title": "Подтвердите аккаунт",
+            "step3Description": "Следуйте инструкциям бота для завершения активации.",
+            "openTelegram": "Открыть Telegram",
+            "hint": "Не закрывайте эту страницу до завершения активации.",
+            "back": "Назад"
+        }
+    }
+  },
+  "validation": {
+    "required": {
+      "phone": "Введите номер телефона",
+      "password": "Введите пароль"
+    },
+    "phone": {
+      "invalid": "Введите корректный номер телефона"
+    },
+    "signup": {
+      "sponsor": {
+        "required": "Выберите спонсора"
+      },
+      "firstName": {
+        "required": "Введите имя"
+      },
+      "lastName": {
+        "required": "Введите фамилию"
+      },
+      "phone": {
+        "required": "Введите номер телефона",
+        "invalid": "Введите корректный номер телефона"
+      },
+      "password": {
+        "min": "Пароль должен содержать не менее 8 символов"
+      },
+      "confirmPassword": {
+        "required": "Подтвердите пароль",
+        "mismatch": "Пароли не совпадают"
+      },
+      "agreement" : {
+        "required": "Необходимо принять условия документа"
+      }
+    }
+  },
+  "sponsor": "Спонсор",
+  "sponsorPlaceholder": "Имя, телефон или ID партнёра",
+  "sponsorNotFound": "Партнёры не найдены",
+  "sponsorClear": "Изменить спонсора",
+  "office": {
+    "topbar": {
+      "balance": "Баланс",
+      "settings": "Настройки",
+      "exit": "Выйти"
+    },
+    "mobileNavigation": {
+      "navigation": "Основная навигация",
+      "home": "Главная",
+      "store": "Магазин",
+      "team": "Команда",
+      "finance": "Финансы",
+      "users": "Пользователи",
+      "statistics": "Статистика",
+      "more": "Ещё",
+      "close": "Закрыть",
+      "sections": "Разделы",
+      "logout": "Выйти",
+      "loggingOut": "Выход..."
+    },
+    "navigation": {
+      "home": "Главная",
+      "users": "Пользователи",
+      "statistics": "Статистика",
+      "finance": "Финансы",
+      "menu": "Меню",
+      "expectedPayouts": "Ожидаемые выплаты",
+      "balance": "Баланс",
+      "tree": "Дерево",
+      "structure": "Структура",
+      "partners": "Партнёры",
+      "store": "Магазин",
+      "status": "Статус",
+      "verification": "Верификация",
+      "withdrawals": "Заявки на вывод средств",
+      "foreverPlus": "Forever Plus",
+      "myBonuses": "Мои бонусы",
+      "orderHistory": "История заказов",
+      "settings": "Настройки",
+      "new": "NEW"
+    },
+    "notifications": {
+      "title": "Уведомления",
+      "open": "Открыть уведомления",
+      "unreadCount": "Непрочитанных: {count}",
+      "markAllRead": "Прочитать все",
+      "emptyTitle": "Нет уведомлений",
+      "emptyDescription": "Здесь будут появляться важные уведомления вашего аккаунта.",
+      "end": "Все уведомления загружены"
+    },
+    "tree": {
+      "title": "Дерево",
+      "description": "Управление бинарной структурой партнёров",
+      "search": "Поиск по имени, ID или номеру телефона",
+      "myTree": "Моё дерево",
+      "leftBranch": "Левая ветка",
+      "rightBranch": "Правая ветка",
+      "status": "Статус",
+      "sponsor": "Спонсор ID",
+      "regDate": "Дата регистрации",
+      "close": "Закрыть",
+      "loadTreeError": "Не удалось загрузить дерево",
+      "notFound": "Дерево не найдено",
+      "noData": "Данные для отображения дерева отсутствуют."
+    },
+    "status": {
+      "title": "Статус",
+      "description": "Отслеживайте выполнение требований для достижения следующих статусов.",
+      "leftBranch": "Левая ветка",
+      "rightBranch": "Правая ветка",
+      "pointsShort": "Б",
+      "progressTitle": "Достижения",
+      "progressDescription": "Прогресс по объёму и личным партнёрам для каждого статуса.",
+      "volumeRequirement": "Объём",
+      "partnersRequirement": "Личные партнёры",
+      "countedPartners": "Личные партнёры, учитывающиеся для статуса",
+      "haveRequired": "Есть: {current} / Требуется: {required}",
+      "achieved": "Достигнут",
+      "nextStatus": "Следующая цель",
+      "notAchieved": "Не достигнут",
+      "expandPartners": "Показать партнёров",
+      "collapsePartners": "Скрыть партнёров",
+      "currentGoal": "Текущая цель",
+      "locked": "Закрыто",
+      "ranks": {
+        "partner": "Партнер",
+        "leader": "Лидер",
+        "bronze": "Бронза",
+        "silver": "Серебро",
+        "gold": "Золото",
+        "platinum": "Платина",
+        "ruby": "Рубин",
+        "emerald": "Изумруд",
+        "brilliant": "Бриллиант",
+        "prime": "Прайм"
+      }
+    },
+    "settings": {
+      "title": "Настройки",
+      "description": "Управляйте настройками и безопасностью вашего аккаунта.",
+
+      "password": {
+        "title": "Изменение пароля",
+        "description": "Укажите текущий пароль и задайте новый пароль для входа в аккаунт.",
+
+        "current": "Текущий пароль",
+        "currentPlaceholder": "Введите текущий пароль",
+
+        "new": "Новый пароль",
+        "newPlaceholder": "Введите новый пароль",
+
+        "repeat": "Повторите пароль",
+        "repeatPlaceholder": "Повторите новый пароль",
+
+        "showPassword": "Показать пароль",
+        "hidePassword": "Скрыть пароль",
+
+        "change": "Изменить пароль",
+        "saving": "Сохранение...",
+
+        "success": "Пароль успешно изменён",
+
+        "validation": {
+          "currentRequired": "Введите текущий пароль",
+          "minLength": "Новый пароль должен содержать минимум 8 символов",
+          "maxLength": "Пароль не должен превышать 128 символов",
+          "confirmRequired": "Подтвердите новый пароль",
+          "notMatch": "Пароли не совпадают",
+          "samePassword": "Новый пароль должен отличаться от текущего"
+        },
+
+        "errors": {
+          "invalidCurrent": "Текущий пароль указан неверно",
+          "tooWeak": "Новый пароль не соответствует требованиям безопасности",
+          "samePassword": "Новый пароль должен отличаться от текущего",
+          "sessionExpired": "Сессия истекла. Обновите страницу и попробуйте снова.",
+          "unknown": "Не удалось изменить пароль"
+        }
+      }
+    },
+    "partners": {
+      "title": "Личные партнёры",
+      "description": "Ваши лично приглашённые партнёры.",
+      "total": "Всего: {count}",
+      "searchPlaceholder": "Имя, фамилия или ID",
+      "clearSearch": "Очистить поиск",
+      "searchResult": "По запросу «{query}» найдено: {count}",
+      "emptyTitle": "Партнёров пока нет",
+      "emptyDescription": "Ваши лично приглашённые партнёры появятся здесь.",
+      "searchEmptyTitle": "Ничего не найдено",
+      "searchEmptyDescription": "Попробуйте изменить поисковый запрос.",
+      "loadError": "Не удалось загрузить список партнёров.",
+      "retry": "Повторить",
+      "columns": {
+        "id": "ID",
+        "partner": "Партнёр",
+        "registeredAt": "Дата регистрации"
+      }
+    }
+  }
+}
