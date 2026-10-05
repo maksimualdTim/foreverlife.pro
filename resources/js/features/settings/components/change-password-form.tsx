@@ -1,38 +1,18 @@
-import {
-  useMemo,
-  useState,
-} from 'react';
+import { useMemo, useState } from 'react';
 
-import {
-  Button,
-  Spinner,
-} from '@heroui/react';
+import { Button, Spinner } from '@heroui/react';
 
-import {
-  CheckCircle2,
-  KeyRound,
-  LockKeyhole,
-} from 'lucide-react';
+import { CheckCircle2, KeyRound, LockKeyhole } from 'lucide-react';
 
-import {
-  FormProvider,
-  useForm,
-} from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 
-import {
-  zodResolver,
-} from '@hookform/resolvers/zod';
+import { zodResolver } from '@hookform/resolvers/zod';
 
-import {
-  useTranslation,
-} from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 import PasswordField from '@/features/auth/components/password-field';
 
-import {
-  ChangePasswordError,
-  changePassword,
-} from '../api/change-password';
+import { ChangePasswordError, changePassword } from '../api/change-password';
 
 import {
   createChangePasswordSchema,
@@ -40,110 +20,58 @@ import {
 } from '../schemas/change-password.schema';
 
 export function ChangePasswordForm() {
-  const {
-    t,
-  } = useTranslation(
-    'translation',
-    {
-      keyPrefix:
-        'office.settings.password',
-    },
+  const { t } = useTranslation('translation', {
+    keyPrefix: 'office.settings.password',
+  });
+
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  const [requestError, setRequestError] = useState<string | null>(null);
+
+  const schema = useMemo(
+    () => createChangePasswordSchema((key) => t(key)),
+    [t],
   );
 
-  const [
-    successMessage,
-    setSuccessMessage,
-  ] =
-    useState<
-      string | null
-    >(null);
+  const form = useForm<ChangePasswordFormValues>({
+    resolver: zodResolver(schema),
 
-  const [
-    requestError,
-    setRequestError,
-  ] =
-    useState<
-      string | null
-    >(null);
+    mode: 'onChange',
 
-  const schema =
-    useMemo(
-      () =>
-        createChangePasswordSchema(
-          (key) =>
-            t(key),
-        ),
-      [t],
-    );
+    defaultValues: {
+      currentPassword: '',
 
-  const form =
-    useForm<ChangePasswordFormValues>({
-      resolver:
-        zodResolver(
-          schema,
-        ),
+      newPassword: '',
 
-      mode: 'onChange',
-
-      defaultValues: {
-        currentPassword:
-          '',
-
-        newPassword:
-          '',
-
-        passwordConfirmation:
-          '',
-      },
-    });
+      passwordConfirmation: '',
+    },
+  });
 
   const {
-    formState: {
-      isSubmitting,
-      isValid,
-    },
+    formState: { isSubmitting, isValid },
   } = form;
 
-  const onSubmit =
-    async (
-      values:
-        ChangePasswordFormValues,
-    ) => {
-      setRequestError(
-        null,
-      );
+  const onSubmit = async (values: ChangePasswordFormValues) => {
+    setRequestError(null);
 
-      setSuccessMessage(
-        null,
-      );
+    setSuccessMessage(null);
 
-      try {
-        await changePassword({
-          current_password:
-            values.currentPassword,
+    try {
+      await changePassword({
+        current_password: values.currentPassword,
 
-          new_password:
-            values.newPassword,
+        new_password: values.newPassword,
 
-          password_confirmation:
-            values.passwordConfirmation,
-        });
+        password_confirmation: values.passwordConfirmation,
+      });
 
-        form.reset();
+      form.reset();
 
-        setSuccessMessage(
-          t('success'),
-        );
-      } catch (error) {
-        setRequestError(
-          getChangePasswordErrorMessage(
-            error,
-            (key) =>
-              t(key),
-          ),
-        );
-      }
-    };
+      setSuccessMessage(t('success'));
+    } catch (error) {
+      setRequestError(getChangePasswordErrorMessage(error, (key) => t(key)));
+    }
+  };
 
   return (
     <div
@@ -180,10 +108,7 @@ export function ChangePasswordForm() {
             text-brand-action
           "
         >
-          <KeyRound
-            size={21}
-            strokeWidth={1.8}
-          />
+          <KeyRound size={21} strokeWidth={1.8} />
         </div>
 
         <div>
@@ -206,23 +131,13 @@ export function ChangePasswordForm() {
               text-default-500
             "
           >
-            {t(
-              'description',
-            )}
+            {t('description')}
           </p>
         </div>
       </div>
 
-      <FormProvider
-        {...form}
-      >
-        <form
-          onSubmit={
-            form.handleSubmit(
-              onSubmit,
-            )
-          }
-        >
+      <FormProvider {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
           <div
             className="
               px-5
@@ -240,55 +155,31 @@ export function ChangePasswordForm() {
             >
               <PasswordField<ChangePasswordFormValues>
                 name="currentPassword"
-                label={t(
-                  'current',
-                )}
-                placeholder={t(
-                  'currentPlaceholder',
-                )}
+                label={t('current')}
+                placeholder={t('currentPlaceholder')}
                 autoComplete="current-password"
-                showPasswordLabel={t(
-                  'showPassword',
-                )}
-                hidePasswordLabel={t(
-                  'hidePassword',
-                )}
+                showPasswordLabel={t('showPassword')}
+                hidePasswordLabel={t('hidePassword')}
               />
 
               <PasswordField<ChangePasswordFormValues>
                 name="newPassword"
-                label={t(
-                  'new',
-                )}
-                placeholder={t(
-                  'newPlaceholder',
-                )}
+                label={t('new')}
+                placeholder={t('newPlaceholder')}
                 autoComplete="new-password"
-                showPasswordLabel={t(
-                  'showPassword',
-                )}
-                hidePasswordLabel={t(
-                  'hidePassword',
-                )}
+                showPasswordLabel={t('showPassword')}
+                hidePasswordLabel={t('hidePassword')}
                 minLength={8}
                 maxLength={128}
               />
 
               <PasswordField<ChangePasswordFormValues>
                 name="passwordConfirmation"
-                label={t(
-                  'repeat',
-                )}
-                placeholder={t(
-                  'repeatPlaceholder',
-                )}
+                label={t('repeat')}
+                placeholder={t('repeatPlaceholder')}
                 autoComplete="new-password"
-                showPasswordLabel={t(
-                  'showPassword',
-                )}
-                hidePasswordLabel={t(
-                  'hidePassword',
-                )}
+                showPasswordLabel={t('showPassword')}
+                hidePasswordLabel={t('hidePassword')}
                 minLength={8}
                 maxLength={128}
               />
@@ -314,20 +205,14 @@ export function ChangePasswordForm() {
               >
                 <LockKeyhole
                   size={18}
-                  strokeWidth={
-                    1.8
-                  }
+                  strokeWidth={1.8}
                   className="
                     mt-0.5
                     shrink-0
                   "
                 />
 
-                <span>
-                  {
-                    requestError
-                  }
-                </span>
+                <span>{requestError}</span>
               </div>
             )}
 
@@ -351,20 +236,14 @@ export function ChangePasswordForm() {
               >
                 <CheckCircle2
                   size={18}
-                  strokeWidth={
-                    1.8
-                  }
+                  strokeWidth={1.8}
                   className="
                     mt-0.5
                     shrink-0
                   "
                 />
 
-                <span>
-                  {
-                    successMessage
-                  }
-                </span>
+                <span>{successMessage}</span>
               </div>
             )}
           </div>
@@ -383,13 +262,8 @@ export function ChangePasswordForm() {
             <Button
               type="submit"
               variant="primary"
-              isPending={
-                isSubmitting
-              }
-              isDisabled={
-                !isValid
-                || isSubmitting
-              }
+              isPending={isSubmitting}
+              isDisabled={!isValid || isSubmitting}
               className="
                 min-w-[170px]
                 bg-brand-action
@@ -400,24 +274,11 @@ export function ChangePasswordForm() {
                 data-[pressed=true]:bg-brand-action-active
               "
             >
-              {({
-                isPending,
-              }) => (
+              {({ isPending }) => (
                 <>
-                  {isPending && (
-                    <Spinner
-                      size="sm"
-                      color="current"
-                    />
-                  )}
+                  {isPending && <Spinner size="sm" color="current" />}
 
-                  {isPending
-                    ? t(
-                        'saving',
-                      )
-                    : t(
-                        'change',
-                      )}
+                  {isPending ? t('saving') : t('change')}
                 </>
               )}
             </Button>
@@ -428,58 +289,30 @@ export function ChangePasswordForm() {
   );
 }
 
-type Translate = (
-  key: string,
-) => string;
+type Translate = (key: string) => string;
 
-function getChangePasswordErrorMessage(
-  error: unknown,
-  t: Translate,
-): string {
-  if (
-    error
-    instanceof
-    ChangePasswordError
-  ) {
-    switch (
-      error.code
-    ) {
+function getChangePasswordErrorMessage(error: unknown, t: Translate): string {
+  if (error instanceof ChangePasswordError) {
+    switch (error.code) {
       case 'INVALID_CURRENT_PASSWORD':
-        return t(
-          'errors.invalidCurrent',
-        );
+        return t('errors.invalidCurrent');
 
       case 'PASSWORD_TOO_WEAK':
-        return t(
-          'errors.tooWeak',
-        );
+        return t('errors.tooWeak');
 
       case 'PASSWORD_SAME_AS_CURRENT':
-        return t(
-          'errors.samePassword',
-        );
+        return t('errors.samePassword');
 
       case 'SESSION_EXPIRED':
-        return t(
-          'errors.sessionExpired',
-        );
+        return t('errors.sessionExpired');
 
       case 'VALIDATION_ERROR':
-        return (
-          error.message
-          || t(
-            'errors.unknown',
-          )
-        );
+        return error.message || t('errors.unknown');
 
       default:
-        return t(
-          'errors.unknown',
-        );
+        return t('errors.unknown');
     }
   }
 
-  return t(
-    'errors.unknown',
-  );
+  return t('errors.unknown');
 }

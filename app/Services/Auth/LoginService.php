@@ -10,14 +10,12 @@ use App\Models\User;
 use BackedEnum;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
-use RuntimeException;
 
 final class LoginService
 {
     public function __construct(
         private readonly PasswordVerifier $passwordVerifier,
-    ) {
-    }
+    ) {}
 
     public function login(
         string $phone,
@@ -55,11 +53,10 @@ final class LoginService
          */
         $verified = $users
             ->filter(
-                fn (User $user): bool =>
-                    $this->passwordVerifier->verify(
-                        $user,
-                        $password,
-                    ),
+                fn (User $user): bool => $this->passwordVerifier->verify(
+                    $user,
+                    $password,
+                ),
             )
             ->values();
 
@@ -77,8 +74,7 @@ final class LoginService
          */
         $staffUsers = $verified
             ->filter(
-                fn (User $user): bool =>
-                    ! $this->isPartner($user),
+                fn (User $user): bool => ! $this->isPartner($user),
             )
             ->values();
 
@@ -96,8 +92,7 @@ final class LoginService
          */
         $activePartners = $verified
             ->filter(
-                static fn (User $user): bool =>
-                    $user->status
+                static fn (User $user): bool => $user->status
                     === UserStatus::Active,
             )
             ->values();
@@ -105,8 +100,7 @@ final class LoginService
         if ($activePartners->isEmpty()) {
             if (
                 $verified->contains(
-                    static fn (User $user): bool =>
-                        $user->status
+                    static fn (User $user): bool => $user->status
                         === UserStatus::Blocked,
                 )
             ) {
@@ -216,8 +210,7 @@ final class LoginService
     ): LoginAttempt {
         $active = $users
             ->filter(
-                static fn (User $user): bool =>
-                    $user->status
+                static fn (User $user): bool => $user->status
                     === UserStatus::Active,
             )
             ->values();
@@ -225,8 +218,7 @@ final class LoginService
         if ($active->isEmpty()) {
             if (
                 $users->contains(
-                    static fn (User $user): bool =>
-                        $user->status
+                    static fn (User $user): bool => $user->status
                         === UserStatus::Blocked,
                 )
             ) {

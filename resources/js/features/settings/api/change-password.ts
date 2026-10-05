@@ -19,77 +19,54 @@ type ErrorResponse = {
 
   message?: string;
 
-  errors?: Record<
-    string,
-    string[]
-  >;
+  errors?: Record<string, string[]>;
 };
 
 export class ChangePasswordError extends Error {
   constructor(
-    public readonly code:
-      ChangePasswordErrorCode,
+    public readonly code: ChangePasswordErrorCode,
 
     message: string,
 
-    public readonly status:
-      number,
+    public readonly status: number,
   ) {
     super(message);
 
-    this.name =
-      'ChangePasswordError';
+    this.name = 'ChangePasswordError';
   }
 }
 
 function getCsrfToken(): string {
   return (
-    document
-      .querySelector<HTMLMetaElement>(
-        'meta[name="csrf-token"]',
-      )
-      ?.content
-    ?? ''
+    document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')
+      ?.content ?? ''
   );
 }
 
 export async function changePassword(
   input: ChangePasswordInput,
 ): Promise<void> {
-  const response =
-    await fetch(
-      '/office/settings/password',
-      {
-        method: 'PATCH',
+  const response = await fetch('/office/settings/password', {
+    method: 'PATCH',
 
-        credentials:
-          'same-origin',
+    credentials: 'same-origin',
 
-        headers: {
-          Accept:
-            'application/json',
+    headers: {
+      Accept: 'application/json',
 
-          'Content-Type':
-            'application/json',
+      'Content-Type': 'application/json',
 
-          'X-CSRF-TOKEN':
-            getCsrfToken(),
-        },
+      'X-CSRF-TOKEN': getCsrfToken(),
+    },
 
-        body:
-          JSON.stringify(
-            input,
-          ),
-      },
-    );
+    body: JSON.stringify(input),
+  });
 
   if (response.ok) {
     return;
   }
 
-  if (
-    response.status === 419
-  ) {
+  if (response.status === 419) {
     throw new ChangePasswordError(
       'SESSION_EXPIRED',
       'Session expired.',
@@ -97,61 +74,41 @@ export async function changePassword(
     );
   }
 
-  let payload:
-    ErrorResponse = {};
+  let payload: ErrorResponse = {};
 
   try {
-    payload =
-      await response.json();
+    payload = await response.json();
   } catch {
     // Ignore invalid JSON.
   }
 
-  if (
-    payload.code
-    ===
-    'INVALID_CURRENT_PASSWORD'
-  ) {
+  if (payload.code === 'INVALID_CURRENT_PASSWORD') {
     throw new ChangePasswordError(
       'INVALID_CURRENT_PASSWORD',
-      payload.message
-      ?? 'Invalid current password.',
+      payload.message ?? 'Invalid current password.',
       response.status,
     );
   }
 
-  if (
-    payload.code
-    ===
-    'PASSWORD_SAME_AS_CURRENT'
-  ) {
+  if (payload.code === 'PASSWORD_SAME_AS_CURRENT') {
     throw new ChangePasswordError(
       'PASSWORD_SAME_AS_CURRENT',
-      payload.message
-      ?? 'Password is unchanged.',
+      payload.message ?? 'Password is unchanged.',
       response.status,
     );
   }
 
-  if (
-    payload.errors
-      ?.new_password
-      ?.length
-  ) {
+  if (payload.errors?.new_password?.length) {
     throw new ChangePasswordError(
       'PASSWORD_TOO_WEAK',
-      payload.errors
-        .new_password[0],
+      payload.errors.new_password[0],
       response.status,
     );
   }
 
-  const validationMessage =
-    Object.values(
-      payload.errors ?? {},
-    )
-      .flat()
-      .at(0);
+  const validationMessage = Object.values(payload.errors ?? {})
+    .flat()
+    .at(0);
 
   if (validationMessage) {
     throw new ChangePasswordError(
@@ -163,8 +120,7 @@ export async function changePassword(
 
   throw new ChangePasswordError(
     'UNKNOWN',
-    payload.message
-    ?? 'Failed to change password.',
+    payload.message ?? 'Failed to change password.',
     response.status,
   );
 }

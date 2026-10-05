@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Http\Resources\LedgerTransactionResource;
 use App\Models\LedgerAccount;
 use App\Models\LedgerEntry;
 use App\Models\User;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\CursorPaginator;
 use RuntimeException;
-use App\Http\Resources\LedgerTransactionResource;
-use Illuminate\Http\Request;
 
 final class WalletService
 {
@@ -146,23 +148,20 @@ final class WalletService
         );
 
         return [
-            'data' =>
-                LedgerTransactionResource::collection(
-                    collect(
-                        $paginator->items(),
-                    ),
-                )
-                    ->resolve($request),
+            'data' => LedgerTransactionResource::collection(
+                collect(
+                    $paginator->items(),
+                ),
+            )
+                ->resolve($request),
 
             'meta' => [
-                'next_cursor' =>
-                    $paginator
-                        ->nextCursor()
-                        ?->encode(),
+            'next_cursor' => $paginator
+                ->nextCursor()
+                ?->encode(),
 
-                'has_more' =>
-                    $paginator
-                        ->hasMorePages(),
+            'has_more' => $paginator
+                ->hasMorePages(),
             ],
         ];
     }
@@ -170,12 +169,12 @@ final class WalletService
     private function money(
         mixed $value,
     ): string {
-        return \Brick\Math\BigDecimal::of(
+        return BigDecimal::of(
             (string) ($value ?? '0'),
         )
             ->toScale(
                 2,
-                \Brick\Math\RoundingMode::HalfUp,
+                RoundingMode::HalfUp,
             )
             ->__toString();
     }

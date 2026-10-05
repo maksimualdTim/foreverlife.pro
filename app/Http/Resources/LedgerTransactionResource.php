@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Models\LedgerEntry;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * @mixin \App\Models\LedgerEntry
+ * @mixin LedgerEntry
  */
 final class LedgerTransactionResource extends JsonResource
 {
@@ -26,52 +27,41 @@ final class LedgerTransactionResource extends JsonResource
             $this->counterpartyUser;
 
         return [
-            'id' =>
-                $this->transaction->public_id,
+            'id' => $this->transaction->public_id,
 
-            'type' =>
-                $this->transaction->type,
+            'type' => $this->transaction->type,
 
-            'subtype' =>
-                $this->transaction->subtype,
+            'subtype' => $this->transaction->subtype,
 
-            'direction' =>
-                $isDebit
+            'direction' => $isDebit
                     ? 'debit'
                     : 'credit',
 
             /*
              * frontend получает абсолютную сумму.
              */
-            'amount' =>
-                ltrim(
-                    $amount,
-                    '+-',
-                ),
+            'amount' => ltrim(
+                $amount,
+                '+-',
+            ),
 
-            'asset' =>
-                'BALANCE',
+            'asset' => 'BALANCE',
 
             'counterparty' => [
-                'type' =>
-                    $this->counterparty_type,
+            'type' => $this->counterparty_type,
 
-                'public_id' =>
-                    $counterpartyUser?->public_id,
+            'public_id' => $counterpartyUser?->public_id,
 
-                'name' =>
-                    $this->counterparty_name
-                    ?? $this->userName(
-                        $counterpartyUser,
-                    ),
+            'name' => $this->counterparty_name
+                ?? $this->userName(
+                    $counterpartyUser,
+                ),
             ],
 
-            'description' =>
-                $this->transaction->description,
+            'description' => $this->transaction->description,
 
-            'occurred_at' =>
-                $this->occurred_at
-                    ->toISOString(),
+            'occurred_at' => $this->occurred_at
+                ->toISOString(),
         ];
     }
 

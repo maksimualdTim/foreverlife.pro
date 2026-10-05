@@ -20,13 +20,13 @@ update users set ref=null where `group`=6
 удалить транзакции несуществующих пользователей (uz, kz)
 SELECT * FROM summs
 WHERE NOT EXISTS (
-    SELECT 1 FROM users WHERE users.id = summs.user
+SELECT 1 FROM users WHERE users.id = summs.user
 );
 DELETE FROM summs
 WHERE NOT EXISTS (
-    SELECT 1 
-    FROM users 
-    WHERE users.id = summs.user
+SELECT 1
+FROM users
+WHERE users.id = summs.user
 );
 
 Импорт пользователей и деревьев

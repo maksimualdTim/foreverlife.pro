@@ -1,39 +1,21 @@
-import type {
-  ReactNode,
-} from 'react';
+import type { ReactNode } from 'react';
 
-import {
-  Head,
-} from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 
-import {
-  useTranslation,
-} from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
-import {
-  OfficeShell,
-} from '@/features/office/components/office-shell';
+import { OfficeShell } from '@/features/office/components/office-shell';
 
-import {
-  ChangePasswordForm,
-} from '@/features/settings/components/change-password-form';
+import { ChangePasswordForm } from '@/features/settings/components/change-password-form';
 
 export default function SettingsPage() {
-  const {
-    t,
-  } = useTranslation(
-    'translation',
-    {
-      keyPrefix:
-        'office.settings',
-    },
-  );
+  const { t } = useTranslation('translation', {
+    keyPrefix: 'office.settings',
+  });
 
   return (
     <>
-      <Head
-        title={t('title')}
-      />
+      <Head title={t('title')} />
 
       <section
         className="
@@ -60,9 +42,7 @@ export default function SettingsPage() {
               text-default-500
             "
           >
-            {t(
-              'description',
-            )}
+            {t('description')}
           </p>
         </div>
 
@@ -72,10 +52,4 @@ export default function SettingsPage() {
   );
 }
 
-SettingsPage.layout = (
-  page: ReactNode,
-) => (
-  <OfficeShell>
-    {page}
-  </OfficeShell>
-);
+SettingsPage.layout = (page: ReactNode) => <OfficeShell>{page}</OfficeShell>;

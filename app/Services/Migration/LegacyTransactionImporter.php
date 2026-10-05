@@ -92,8 +92,7 @@ final class LegacyTransactionImporter
             $reports[$source->market] =
                 $this->importSource(
                     source: $source,
-                    clearingAccountId:
-                        $clearingAccountId,
+                    clearingAccountId: $clearingAccountId,
                     chunkSize: $chunkSize,
                 );
         }
@@ -101,53 +100,47 @@ final class LegacyTransactionImporter
         return [
             'markets' => $reports,
 
-            'transactions_imported' =>
-                array_sum(
-                    array_column(
-                        $reports,
-                        'transactions_imported',
-                    ),
+            'transactions_imported' => array_sum(
+                array_column(
+                    $reports,
+                    'transactions_imported',
                 ),
+            ),
 
-            'step_bonus_analytics' =>
-                array_sum(
-                    array_column(
-                        $reports,
-                        'step_bonus_analytics',
-                    ),
+            'step_bonus_analytics' => array_sum(
+                array_column(
+                    $reports,
+                    'step_bonus_analytics',
                 ),
+            ),
 
-            'not_posted' =>
-                array_sum(
-                    array_column(
-                        $reports,
-                        'not_posted',
-                    ),
+            'not_posted' => array_sum(
+                array_column(
+                    $reports,
+                    'not_posted',
                 ),
+            ),
 
-            'unsupported' =>
-                array_sum(
-                    array_column(
-                        $reports,
-                        'unsupported',
-                    ),
+            'unsupported' => array_sum(
+                array_column(
+                    $reports,
+                    'unsupported',
                 ),
+            ),
 
-            'zero_amount' =>
-                array_sum(
-                    array_column(
-                        $reports,
-                        'zero_amount',
-                    ),
+            'zero_amount' => array_sum(
+                array_column(
+                    $reports,
+                    'zero_amount',
                 ),
+            ),
 
-            'already_imported' =>
-                array_sum(
-                    array_column(
-                        $reports,
-                        'already_imported',
-                    ),
+            'already_imported' => array_sum(
+                array_column(
+                    $reports,
+                    'already_imported',
                 ),
+            ),
         ];
     }
 
@@ -264,8 +257,7 @@ final class LegacyTransactionImporter
                             source: $source,
                             sourceName: $sourceName,
                             rows: $rows,
-                            clearingAccountId:
-                                $clearingAccountId,
+                            clearingAccountId: $clearingAccountId,
                         );
 
                     foreach (
@@ -314,8 +306,7 @@ final class LegacyTransactionImporter
         $legacyIds = $rows
             ->pluck('id')
             ->map(
-                static fn ($id): int =>
-                    (int) $id,
+                static fn ($id): int => (int) $id,
             )
             ->all();
 
@@ -342,10 +333,9 @@ final class LegacyTransactionImporter
 
         $rows = $rows
             ->reject(
-                static fn (object $row): bool =>
-                    isset(
-                        $existing[(int) $row->id]
-                    ),
+                static fn (object $row): bool => isset(
+                    $existing[(int) $row->id]
+                ),
             )
             ->values();
 
@@ -466,23 +456,18 @@ final class LegacyTransactionImporter
              */
             if ($st === 4) {
                 $nonFinancialImports[] = [
-                    'source' =>
-                        $sourceName,
+                    'source' => $sourceName,
 
-                    'legacy_id' =>
-                        $legacyId,
+                    'legacy_id' => $legacyId,
 
                     'transaction_id' => null,
                     'entry_id' => null,
 
-                    'classification' =>
-                        'step_bonus_analytics',
+                    'classification' => 'step_bonus_analytics',
 
-                    'payload' =>
-                        $payload,
+                    'payload' => $payload,
 
-                    'imported_at' =>
-                        $now,
+                    'imported_at' => $now,
                 ];
 
                 $stats[
@@ -501,23 +486,18 @@ final class LegacyTransactionImporter
                 && $st !== 2
             ) {
                 $nonFinancialImports[] = [
-                    'source' =>
-                        $sourceName,
+                    'source' => $sourceName,
 
-                    'legacy_id' =>
-                        $legacyId,
+                    'legacy_id' => $legacyId,
 
                     'transaction_id' => null,
                     'entry_id' => null,
 
-                    'classification' =>
-                        'unsupported_status',
+                    'classification' => 'unsupported_status',
 
-                    'payload' =>
-                        $payload,
+                    'payload' => $payload,
 
-                    'imported_at' =>
-                        $now,
+                    'imported_at' => $now,
                 ];
 
                 $stats['unsupported']++;
@@ -533,23 +513,18 @@ final class LegacyTransactionImporter
              */
             if ($ak !== 1) {
                 $nonFinancialImports[] = [
-                    'source' =>
-                        $sourceName,
+                    'source' => $sourceName,
 
-                    'legacy_id' =>
-                        $legacyId,
+                    'legacy_id' => $legacyId,
 
                     'transaction_id' => null,
                     'entry_id' => null,
 
-                    'classification' =>
-                        'not_posted',
+                    'classification' => 'not_posted',
 
-                    'payload' =>
-                        $payload,
+                    'payload' => $payload,
 
-                    'imported_at' =>
-                        $now,
+                    'imported_at' => $now,
                 ];
 
                 $stats['not_posted']++;
@@ -587,23 +562,18 @@ final class LegacyTransactionImporter
 
             if ($amount->isZero()) {
                 $nonFinancialImports[] = [
-                    'source' =>
-                        $sourceName,
+                    'source' => $sourceName,
 
-                    'legacy_id' =>
-                        $legacyId,
+                    'legacy_id' => $legacyId,
 
                     'transaction_id' => null,
                     'entry_id' => null,
 
-                    'classification' =>
-                        'zero_amount',
+                    'classification' => 'zero_amount',
 
-                    'payload' =>
-                        $payload,
+                    'payload' => $payload,
 
-                    'imported_at' =>
-                        $now,
+                    'imported_at' => $now,
                 ];
 
                 $stats['zero_amount']++;
@@ -665,94 +635,69 @@ final class LegacyTransactionImporter
             $transactions[] = [
                 'public_id' => $publicId,
 
-                'type' =>
-                    $kind['type'],
+                'type' => $kind['type'],
 
-                'subtype' =>
-                    $kind['subtype'],
+                'subtype' => $kind['subtype'],
 
                 /*
                  * Для legacy не пытаемся угадать,
                  * кто именно нажал кнопку операции.
                  */
-                'initiated_by_user_id' =>
-                    null,
+                'initiated_by_user_id' => null,
 
-                'description' =>
-                    $this->nullableString(
-                        $row->description,
-                    ),
+                'description' => $this->nullableString(
+                    $row->description,
+                ),
 
-                'reference_type' =>
-                    null,
+                'reference_type' => null,
 
-                'reference_id' =>
-                    null,
+                'reference_id' => null,
 
-                'reversal_of_id' =>
-                    null,
+                'reversal_of_id' => null,
 
-                'metadata' =>
-                    json_encode(
-                        [
-                            'legacy' => [
-                                'source' =>
-                                    $sourceName,
+                'metadata' => json_encode(
+                    [
+                        'legacy' => [
+                            'source' => $sourceName,
 
-                                'market' =>
-                                    $source->market,
+                            'market' => $source->market,
 
-                                'id' =>
-                                    $legacyId,
+                            'id' => $legacyId,
 
-                                'st' =>
-                                    $st,
+                            'st' => $st,
 
-                                'ak' =>
-                                    $ak,
+                            'ak' => $ak,
 
-                                'key' =>
-                                    (string)
-                                    $row->legacy_key,
+                            'key' => (string)
+                                $row->legacy_key,
 
-                                'ank' =>
-                                    (int) $row->ank,
-                            ],
+                            'ank' => (int) $row->ank,
                         ],
-                        JSON_THROW_ON_ERROR,
-                    ),
+                    ],
+                    JSON_THROW_ON_ERROR,
+                ),
 
-                'occurred_at' =>
-                    $occurredAt,
+                'occurred_at' => $occurredAt,
 
-                'created_at' =>
-                    $now,
+                'created_at' => $now,
             ];
 
             $prepared[$legacyId] = [
-                'public_id' =>
-                    $publicId,
+                'public_id' => $publicId,
 
-                'owner_user_id' =>
-                    $ownerUserId,
+                'owner_user_id' => $ownerUserId,
 
-                'owner_account_id' =>
-                    $ownerAccountId,
+                'owner_account_id' => $ownerAccountId,
 
-                'amount' =>
-                    (string) $signedAmount,
+                'amount' => (string) $signedAmount,
 
-                'occurred_at' =>
-                    $occurredAt,
+                'occurred_at' => $occurredAt,
 
-                'counterparty' =>
-                    $counterparty,
+                'counterparty' => $counterparty,
 
-                'payload' =>
-                    $payload,
+                'payload' => $payload,
 
-                'classification' =>
-                    $st === 1
+                'classification' => $st === 1
                         ? 'financial_debit'
                         : 'financial_credit',
             ];
@@ -827,8 +772,7 @@ final class LegacyTransactionImporter
                                 $id,
                                 $publicId,
                             ): array => [
-                                (string) $publicId =>
-                                    (int) $id,
+                                (string) $publicId => (int) $id,
                             ],
                         )
                         ->all();
@@ -836,8 +780,7 @@ final class LegacyTransactionImporter
                 $entries = [];
 
                 foreach (
-                    $prepared
-                    as $legacyId => $item
+                    $prepared as $legacyId => $item
                 ) {
                     $transactionId =
                         $transactionIds[
@@ -862,43 +805,33 @@ final class LegacyTransactionImporter
                      * Пользовательская сторона.
                      */
                     $entries[] = [
-                        'transaction_id' =>
-                            $transactionId,
+                        'transaction_id' => $transactionId,
 
-                        'account_id' =>
-                            $item[
+                        'account_id' => $item[
                                 'owner_account_id'
                             ],
 
-                        'amount' =>
-                            $item['amount'],
+                        'amount' => $item['amount'],
 
-                        'counterparty_type' =>
-                            $counterparty['type'],
+                        'counterparty_type' => $counterparty['type'],
 
-                        'counterparty_user_id' =>
-                            $counterparty[
+                        'counterparty_user_id' => $counterparty[
                                 'user_id'
                             ],
 
-                        'counterparty_name' =>
-                            $counterparty[
+                        'counterparty_name' => $counterparty[
                                 'name'
                             ],
 
-                        'counterparty_tenant' =>
-                            $counterparty[
+                        'counterparty_tenant' => $counterparty[
                                 'market'
                             ],
 
-                        'occurred_at' =>
-                            $item['occurred_at'],
+                        'occurred_at' => $item['occurred_at'],
 
-                        'metadata' =>
-                            null,
+                        'metadata' => null,
 
-                        'created_at' =>
-                            $now,
+                        'created_at' => $now,
                     ];
 
                     /*
@@ -908,46 +841,36 @@ final class LegacyTransactionImporter
                      * summs-строки в одну transaction.
                      */
                     $entries[] = [
-                        'transaction_id' =>
-                            $transactionId,
+                        'transaction_id' => $transactionId,
 
-                        'account_id' =>
-                            $clearingAccountId,
+                        'account_id' => $clearingAccountId,
 
-                        'amount' =>
-                            $this->negateMoney(
-                                $item['amount'],
-                            ),
+                        'amount' => $this->negateMoney(
+                            $item['amount'],
+                        ),
 
-                        'counterparty_type' =>
-                            'user',
+                        'counterparty_type' => 'user',
 
-                        'counterparty_user_id' =>
-                            $item[
+                        'counterparty_user_id' => $item[
                                 'owner_user_id'
                             ],
 
-                        'counterparty_name' =>
-                            $this->targetUserName(
-                                $targetUsers[
-                                    $item[
-                                        'owner_user_id'
-                                    ]
+                        'counterparty_name' => $this->targetUserName(
+                            $targetUsers[
+                                $item[
+                                    'owner_user_id'
                                 ]
-                                ?? null,
-                            ),
+                            ]
+                            ?? null,
+                        ),
 
-                        'counterparty_tenant' =>
-                            $source->market,
+                        'counterparty_tenant' => $source->market,
 
-                        'occurred_at' =>
-                            $item['occurred_at'],
+                        'occurred_at' => $item['occurred_at'],
 
-                        'metadata' =>
-                            null,
+                        'metadata' => null,
 
-                        'created_at' =>
-                            $now,
+                        'created_at' => $now,
                     ];
                 }
 
@@ -1009,8 +932,7 @@ final class LegacyTransactionImporter
                 $legacyImports = [];
 
                 foreach (
-                    $prepared
-                    as $legacyId => $item
+                    $prepared as $legacyId => $item
                 ) {
                     $transactionId =
                         $transactionIds[
@@ -1035,28 +957,21 @@ final class LegacyTransactionImporter
                     }
 
                     $legacyImports[] = [
-                        'source' =>
-                            $sourceName,
+                        'source' => $sourceName,
 
-                        'legacy_id' =>
-                            $legacyId,
+                        'legacy_id' => $legacyId,
 
-                        'transaction_id' =>
-                            $transactionId,
+                        'transaction_id' => $transactionId,
 
-                        'entry_id' =>
-                            $entryId,
+                        'entry_id' => $entryId,
 
-                        'classification' =>
-                            $item[
+                        'classification' => $item[
                                 'classification'
                             ],
 
-                        'payload' =>
-                            $item['payload'],
+                        'payload' => $item['payload'],
 
-                        'imported_at' =>
-                            $now,
+                        'imported_at' => $now,
                     ];
                 }
 
@@ -1174,8 +1089,7 @@ final class LegacyTransactionImporter
                             $userId,
                             $legacyUserId,
                         ): array => [
-                            (int) $legacyUserId =>
-                                (int) $userId,
+                            (int) $legacyUserId => (int) $userId,
                         ],
                     )
                     ->all();
@@ -1207,23 +1121,17 @@ final class LegacyTransactionImporter
 
         foreach ($rows as $row) {
             $result[(int) $row->id] = [
-                'id' =>
-                    (int) $row->id,
+                'id' => (int) $row->id,
 
-                'market' =>
-                    (string) $row->market,
+                'market' => (string) $row->market,
 
-                'public_id' =>
-                    (string) $row->public_id,
+                'public_id' => (string) $row->public_id,
 
-                'first_name' =>
-                    (string) $row->first_name,
+                'first_name' => (string) $row->first_name,
 
-                'last_name' =>
-                    (string) $row->last_name,
+                'last_name' => (string) $row->last_name,
 
-                'role' =>
-                    (string) $row->role,
+                'role' => (string) $row->role,
             ];
         }
 
@@ -1288,19 +1196,16 @@ final class LegacyTransactionImporter
                 return [
                     'type' => 'user',
 
-                    'user_id' =>
-                        $targetUserId,
+                    'user_id' => $targetUserId,
 
-                    'name' =>
-                        $this->nullableString(
-                            $row->cp_name_cached,
-                        )
+                    'name' => $this->nullableString(
+                        $row->cp_name_cached,
+                    )
                         ?? $this->targetUserName(
                             $targetUser,
                         ),
 
-                    'market' =>
-                        $cpMarket,
+                    'market' => $cpMarket,
                 ];
             }
 
@@ -1312,17 +1217,15 @@ final class LegacyTransactionImporter
                 'type' => 'external',
                 'user_id' => null,
 
-                'name' =>
-                    $this->nullableString(
-                        $row->cp_name_cached,
-                    )
+                'name' => $this->nullableString(
+                    $row->cp_name_cached,
+                )
                     ?? sprintf(
                         'Пользователь #%d',
                         $cpLegacyUserId,
                     ),
 
-                'market' =>
-                    $cpMarket,
+                'market' => $cpMarket,
             ];
         }
 
@@ -1363,8 +1266,7 @@ final class LegacyTransactionImporter
                     'type' => 'system',
                     'user_id' => null,
                     'name' => 'Система',
-                    'market' =>
-                        $source->market,
+                    'market' => $source->market,
                 ];
             }
 
@@ -1383,18 +1285,15 @@ final class LegacyTransactionImporter
             return [
                 'type' => 'user',
 
-                'user_id' =>
-                    $targetUserId,
+                'user_id' => $targetUserId,
 
-                'name' =>
-                    $legacyName !== ''
+                'name' => $legacyName !== ''
                         ? $legacyName
                         : $this->targetUserName(
                             $targetUser,
                         ),
 
-                'market' =>
-                    $source->market,
+                'market' => $source->market,
             ];
         }
 
@@ -1415,8 +1314,7 @@ final class LegacyTransactionImporter
                 'type' => 'system',
                 'user_id' => null,
                 'name' => 'Система',
-                'market' =>
-                    $source->market,
+                'market' => $source->market,
             ];
         }
 
@@ -1436,16 +1334,14 @@ final class LegacyTransactionImporter
             'type' => 'external',
             'user_id' => null,
 
-            'name' =>
-                $legacyName !== ''
+            'name' => $legacyName !== ''
                     ? $legacyName
                     : sprintf(
                         'Пользователь #%d',
                         $ank,
                     ),
 
-            'market' =>
-                $source->market,
+            'market' => $source->market,
         ];
     }
 
@@ -1469,10 +1365,9 @@ final class LegacyTransactionImporter
         ) {
             return [
                 'type' => 'bonus',
-                'subtype' =>
-                    $this->bonusSubtype(
-                        $row->description,
-                    ),
+                'subtype' => $this->bonusSubtype(
+                    $row->description,
+                ),
             ];
         }
 
@@ -1514,8 +1409,7 @@ final class LegacyTransactionImporter
                 'cashback',
                 'кэшбэк',
                 'gift',
-            ]
-            as $needle
+            ] as $needle
         ) {
             if (
                 str_contains(
@@ -1583,8 +1477,7 @@ final class LegacyTransactionImporter
             ->distinct()
             ->pluck('user_id')
             ->map(
-                static fn ($id): int =>
-                    (int) $id,
+                static fn ($id): int => (int) $id,
             )
             ->all();
 
@@ -1600,20 +1493,15 @@ final class LegacyTransactionImporter
 
             foreach ($chunk as $userId) {
                 $rows[] = [
-                    'user_id' =>
-                        $userId,
+                    'user_id' => $userId,
 
-                    'code' =>
-                        null,
+                    'code' => null,
 
-                    'type' =>
-                        'user',
+                    'type' => 'user',
 
-                    'asset_code' =>
-                        self::ASSET_CODE,
+                    'asset_code' => self::ASSET_CODE,
 
-                    'created_at' =>
-                        $now,
+                    'created_at' => $now,
                 ];
             }
 
@@ -1630,17 +1518,13 @@ final class LegacyTransactionImporter
             ->insertOrIgnore([
                 'user_id' => null,
 
-                'code' =>
-                    self::CLEARING_ACCOUNT_CODE,
+                'code' => self::CLEARING_ACCOUNT_CODE,
 
-                'type' =>
-                    'system',
+                'type' => 'system',
 
-                'asset_code' =>
-                    self::ASSET_CODE,
+                'asset_code' => self::ASSET_CODE,
 
-                'created_at' =>
-                    CarbonImmutable::now(),
+                'created_at' => CarbonImmutable::now(),
             ]);
 
         $id = $this->target
@@ -1691,8 +1575,7 @@ final class LegacyTransactionImporter
                     $accountId,
                     $userId,
                 ): array => [
-                    (int) $userId =>
-                        (int) $accountId,
+                    (int) $userId => (int) $accountId,
                 ],
             )
             ->all();
@@ -1735,64 +1618,47 @@ final class LegacyTransactionImporter
     ): string {
         return json_encode(
             [
-                'market' =>
-                    $source->market,
+                'market' => $source->market,
 
-                'id' =>
-                    (int) $row->id,
+                'id' => (int) $row->id,
 
-                'key' =>
-                    (string) $row->legacy_key,
+                'key' => (string) $row->legacy_key,
 
-                'user' =>
-                    (int) $row->legacy_user_id,
+                'user' => (int) $row->legacy_user_id,
 
-                'user_key' =>
-                    (string) $row->user_key,
+                'user_key' => (string) $row->user_key,
 
-                'curs' =>
-                    (string) $row->curs,
+                'curs' => (string) $row->curs,
 
-                'odd_sum' =>
-                    (string) $row->odd_sum,
+                'odd_sum' => (string) $row->odd_sum,
 
-                'ank' =>
-                    (int) $row->ank,
+                'ank' => (int) $row->ank,
 
-                'karta' =>
-                    (string) $row->karta,
+                'karta' => (string) $row->karta,
 
-                'sum' =>
-                    (string) $row->raw_amount,
+                'sum' => (string) $row->raw_amount,
 
-                'st' =>
-                    (int) $row->st,
+                'st' => (int) $row->st,
 
-                'ak' =>
-                    (int) $row->ak,
+                'ak' => (int) $row->ak,
 
-                'cp_tenant' =>
-                    $this->nullableString(
-                        $row->cp_tenant,
-                    ),
+                'cp_tenant' => $this->nullableString(
+                    $row->cp_tenant,
+                ),
 
-                'cp_user_id' =>
-                    $row->cp_user_id !== null
+                'cp_user_id' => $row->cp_user_id !== null
                         ? (int) $row->cp_user_id
                         : null,
 
-                'cp_name_cached' =>
-                    $this->nullableString(
-                        $row->cp_name_cached,
-                    ),
+                'cp_name_cached' => $this->nullableString(
+                    $row->cp_name_cached,
+                ),
 
-                'description' =>
-                    $this->nullableString(
-                        $row->description,
-                    ),
+                'description' => $this->nullableString(
+                    $row->description,
+                ),
 
-                'time' =>
-                    (string) $row->time,
+                'time' => (string) $row->time,
             ],
             JSON_THROW_ON_ERROR,
         );
@@ -1816,10 +1682,9 @@ final class LegacyTransactionImporter
             );
         }
 
-        return CarbonImmutable
-            ::createFromTimestampUTC(
-                $timestamp,
-            );
+        return CarbonImmutable::createFromTimestampUTC(
+            $timestamp,
+        );
     }
 
     private function money(

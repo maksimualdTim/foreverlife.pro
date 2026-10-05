@@ -10,13 +10,12 @@ use App\Models\User;
 final readonly class LoginAttempt
 {
     /**
-     * @param list<User> $branchUsers
+     * @param  list<User>  $branchUsers
      */
     public function __construct(
         public LoginResult $result,
         public array $branchUsers = [],
-    ) {
-    }
+    ) {}
 
     public static function result(
         LoginResult $result,
@@ -25,7 +24,7 @@ final readonly class LoginAttempt
     }
 
     /**
-     * @param list<User> $users
+     * @param  list<User>  $users
      */
     public static function branchSelection(
         array $users,

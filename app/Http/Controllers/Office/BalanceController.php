@@ -28,24 +28,20 @@ final class BalanceController extends Controller
                      * Не считаем весь ledger при каждом
                      * открытии страницы.
                      */
-                    'balance' =>
-                        (string) $user->balance,
+                    'balance' => (string) $user->balance,
 
-                    'asset' =>
-                        'BALANCE',
+                    'asset' => 'BALANCE',
                 ],
 
-                'summary' =>
-                    $wallet->monthlySummary(
-                        $user,
-                    ),
+                'summary' => $wallet->monthlySummary(
+                    $user,
+                ),
 
-                'transactions' =>
-                    $wallet->transactionPage(
-                        request: $request,
-                        user: $user,
-                        perPage: 30,
-                    ),
+                'transactions' => $wallet->transactionPage(
+                    request: $request,
+                    user: $user,
+                    perPage: 30,
+                ),
             ],
         );
     }

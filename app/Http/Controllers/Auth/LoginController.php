@@ -70,8 +70,7 @@ final class LoginController extends Controller
             $accounts = [];
 
             foreach (
-                $attempt->branchUsers
-                as $user
+                $attempt->branchUsers as $user
             ) {
                 /*
                  * Сейчас один partner account
@@ -87,20 +86,17 @@ final class LoginController extends Controller
                 ->put(
                     self::PENDING_BRANCH_KEY,
                     [
-                        'accounts' =>
-                            $accounts,
+                        'accounts' => $accounts,
 
-                        'remember' =>
-                            $request->boolean(
-                                'remember',
-                            ),
+                        'remember' => $request->boolean(
+                            'remember',
+                        ),
 
-                        'expires_at' =>
-                            now()
-                                ->addMinutes(
-                                    self::PENDING_TTL_MINUTES,
-                                )
-                                ->timestamp,
+                        'expires_at' => now()
+                            ->addMinutes(
+                                self::PENDING_TTL_MINUTES,
+                            )
+                            ->timestamp,
                     ],
                 );
 
@@ -115,10 +111,9 @@ final class LoginController extends Controller
         ) {
             return back()
                 ->withErrors([
-                    'auth' =>
-                        $attempt
-                            ->result
-                            ->value,
+                    'auth' => $attempt
+                        ->result
+                        ->value,
                 ])
                 ->onlyInput(
                     'phone',
@@ -173,8 +168,7 @@ final class LoginController extends Controller
         $accounts = [];
 
         foreach (
-            $pending['accounts']
-            as $market => $userId
+            $pending['accounts'] as $market => $userId
         ) {
             $user =
                 $users->get($userId);
@@ -184,17 +178,13 @@ final class LoginController extends Controller
             }
 
             $accounts[] = [
-                'market' =>
-                    $market,
+                'market' => $market,
 
-                'publicId' =>
-                    $user->public_id,
+                'publicId' => $user->public_id,
 
-                'firstName' =>
-                    $user->first_name,
+                'firstName' => $user->first_name,
 
-                'lastName' =>
-                    $user->last_name,
+                'lastName' => $user->last_name,
             ];
         }
 
@@ -215,8 +205,7 @@ final class LoginController extends Controller
         return Inertia::render(
             'auth/select-branch',
             [
-                'accounts' =>
-                    $accounts,
+                'accounts' => $accounts,
             ],
         );
     }
@@ -243,8 +232,7 @@ final class LoginController extends Controller
             return redirect()
                 ->route('login')
                 ->withErrors([
-                    'auth' =>
-                        'login_expired',
+                    'auth' => 'login_expired',
                 ]);
         }
 
@@ -267,8 +255,7 @@ final class LoginController extends Controller
 
         if ($userId === null) {
             return back()->withErrors([
-                'market' =>
-                    'invalid_branch',
+                'market' => 'invalid_branch',
             ]);
         }
 
@@ -292,8 +279,7 @@ final class LoginController extends Controller
             return redirect()
                 ->route('login')
                 ->withErrors([
-                    'auth' =>
-                        $result->value,
+                    'auth' => $result->value,
                 ]);
         }
 

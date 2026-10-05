@@ -1,92 +1,61 @@
-export function moneyToMinorUnits(
-    value: string,
-): bigint {
-    const normalized = value.trim();
+export function moneyToMinorUnits(value: string): bigint {
+  const normalized = value.trim();
 
-    if (!normalized) {
-        return 0n;
-    }
+  if (!normalized) {
+    return 0n;
+  }
 
-    const negative =
-        normalized.startsWith('-');
+  const negative = normalized.startsWith('-');
 
-    const unsigned = normalized.replace(
-        /^[+-]/,
-        '',
-    );
+  const unsigned = normalized.replace(/^[+-]/, '');
 
-    const [integerPart, fractionPart = ''] =
-        unsigned.split('.');
+  const [integerPart, fractionPart = ''] = unsigned.split('.');
 
-    const fraction = fractionPart
-        .padEnd(2, '0')
-        .slice(0, 2);
+  const fraction = fractionPart.padEnd(2, '0').slice(0, 2);
 
-    const integer =
-        integerPart === ''
-            ? 0n
-            : BigInt(integerPart);
+  const integer = integerPart === '' ? 0n : BigInt(integerPart);
 
-    const result =
-        integer * 100n
-        + BigInt(fraction || '0');
+  const result = integer * 100n + BigInt(fraction || '0');
 
-    return negative
-        ? -result
-        : result;
+  return negative ? -result : result;
 }
 
 export function signedTransactionAmount(
-    amount: string,
-    direction: 'credit' | 'debit',
+  amount: string,
+  direction: 'credit' | 'debit',
 ): bigint {
-    const value =
-        moneyToMinorUnits(amount);
+  const value = moneyToMinorUnits(amount);
 
-    return direction === 'credit'
-        ? value
-        : -value;
+  return direction === 'credit' ? value : -value;
 }
 
 export function formatMinorUnits(
-    value: bigint,
-    options?: {
-        sign?: boolean;
-    },
+  value: bigint,
+  options?: {
+    sign?: boolean;
+  },
 ): string {
-    const negative = value < 0n;
+  const negative = value < 0n;
 
-    const absolute =
-        negative
-            ? -value
-            : value;
+  const absolute = negative ? -value : value;
 
-    const major =
-        absolute / 100n;
+  const major = absolute / 100n;
 
-    const minor =
-        absolute % 100n;
+  const minor = absolute % 100n;
 
-    let prefix = '';
+  let prefix = '';
 
-    if (negative) {
-        prefix = '−';
-    } else if (
-        options?.sign
-        && value > 0n
-    ) {
-        prefix = '+';
-    }
+  if (negative) {
+    prefix = '−';
+  } else if (options?.sign && value > 0n) {
+    prefix = '+';
+  }
 
-    return `${prefix}${major.toLocaleString('ru-RU')},${minor
-        .toString()
-        .padStart(2, '0')}`;
+  return `${prefix}${major.toLocaleString('ru-RU')},${minor
+    .toString()
+    .padStart(2, '0')}`;
 }
 
-export function formatMoney(
-    value: string,
-): string {
-    return formatMinorUnits(
-        moneyToMinorUnits(value),
-    );
+export function formatMoney(value: string): string {
+  return formatMinorUnits(moneyToMinorUnits(value));
 }
