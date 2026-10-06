@@ -120,7 +120,7 @@ final class RegistrationController extends Controller
 
                         'expired' => $activation
                             ->expires_at
-                            ->isPast()
+                            ->lessThanOrEqualTo(now())
                             || $activation
                                 ->revoked_at
                                 !== null,
@@ -276,19 +276,6 @@ final class RegistrationController extends Controller
 
         if (
             $activation
-                ->revoked_at
-            !== null
-            || $activation
-                ->expires_at
-                ->isPast()
-        ) {
-            return response()->json([
-                'status' => 'expired',
-            ]);
-        }
-
-        if (
-            $activation
                 ->verified_at
             !== null
             && $user->status
@@ -319,6 +306,19 @@ final class RegistrationController extends Controller
                     'office',
                     absolute: false,
                 ),
+            ]);
+        }
+
+        if (
+            $activation
+                ->revoked_at
+            !== null
+            || $activation
+                ->expires_at
+                ->lessThanOrEqualTo(now())
+        ) {
+            return response()->json([
+                'status' => 'expired',
             ]);
         }
 

@@ -1,8 +1,11 @@
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 export function TreeLoading() {
+  useTranslation();
   return (
     <section
       aria-busy="true"
-      aria-label="Загрузка дерева"
+      aria-label={i18n.t('ui.loadingTree')}
       className="flex min-h-0 flex-1 flex-col"
     >
       <div className="mb-6">
@@ -11,33 +14,13 @@ export function TreeLoading() {
         <div className="mt-2 h-4 w-64 max-w-full animate-pulse rounded-md bg-default-100" />
       </div>
 
-      <div
-        className="
-          flex
-          min-h-[calc(100vh-180px)]
-          flex-1
-          flex-col
-          overflow-hidden
-          rounded-2xl
-          border border-default-200
-          bg-background
-        "
-      >
+      <div className="flex min-h-[calc(100vh-180px)] flex-1 flex-col overflow-hidden rounded-2xl border border-default-200 bg-background">
         <ToolbarSkeleton />
 
-        <div
-          className="
-            relative
-            h-[calc(100vh-260px)]
-            min-h-[720px]
-            flex-1
-            overflow-hidden
-            bg-default-50/20
-          "
-        >
+        <div className="relative h-[calc(100vh-260px)] min-h-[720px] flex-1 overflow-hidden bg-default-50/20">
           <TreeSkeleton />
 
-          <span className="sr-only">Загрузка бинарного дерева...</span>
+          <span className="sr-only">{i18n.t('ui.loadingTreeDescription')}</span>
         </div>
       </div>
     </section>
@@ -45,58 +28,23 @@ export function TreeLoading() {
 }
 
 function ToolbarSkeleton() {
+  useTranslation();
   return (
-    <div
-      className="
-        flex
-        min-h-[76px]
-        shrink-0
-        items-center
-        gap-4
-        border-b border-default-200
-        bg-background
-        px-5 py-3
-      "
-    >
-      <div
-        className="
-          h-11
-          min-w-0
-          flex-1
-          animate-pulse
-          rounded-xl
-          bg-default-100
-          sm:max-w-[440px]
-        "
-      />
+    <div className="flex min-h-[76px] shrink-0 items-center gap-4 border-b border-default-200 bg-background px-5 py-3">
+      <div className="h-11 min-w-0 flex-1 animate-pulse rounded-xl bg-default-100 sm:max-w-[440px]" />
 
-      <div
-        className="
-          h-11
-          w-11
-          shrink-0
-          animate-pulse
-          rounded-xl
-          bg-default-100
-          sm:w-32
-        "
-      />
+      <div className="h-11 w-11 shrink-0 animate-pulse rounded-xl bg-default-100 sm:w-32" />
     </div>
   );
 }
 
 function TreeSkeleton() {
+  useTranslation();
   return (
     <svg
       viewBox="0 0 1200 720"
       preserveAspectRatio="xMidYMin meet"
-      className="
-        absolute
-        inset-0
-        h-full
-        w-full
-        animate-pulse
-      "
+      className="absolute inset-0 h-full w-full animate-pulse"
       aria-hidden="true"
     >
       {/* Root -> level 2 */}
@@ -188,5 +136,6 @@ type SkeletonNodeProps = {
 };
 
 function SkeletonNode({ x, y }: SkeletonNodeProps) {
+  useTranslation();
   return <circle cx={x} cy={y} r="30" fill="var(--color-brand-action-soft)" />;
 }

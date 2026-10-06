@@ -21,10 +21,7 @@ class SetLocale
         Request $request,
         Closure $next,
     ): Response {
-        $locale = $request->cookie(
-            'locale',
-            'ru',
-        );
+        $locale = $request->session()->get('locale', $request->cookie('locale', 'ru'));
 
         if (
             ! in_array(

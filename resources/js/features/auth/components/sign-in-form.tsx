@@ -1,8 +1,10 @@
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 import { useMemo, useRef, useState } from 'react';
 
 import { Link, router } from '@inertiajs/react';
 
-import { Button, Checkbox } from '@heroui/react';
+import { Button, Checkbox, Label } from '@heroui/react';
 
 import { Controller, FormProvider, useForm } from 'react-hook-form';
 
@@ -24,13 +26,15 @@ type SubmitErrorCode =
   | 'UNKNOWN_ERROR';
 
 export default function SignInForm() {
+  const { t } = useTranslation();
+  const [processing, setProcessing] = useState(false);
   const isPhoneValidRef = useRef(false);
 
   const [submitError, setSubmitError] = useState<SubmitErrorCode | null>(null);
 
   const loginSchema = useMemo(
-    () => createLoginSchema(() => isPhoneValidRef.current),
-    [],
+    () => createLoginSchema(() => isPhoneValidRef.current, t),
+    [t],
   );
 
   const form = useForm<LoginFormValues>({
@@ -49,10 +53,11 @@ export default function SignInForm() {
     trigger,
     setError,
 
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = form;
 
   const onSubmit = (data: LoginFormValues) => {
+    if (processing) return;
     setSubmitError(null);
 
     router.post(
@@ -64,6 +69,8 @@ export default function SignInForm() {
       },
       {
         preserveScroll: true,
+        onStart: () => setProcessing(true),
+        onFinish: () => setProcessing(false),
 
         onError: (serverErrors) => {
           const auth = serverErrors.auth;
@@ -102,9 +109,9 @@ export default function SignInForm() {
   return (
     <div className="w-full max-w-md">
       <div className="mb-8">
-        <h1 className="text-2xl font-semibold">Вход</h1>
+        <h1 className="text-2xl font-semibold">{i18n.t('ui.loginTitle')}</h1>
 
-        <p className="mt-2 text-sm text-muted">Войдите в свой аккаунт</p>
+        <p className="mt-2 text-sm text-muted">{i18n.t('ui.loginSubtitle')}</p>
       </div>
 
       <FormProvider {...form}>
@@ -136,21 +143,14 @@ export default function SignInForm() {
 
           <PasswordField<LoginFormValues>
             name="password"
-            label="Пароль"
-            placeholder="Введите пароль"
+            label={i18n.t('ui.password')}
+            placeholder={i18n.t('ui.passwordPlaceholder')}
             autoComplete="current-password"
-            showPasswordLabel="Показать пароль"
-            hidePasswordLabel="Скрыть пароль"
+            showPasswordLabel={i18n.t('ui.showPassword')}
+            hidePasswordLabel={i18n.t('ui.hidePassword')}
           />
 
-          <div
-            className="
-              flex
-              items-center
-              justify-between
-              gap-4
-            "
-          >
+          <div className="flex items-center justify-between gap-4">
             <Controller
               name="remember"
               control={control}
@@ -161,70 +161,42 @@ export default function SignInForm() {
                   onChange={field.onChange}
                 >
                   <Checkbox.Content>
-                    <Checkbox.Control
-                      className="
-                        before:bg-brand-action
-                      "
-                    >
+                    <Checkbox.Control className="before:bg-brand-action">
                       <Checkbox.Indicator />
                     </Checkbox.Control>
-                    Запомнить меня
+                    <Label>{i18n.t('ui.remember')}</Label>
                   </Checkbox.Content>
                 </Checkbox>
               )}
             />
 
-            <Link
-              href="/reset-password"
-              className="
-                text-sm
-                font-medium
-                text-brand-action
-                hover:text-brand-action-hover
-                hover:underline
-              "
+            <a
+              href="mailto:foreverlifepro@gmail.com"
+              className="text-sm font-medium text-brand-action hover:text-brand-action-hover hover:underline"
             >
-              Забыли пароль?
-            </Link>
+              {i18n.t('ui.forgotPassword')}
+            </a>
           </div>
 
           {submitError && <LoginError code={submitError} />}
 
           <Button
             type="submit"
-            isDisabled={isSubmitting}
-            className="
-              w-full
-              bg-brand-action
-              text-white
-              hover:bg-brand-action-hover
-              active:bg-brand-action-active
-            "
+            isDisabled={processing}
+            className="w-full bg-brand-action text-white hover:bg-brand-action-hover active:bg-brand-action-active"
           >
-            {isSubmitting ? 'Вход...' : 'Войти'}
+            {processing ? i18n.t('ui.loggingIn') : i18n.t('ui.login')}
           </Button>
         </form>
       </FormProvider>
 
-      <p
-        className="
-          mt-6
-          text-center
-          text-sm
-          text-muted
-        "
-      >
-        Нет аккаунта?{' '}
+      <p className="mt-6 text-center text-sm text-muted">
+        {i18n.t('ui.noAccount')}{' '}
         <Link
           href="/register"
-          className="
-            font-medium
-            text-brand-action
-            hover:text-brand-action-hover
-            hover:underline
-          "
+          className="font-medium text-brand-action hover:text-brand-action-hover hover:underline"
         >
-          Зарегистрироваться
+          {i18n.t('ui.register')}
         </Link>
       </p>
     </div>
@@ -232,29 +204,23 @@ export default function SignInForm() {
 }
 
 function LoginError({ code }: { code: SubmitErrorCode }) {
+  useTranslation();
   const messages: Record<SubmitErrorCode, string> = {
-    INVALID_CREDENTIALS: 'Неверный номер телефона или пароль.',
+    INVALID_CREDENTIALS: i18n.t('ui.invalidCredentials'),
 
-    ACCOUNT_NOT_ACTIVE: 'Аккаунт ещё не активирован.',
+    ACCOUNT_NOT_ACTIVE: i18n.t('ui.accountPending'),
 
-    ACCOUNT_BLOCKED: 'Аккаунт заблокирован.',
+    ACCOUNT_BLOCKED: i18n.t('ui.accountBlocked'),
 
-    NETWORK_ERROR: 'Не удалось подключиться к серверу.',
+    NETWORK_ERROR: i18n.t('ui.connectionError'),
 
-    UNKNOWN_ERROR: 'Произошла неизвестная ошибка.',
+    UNKNOWN_ERROR: i18n.t('ui.unknownError'),
   };
 
   return (
     <div
       role="alert"
-      className="
-        rounded-lg
-        bg-danger-50
-        px-4
-        py-3
-        text-sm
-        text-danger
-      "
+      className="rounded-lg bg-danger-50 px-4 py-3 text-sm text-danger"
     >
       {messages[code]}
     </div>

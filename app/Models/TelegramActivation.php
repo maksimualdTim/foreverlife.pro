@@ -16,6 +16,7 @@ final class TelegramActivation extends Model
     protected function casts(): array
     {
         return [
+            'telegram_user_id' => 'integer',
             'expires_at' => 'immutable_datetime',
 
             'verified_at' => 'immutable_datetime',

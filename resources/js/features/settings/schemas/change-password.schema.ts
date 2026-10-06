@@ -13,17 +13,19 @@ export type ChangePasswordFormValues = {
 export function createChangePasswordSchema(t: Translate) {
   return z
     .object({
-      currentPassword: z.string().min(1, t('validation.currentRequired')),
+      currentPassword: z
+        .string()
+        .min(1, t('office.settings.password.validation.currentRequired')),
 
       newPassword: z
         .string()
-        .min(8, t('validation.minLength'))
-        .max(128, t('validation.maxLength')),
+        .min(8, t('office.settings.password.validation.minLength'))
+        .max(128, t('office.settings.password.validation.maxLength')),
 
       passwordConfirmation: z
         .string()
-        .min(1, t('validation.confirmRequired'))
-        .max(128, t('validation.maxLength')),
+        .min(1, t('office.settings.password.validation.confirmRequired'))
+        .max(128, t('office.settings.password.validation.maxLength')),
     })
     .superRefine((data, ctx) => {
       if (data.newPassword !== data.passwordConfirmation) {
@@ -32,7 +34,7 @@ export function createChangePasswordSchema(t: Translate) {
 
           path: ['passwordConfirmation'],
 
-          message: t('validation.notMatch'),
+          message: t('office.settings.password.validation.notMatch'),
         });
       }
 
@@ -42,7 +44,7 @@ export function createChangePasswordSchema(t: Translate) {
 
           path: ['newPassword'],
 
-          message: t('validation.samePassword'),
+          message: t('office.settings.password.validation.samePassword'),
         });
       }
     });

@@ -290,6 +290,22 @@ final class LegacyTransactionImporter
         Collection $rows,
         int $clearingAccountId,
     ): array {
+        return $this->target->transaction(function () use ($source, $sourceName, $rows, $clearingAccountId): array {
+            $this->target->select(
+                'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))',
+                ['legacy-ledger:'.$sourceName],
+            );
+
+            return $this->importLockedChunk($source, $sourceName, $rows, $clearingAccountId);
+        });
+    }
+
+    private function importLockedChunk(
+        LegacySource $source,
+        string $sourceName,
+        Collection $rows,
+        int $clearingAccountId,
+    ): array {
         $stats = [
             'transactions_imported' => 0,
             'step_bonus_analytics' => 0,
@@ -1472,43 +1488,16 @@ final class LegacyTransactionImporter
 
     private function ensureUserAccounts(): void
     {
-        $userIds = $this->target
-            ->table('legacy_user_mappings')
+        $owners = $this->target->table('legacy_user_mappings')
             ->distinct()
-            ->pluck('user_id')
-            ->map(
-                static fn ($id): int => (int) $id,
-            )
-            ->all();
+            ->selectRaw('user_id, NULL AS code, ? AS type, ? AS asset_code, ?::timestamptz AS created_at', [
+                'user', self::ASSET_CODE, CarbonImmutable::now()->toIso8601String(),
+            ]);
 
-        $now = CarbonImmutable::now();
-
-        foreach (
-            array_chunk(
-                $userIds,
-                1000,
-            ) as $chunk
-        ) {
-            $rows = [];
-
-            foreach ($chunk as $userId) {
-                $rows[] = [
-                    'user_id' => $userId,
-
-                    'code' => null,
-
-                    'type' => 'user',
-
-                    'asset_code' => self::ASSET_CODE,
-
-                    'created_at' => $now,
-                ];
-            }
-
-            $this->target
-                ->table('ledger_accounts')
-                ->insertOrIgnore($rows);
-        }
+        $this->target->table('ledger_accounts')->insertOrIgnoreUsing(
+            ['user_id', 'code', 'type', 'asset_code', 'created_at'],
+            $owners,
+        );
     }
 
     private function ensureClearingAccount(): int

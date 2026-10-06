@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import type { PartnerTreeNode } from '../types';
 import getStatusIconUrl from '../lib/get-status-icon-url';
@@ -23,6 +25,7 @@ function getFullName(node: PartnerTreeNode): string {
 }
 
 export function TreeNodeView({ node, onToggle, onDetails }: TreeNodeViewProps) {
+  useTranslation();
   const fullName = getFullName(node);
 
   const handleNodeClick = (event: MouseEvent<SVGGElement>) => {
@@ -50,11 +53,7 @@ export function TreeNodeView({ node, onToggle, onDetails }: TreeNodeViewProps) {
       onClick={handleNodeClick}
       onKeyDown={handleNodeKeyDown}
       stroke="none"
-      className="
-        group
-        cursor-pointer
-        outline-none
-      "
+      className="group cursor-pointer outline-none"
     >
       <title>
         {fullName} — ID: {node.publicId}
@@ -69,11 +68,7 @@ export function TreeNodeView({ node, onToggle, onDetails }: TreeNodeViewProps) {
         rx={16}
         fill="transparent"
         stroke="none"
-        className="
-          transition-colors
-          duration-200
-          group-hover:fill-brand-action-soft/70
-        "
+        className="transition-colors duration-200 group-hover:fill-brand-action-soft/70"
       />
 
       {/* Avatar background */}
@@ -82,12 +77,7 @@ export function TreeNodeView({ node, onToggle, onDetails }: TreeNodeViewProps) {
         cy={0}
         r={AVATAR_RADIUS}
         stroke="none"
-        className="
-          fill-brand-action-soft
-          transition-colors
-          duration-200
-          group-hover:fill-brand-action-soft
-        "
+        className="fill-brand-action-soft transition-colors duration-200 group-hover:fill-brand-action-soft"
       />
 
       {/* Avatar head */}
@@ -131,36 +121,15 @@ export function TreeNodeView({ node, onToggle, onDetails }: TreeNodeViewProps) {
         height={62}
         pointerEvents="none"
       >
-        <div
-          className="
-            flex h-full
-            flex-col
-            justify-center
-            "
-        >
+        <div className="flex h-full flex-col justify-center">
           <div
-            className="
-                line-clamp-2
-                break-words
-                text-[14px]
-                font-semibold
-                leading-[18px]
-                text-brand-action
-            "
+            className="line-clamp-2 break-words text-[14px] font-semibold leading-[18px] text-brand-action"
             title={fullName}
           >
             {fullName}
           </div>
 
-          <div
-            className="
-                mt-1
-                text-[12px]
-                font-normal
-                leading-4
-                text-default-500
-            "
-          >
+          <div className="mt-1 text-[12px] font-normal leading-4 text-default-500">
             ID: {node.publicId}
           </div>
         </div>
@@ -170,7 +139,7 @@ export function TreeNodeView({ node, onToggle, onDetails }: TreeNodeViewProps) {
       <g
         role="button"
         tabIndex={0}
-        aria-label={`Информация о ${fullName}`}
+        aria-label={i18n.t('office.tree.information', { name: fullName })}
         transform="translate(208 -10)"
         stroke="none"
         onClick={(event) => {
@@ -188,20 +157,12 @@ export function TreeNodeView({ node, onToggle, onDetails }: TreeNodeViewProps) {
 
           onDetails();
         }}
-        className="
-          cursor-pointer
-          outline-none
-        "
+        className="cursor-pointer outline-none"
       >
         <circle
           r={11}
           stroke="none"
-          className="
-            fill-brand-action-soft
-            transition-colors
-            duration-150
-            hover:fill-brand-action/15
-          "
+          className="fill-brand-action-soft transition-colors duration-150 hover:fill-brand-action/15"
         />
 
         <circle
@@ -217,12 +178,7 @@ export function TreeNodeView({ node, onToggle, onDetails }: TreeNodeViewProps) {
           y={3.3}
           textAnchor="middle"
           stroke="none"
-          className="
-            pointer-events-none
-            fill-brand-action
-            text-[8px]
-            font-semibold
-          "
+          className="pointer-events-none fill-brand-action text-[8px] font-semibold"
         >
           i
         </text>
@@ -233,6 +189,9 @@ export function TreeNodeView({ node, onToggle, onDetails }: TreeNodeViewProps) {
         role="button"
         tabIndex={0}
         transform={`translate(0 ${TOGGLE_Y})`}
+        aria-label={i18n.t(
+          node.isExpanded ? 'office.tree.collapse' : 'office.tree.expand',
+        )}
         stroke="none"
         onClick={(event) => {
           event.stopPropagation();
@@ -249,20 +208,12 @@ export function TreeNodeView({ node, onToggle, onDetails }: TreeNodeViewProps) {
 
           onToggle();
         }}
-        className="
-          cursor-pointer
-          outline-none
-        "
+        className="cursor-pointer outline-none"
       >
         <circle
           r={10}
           stroke="none"
-          className="
-            fill-brand-action
-            transition-colors
-            duration-200
-            hover:fill-brand-action-hover
-          "
+          className="fill-brand-action transition-colors duration-200 hover:fill-brand-action-hover"
         />
 
         <line

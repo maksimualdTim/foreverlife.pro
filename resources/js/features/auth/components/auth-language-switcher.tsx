@@ -12,7 +12,7 @@ const languages = [
   },
   {
     code: 'kk',
-    label: 'KZ',
+    label: 'KK',
   },
 ] as const;
 
@@ -26,8 +26,6 @@ export function AuthLanguageSwitcher() {
       return;
     }
 
-    void i18n.changeLanguage(locale);
-
     router.post(
       '/locale',
       {
@@ -39,23 +37,15 @@ export function AuthLanguageSwitcher() {
         preserveState: false,
 
         replace: true,
+        onSuccess: () => {
+          void i18n.changeLanguage(locale);
+        },
       },
     );
   };
 
   return (
-    <div
-      className="
-        flex items-center
-        rounded-xl
-        border
-        border-default-200
-        bg-background/90
-        p-1
-        shadow-sm
-        backdrop-blur
-      "
-    >
+    <div className="inline-flex w-fit items-center rounded-xl border border-default-200 bg-background/90 p-1 shadow-sm backdrop-blur">
       {languages.map((language) => {
         const active = current.toLowerCase().startsWith(language.code);
 

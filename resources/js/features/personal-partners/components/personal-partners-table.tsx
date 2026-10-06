@@ -1,3 +1,4 @@
+import { officeDateParts } from '@/i18n/date';
 import { Search, UsersRound, X } from 'lucide-react';
 
 import { Pagination, Spinner } from '@heroui/react';
@@ -38,64 +39,12 @@ export function PersonalPartnersTable() {
   } = usePersonalPartners(PER_PAGE);
 
   return (
-    <div
-      className="
-        overflow-hidden
-        rounded-2xl
-        border
-        border-default-200
-        bg-background
-      "
-    >
+    <div className="overflow-hidden rounded-2xl border border-default-200 bg-white">
       {/* Header */}
-      <div
-        className="
-          border-b
-          border-default-200
-          px-5 py-5
-          sm:px-6
-        "
-      >
-        <div
-          className="
-            flex
-            flex-col
-            gap-4
-            lg:flex-row
-            lg:items-center
-            lg:justify-between
-          "
-        >
-          <div>
-            <h2
-              className="
-                text-lg
-                font-semibold
-                text-foreground
-              "
-            >
-              {t('title')}
-            </h2>
-
-            <p
-              className="
-                mt-1
-                text-sm
-                text-default-500
-              "
-            >
-              {t('description')}
-            </p>
-          </div>
-
+      <div className="border-b border-default-200 px-5 py-5 sm:px-6">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           {!isLoading && (
-            <div
-              className="
-                shrink-0
-                text-sm
-                text-default-500
-              "
-            >
+            <div className="shrink-0 text-sm text-default-500">
               {t('total', {
                 count: total,
               })}
@@ -104,24 +53,11 @@ export function PersonalPartnersTable() {
         </div>
 
         {/* Search */}
-        <div
-          className="
-            relative
-            mt-5
-            max-w-md
-          "
-        >
+        <div className="relative mt-5 max-w-md">
           <Search
             size={18}
             strokeWidth={1.8}
-            className="
-              pointer-events-none
-              absolute
-              left-3.5
-              top-1/2
-              -translate-y-1/2
-              text-default-400
-            "
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-default-400"
           />
 
           <input
@@ -131,41 +67,11 @@ export function PersonalPartnersTable() {
               setQuery(event.target.value);
             }}
             placeholder={t('searchPlaceholder')}
-            className="
-              h-11
-              w-full
-              rounded-xl
-              border
-              border-default-300
-              bg-background
-              pl-10
-              pr-20
-              text-sm
-              text-foreground
-              outline-none
-              transition-colors
-
-              placeholder:text-default-400
-
-              hover:border-default-400
-
-              focus:border-brand-action
-              focus:ring-2
-              focus:ring-brand-action/10
-            "
+            aria-label={t('searchPlaceholder')}
+            className="h-11 w-full rounded-xl border border-default-300 bg-white pl-10 pr-20 text-sm text-foreground outline-none transition-colors placeholder:text-default-400 hover:border-default-400 focus:border-brand-action focus:ring-2 focus:ring-brand-action/10"
           />
 
-          <div
-            className="
-              absolute
-              right-2
-              top-1/2
-              flex
-              -translate-y-1/2
-              items-center
-              gap-1
-            "
-          >
+          <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
             {isValidating && <Spinner size="sm" />}
 
             {query && (
@@ -173,22 +79,7 @@ export function PersonalPartnersTable() {
                 type="button"
                 aria-label={t('clearSearch')}
                 onClick={clearSearch}
-                className="
-                  inline-flex
-                  size-8
-                  items-center
-                  justify-center
-                  rounded-lg
-                  text-default-400
-                  transition-colors
-
-                  hover:bg-default-100
-                  hover:text-foreground
-
-                  focus-visible:outline-none
-                  focus-visible:ring-2
-                  focus-visible:ring-brand-action
-                "
+                className="inline-flex size-8 items-center justify-center rounded-lg text-default-400 transition-colors hover:bg-default-100 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
               >
                 <X size={17} strokeWidth={1.8} />
               </button>
@@ -197,13 +88,7 @@ export function PersonalPartnersTable() {
         </div>
 
         {debouncedQuery && (
-          <div
-            className="
-              mt-2
-              text-xs
-              text-default-500
-            "
-          >
+          <div className="mt-2 text-xs text-default-500">
             {t('searchResult', {
               query: debouncedQuery,
 
@@ -226,27 +111,29 @@ export function PersonalPartnersTable() {
         <PartnersTableEmpty search={Boolean(debouncedQuery)} />
       ) : (
         <>
-          <div
-            className="
-              w-full
-              overflow-x-auto
-            "
-          >
-            <table
-              className="
-                w-full
-                min-w-[680px]
-                border-collapse
-              "
-            >
+          <div className="divide-y divide-default-100 sm:hidden">
+            {partners.map((partner) => (
+              <article key={partner.publicId} className="flex gap-3 p-5">
+                <PartnerAvatar />
+                <div className="min-w-0">
+                  <h2 className="break-words text-sm font-semibold">
+                    {partner.firstName} {partner.lastName}
+                  </h2>
+                  <p className="mt-1 text-xs text-muted">
+                    ID {partner.publicId}
+                  </p>
+                  <p className="mt-2 text-xs text-muted">
+                    {t('columns.registeredAt')}:{' '}
+                    {formatDate(partner.registeredAt)}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="hidden w-full overflow-x-auto sm:block">
+            <table className="w-full min-w-[680px] border-collapse">
               <thead>
-                <tr
-                  className="
-                    border-b
-                    border-default-200
-                    bg-default-50/60
-                  "
-                >
+                <tr className="border-b border-default-200 bg-default-50/60">
                   <TableHeading>{t('columns.id')}</TableHeading>
 
                   <TableHeading>{t('columns.partner')}</TableHeading>
@@ -259,72 +146,25 @@ export function PersonalPartnersTable() {
                 {partners.map((partner) => (
                   <tr
                     key={partner.publicId}
-                    className="
-                        border-b
-                        border-default-100
-                        transition-colors
-
-                        last:border-b-0
-
-                        hover:bg-default-50/50
-                      "
+                    className="border-b border-default-100 transition-colors last:border-b-0 hover:bg-default-50/50"
                   >
-                    <td
-                      className="
-                          whitespace-nowrap
-                          px-5 py-4
-                          text-sm
-                          font-medium
-                          text-default-600
-                          sm:px-6
-                        "
-                    >
+                    <td className="whitespace-nowrap px-5 py-4 text-sm font-medium text-default-600 sm:px-6">
                       {partner.publicId}
                     </td>
 
-                    <td
-                      className="
-                          px-5 py-4
-                          sm:px-6
-                        "
-                    >
-                      <div
-                        className="
-                            flex
-                            items-center
-                            gap-3
-                          "
-                      >
+                    <td className="px-5 py-4 sm:px-6">
+                      <div className="flex items-center gap-3">
                         <PartnerAvatar />
 
-                        <div
-                          className="
-                              min-w-0
-                            "
-                        >
-                          <div
-                            className="
-                                truncate
-                                text-sm
-                                font-medium
-                                text-foreground
-                              "
-                          >
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-medium text-foreground">
                             {partner.firstName} {partner.lastName}
                           </div>
                         </div>
                       </div>
                     </td>
 
-                    <td
-                      className="
-                          whitespace-nowrap
-                          px-5 py-4
-                          text-sm
-                          text-default-600
-                          sm:px-6
-                        "
-                    >
+                    <td className="whitespace-nowrap px-5 py-4 text-sm text-default-600 sm:px-6">
                       {formatDate(partner.registeredAt)}
                     </td>
                   </tr>
@@ -335,16 +175,7 @@ export function PersonalPartnersTable() {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div
-              className="
-                flex
-                items-center
-                justify-center
-                border-t
-                border-default-200
-                px-4 py-4
-              "
-            >
+            <div className="flex items-center justify-center border-t border-default-200 px-4 py-4">
               <Pagination size="sm">
                 <Pagination.Content>
                   <Pagination.Item>
@@ -395,41 +226,25 @@ export function PersonalPartnersTable() {
 }
 
 function TableHeading({ children }: { children: React.ReactNode }) {
+  useTranslation();
   return (
-    <th
-      className="
-        px-5 py-3
-        text-left
-        text-xs
-        font-medium
-        text-default-500
-        sm:px-6
-      "
-    >
+    <th className="px-5 py-3 text-left text-xs font-medium text-default-500 sm:px-6">
       {children}
     </th>
   );
 }
 
 function PartnerAvatar() {
+  useTranslation();
   return (
-    <div
-      className="
-        flex size-9
-        shrink-0
-        items-center
-        justify-center
-        rounded-full
-        bg-brand-action-soft
-        text-brand-action
-      "
-    >
+    <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-action-soft text-brand-action">
       <UsersRound size={17} strokeWidth={1.8} />
     </div>
   );
 }
 
 function PartnersTableLoading() {
+  useTranslation();
   return (
     <div>
       {Array.from({
@@ -437,44 +252,13 @@ function PartnersTableLoading() {
       }).map((_, index) => (
         <div
           key={index}
-          className="
-              grid
-              animate-pulse
-              grid-cols-[100px_1fr_180px]
-              gap-5
-              border-b
-              border-default-100
-              px-5 py-4
-              last:border-b-0
-              sm:px-6
-            "
+          className="grid animate-pulse grid-cols-[100px_1fr_180px] gap-5 border-b border-default-100 px-5 py-4 last:border-b-0 sm:px-6"
         >
-          <div
-            className="
-                h-4
-                w-16
-                rounded
-                bg-default-100
-              "
-          />
+          <div className="h-4 w-16 rounded bg-default-100" />
 
-          <div
-            className="
-                h-4
-                w-40
-                rounded
-                bg-default-100
-              "
-          />
+          <div className="h-4 w-40 rounded bg-default-100" />
 
-          <div
-            className="
-                h-4
-                w-32
-                rounded
-                bg-default-100
-              "
-          />
+          <div className="h-4 w-32 rounded bg-default-100" />
         </div>
       ))}
     </div>
@@ -487,49 +271,16 @@ function PartnersTableEmpty({ search }: { search: boolean }) {
   });
 
   return (
-    <div
-      className="
-        flex
-        min-h-[300px]
-        flex-col
-        items-center
-        justify-center
-        px-6
-        text-center
-      "
-    >
-      <div
-        className="
-          flex size-12
-          items-center
-          justify-center
-          rounded-full
-          bg-default-100
-          text-default-400
-        "
-      >
+    <div className="flex min-h-[300px] flex-col items-center justify-center px-6 text-center">
+      <div className="flex size-12 items-center justify-center rounded-full bg-default-100 text-default-400">
         <UsersRound size={22} strokeWidth={1.7} />
       </div>
 
-      <div
-        className="
-          mt-4
-          text-sm
-          font-semibold
-          text-foreground
-        "
-      >
+      <div className="mt-4 text-sm font-semibold text-foreground">
         {search ? t('searchEmptyTitle') : t('emptyTitle')}
       </div>
 
-      <p
-        className="
-          mt-1
-          max-w-sm
-          text-sm
-          text-default-500
-        "
-      >
+      <p className="mt-1 max-w-sm text-sm text-default-500">
         {search ? t('searchEmptyDescription') : t('emptyDescription')}
       </p>
     </div>
@@ -542,39 +293,13 @@ function PartnersTableError({ onRetry }: { onRetry: () => void }) {
   });
 
   return (
-    <div
-      className="
-        flex
-        min-h-[260px]
-        flex-col
-        items-center
-        justify-center
-        px-6
-        text-center
-      "
-    >
-      <p
-        className="
-          text-sm
-          text-danger
-        "
-      >
-        {t('loadError')}
-      </p>
+    <div className="flex min-h-[260px] flex-col items-center justify-center px-6 text-center">
+      <p className="text-sm text-danger">{t('loadError')}</p>
 
       <button
         type="button"
         onClick={onRetry}
-        className="
-          mt-3
-          rounded-lg
-          px-3 py-2
-          text-sm
-          font-medium
-          text-brand-action
-
-          hover:bg-brand-action-soft
-        "
+        className="mt-3 rounded-lg px-3 py-2 text-sm font-medium text-brand-action hover:bg-brand-action-soft"
       >
         {t('retry')}
       </button>
@@ -589,12 +314,6 @@ function formatDate(value: string): string {
     return '—';
   }
 
-  return date.toLocaleString('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  const { day, month, year, hour, minute } = officeDateParts(date);
+  return `${day}.${month}.${year}, ${hour}:${minute}`;
 }

@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { formatOfficeNumber } from '@/i18n/number';
 export function moneyToMinorUnits(value: string): bigint {
   const normalized = value.trim();
 
@@ -51,9 +53,7 @@ export function formatMinorUnits(
     prefix = '+';
   }
 
-  return `${prefix}${major.toLocaleString('ru-RU')},${minor
-    .toString()
-    .padStart(2, '0')}`;
+  return `${prefix}${formatOfficeNumber(major)},${minor.toString().padStart(2, '0')}`;
 }
 
 export function formatMoney(value: string): string {
@@ -122,19 +122,19 @@ export function transferAmountError(
    * Но отправлять такую строку нельзя.
    */
   if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(amount)) {
-    return 'Введите корректную сумму';
+    return i18n.t('ui.amountInvalid');
   }
 
   const amountMinor = moneyToMinorUnits(amount);
 
   if (amountMinor <= 0n) {
-    return 'Сумма должна быть больше 0';
+    return i18n.t('ui.amountPositive');
   }
 
   const balanceMinor = moneyToMinorUnits(balance);
 
   if (amountMinor > balanceMinor) {
-    return 'Недостаточно средств';
+    return i18n.t('ui.insufficientFunds');
   }
 
   return null;

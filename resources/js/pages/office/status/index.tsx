@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 import type { ReactNode } from 'react';
 
 import { Head } from '@inertiajs/react';
@@ -13,9 +15,10 @@ type Props = {
 };
 
 export default function StatusPage({ status }: Props) {
+  useTranslation();
   return (
     <>
-      <Head title="Статус" />
+      <Head title={i18n.t('ui.status')} />
 
       <StatusDashboard status={status} />
     </>

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Auth;
 
+use App\Services\Auth\PhoneNormalizer;
 use Illuminate\Foundation\Http\FormRequest;
+use InvalidArgumentException;
 
 class LoginRequest extends FormRequest
 {
@@ -32,12 +34,13 @@ class LoginRequest extends FormRequest
             'phone' => [
                 'required',
                 'string',
-                'regex:/^\+998\d{9}$/',
+                'regex:/^\+[1-9]\d{7,14}$/',
             ],
 
             'password' => [
                 'required',
                 'string',
+                'max:128',
             ],
 
             'remember' => [
@@ -53,32 +56,10 @@ class LoginRequest extends FormRequest
             return '';
         }
 
-        $digits = preg_replace(
-            '/\D+/',
-            '',
-            trim($phone),
-        );
-
-        if (! is_string($digits)) {
+        try {
+            return app(PhoneNormalizer::class)->normalize($phone);
+        } catch (InvalidArgumentException) {
             return '';
         }
-
-        if (
-            strlen($digits) === 9
-        ) {
-            return '+998'.$digits;
-        }
-
-        if (
-            strlen($digits) === 12
-            && str_starts_with(
-                $digits,
-                '998',
-            )
-        ) {
-            return '+'.$digits;
-        }
-
-        return trim($phone);
     }
 }

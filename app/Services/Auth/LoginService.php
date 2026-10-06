@@ -7,7 +7,6 @@ namespace App\Services\Auth;
 use App\Enums\LoginResult;
 use App\Enums\UserStatus;
 use App\Models\User;
-use BackedEnum;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
@@ -74,7 +73,7 @@ final class LoginService
          */
         $staffUsers = $verified
             ->filter(
-                fn (User $user): bool => ! $this->isPartner($user),
+                fn (User $user): bool => ! $user->isPartner(),
             )
             ->values();
 
@@ -171,7 +170,7 @@ final class LoginService
             return LoginResult::InvalidCredentials;
         }
 
-        if (! $this->isPartner($user)) {
+        if (! $user->isPartner()) {
             return LoginResult::InvalidCredentials;
         }
 
@@ -257,17 +256,5 @@ final class LoginService
         return LoginAttempt::result(
             LoginResult::Success,
         );
-    }
-
-    private function isPartner(
-        User $user,
-    ): bool {
-        $role = $user->role;
-
-        if ($role instanceof BackedEnum) {
-            return $role->value === 'partner';
-        }
-
-        return $role === 'partner';
     }
 }

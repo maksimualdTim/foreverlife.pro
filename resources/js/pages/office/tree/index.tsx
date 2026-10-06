@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 import type { ReactNode } from 'react';
 
 import { Head, usePage } from '@inertiajs/react';
@@ -15,13 +17,14 @@ type Props = {
 };
 
 export default function TreePage({ placed }: Props) {
+  useTranslation();
   const { auth } = usePage<SharedPageProps>().props;
 
   const publicId = auth.user?.publicId;
 
   return (
     <>
-      <Head title="Структура" />
+      <Head title={i18n.t('ui.structure')} />
 
       {!placed ? (
         <TreeNotPlaced />

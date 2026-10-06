@@ -4,6 +4,7 @@ import { Link } from '@inertiajs/react';
 
 import { ChevronDown } from 'lucide-react';
 
+import { isOfficeRouteAvailable } from './office-user-menu';
 import type { OfficeNavigationItem } from './office-user-menu';
 import { useTranslation } from 'react-i18next';
 
@@ -98,28 +99,12 @@ function NavigationItem({
         >
           <Icon size={20} strokeWidth={1.8} className="shrink-0" />
 
-          <span
-            className="
-              min-w-0
-              flex-1
-              truncate
-            "
-          >
+          <span className="min-w-0 flex-1 truncate">
             {t(`office.navigation.${item.labelKey}`)}
           </span>
 
           {item.badgeKey && (
-            <span
-              className="
-                rounded-full
-                bg-brand-gold-soft
-                px-2
-                py-0.5
-                text-[10px]
-                font-semibold
-                text-brand-purple
-              "
-            >
+            <span className="rounded-full bg-brand-gold-soft px-2 py-0.5 text-[10px] font-semibold text-brand-purple">
               {t(`office.navigation.${item.badgeKey}`)}
             </span>
           )}
@@ -146,13 +131,7 @@ function NavigationItem({
           ].join(' ')}
         >
           <div className="overflow-hidden">
-            <div
-              className="
-                space-y-1
-                pl-8
-                pt-1
-              "
-            >
+            <div className="space-y-1 pl-8 pt-1">
               {item.children?.map((child) => (
                 <NavigationChildItem
                   key={child.id}
@@ -170,6 +149,22 @@ function NavigationItem({
 
   if (!item.href) {
     return null;
+  }
+
+  if (!isOfficeRouteAvailable(item.href)) {
+    return (
+      <div
+        aria-disabled="true"
+        className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-default-400"
+      >
+        <span className="flex-1">
+          {t(`office.navigation.${item.labelKey}`)}
+        </span>
+        <span className="text-[10px]">
+          {t('office.navigation.unavailable')}
+        </span>
+      </div>
+    );
   }
 
   return (
@@ -193,28 +188,12 @@ function NavigationItem({
     >
       <Icon size={20} strokeWidth={1.8} className="shrink-0" />
 
-      <span
-        className="
-          min-w-0
-          flex-1
-          truncate
-        "
-      >
+      <span className="min-w-0 flex-1 truncate">
         {t(`office.navigation.${item.labelKey}`)}
       </span>
 
       {item.badgeKey && (
-        <span
-          className="
-            rounded-full
-            bg-brand-gold-soft
-            px-2
-            py-0.5
-            text-[10px]
-            font-semibold
-            text-brand-purple
-          "
-        >
+        <span className="rounded-full bg-brand-gold-soft px-2 py-0.5 text-[10px] font-semibold text-brand-purple">
           {t(`office.navigation.${item.badgeKey}`)}
         </span>
       )}
@@ -233,13 +212,29 @@ function NavigationChildItem({
 
   onNavigate?: () => void;
 }) {
+  const { t } = useTranslation();
+
   if (!item.href) {
     return null;
   }
 
-  const { t } = useTranslation();
-
   const active = isNavigationItemActive(item, pathname);
+
+  if (!isOfficeRouteAvailable(item.href)) {
+    return (
+      <div
+        aria-disabled="true"
+        className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-default-400"
+      >
+        <span className="flex-1">
+          {t(`office.navigation.${item.labelKey}`)}
+        </span>
+        <span className="text-[10px]">
+          {t('office.navigation.unavailable')}
+        </span>
+      </div>
+    );
+  }
 
   return (
     <Link

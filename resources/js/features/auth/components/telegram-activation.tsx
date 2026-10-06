@@ -30,31 +30,13 @@ export default function TelegramActivationStep({
   const authenticated = status === 'authenticated';
 
   return (
-    <div
-      className="
-        w-full
-        max-w-md
-      "
-    >
+    <div className="w-full max-w-md">
       <div className="mb-8">
-        <h1
-          className="
-            text-2xl
-            font-semibold
-            text-foreground
-          "
-        >
+        <h1 className="text-2xl font-semibold text-foreground">
           {t('auth.register.telegram.title')}
         </h1>
 
-        <p
-          className="
-            mt-2
-            text-sm
-            leading-6
-            text-muted
-          "
-        >
+        <p className="mt-2 text-sm leading-6 text-muted">
           {t('auth.register.telegram.subtitle', {
             phone,
           })}
@@ -63,28 +45,13 @@ export default function TelegramActivationStep({
 
       {!expired && (
         <>
-          <div
-            className="
-              rounded-2xl
-              border
-              border-default-200
-              bg-default-50
-              p-5
-            "
-          >
-            <ol
-              className="
-                space-y-4
-                text-sm
-                leading-6
-                text-foreground
-              "
-            >
-              <li>1. Откройте Telegram-бот.</li>
+          <div className="rounded-2xl border border-default-200 bg-default-50 p-5">
+            <ol className="space-y-4 text-sm leading-6 text-foreground">
+              <li>1. {t('auth.register.telegram.step1')}</li>
 
-              <li>2. Нажмите кнопку подтверждения номера.</li>
+              <li>2. {t('auth.register.telegram.step2')}</li>
 
-              <li>3. Отправьте номер через кнопку Telegram.</li>
+              <li>3. {t('auth.register.telegram.step3')}</li>
             </ol>
           </div>
 
@@ -94,12 +61,7 @@ export default function TelegramActivationStep({
               window.open(activationUrl, '_blank', 'noopener,noreferrer');
             }}
             isDisabled={authenticated}
-            className="
-              mt-6
-              w-full
-              bg-brand-action
-              text-white
-            "
+            className="mt-6 w-full bg-brand-action text-white"
           >
             <Send className="size-4" />
 
@@ -111,44 +73,16 @@ export default function TelegramActivationStep({
       )}
 
       {status === 'pending' && (
-        <div
-          className="
-            mt-4
-            flex items-center
-            justify-center
-            gap-2
-            text-sm
-            text-muted
-          "
-        >
-          <LoaderCircle
-            className="
-              size-4
-              animate-spin
-            "
-          />
+        <div className="mt-4 flex items-center justify-center gap-2 text-sm text-muted">
+          <LoaderCircle className="size-4 animate-spin" />
 
           {t('auth.register.telegram.waiting')}
         </div>
       )}
 
       {authenticated && (
-        <div
-          className="
-            mt-4
-            flex items-center
-            justify-center
-            gap-2
-            text-sm
-            text-muted
-          "
-        >
-          <LoaderCircle
-            className="
-              size-4
-              animate-spin
-            "
-          />
+        <div className="mt-4 flex items-center justify-center gap-2 text-sm text-muted">
+          <LoaderCircle className="size-4 animate-spin" />
 
           {t('auth.register.telegram.completing')}
         </div>
@@ -156,15 +90,7 @@ export default function TelegramActivationStep({
 
       {expired && (
         <div className="mt-5">
-          <div
-            className="
-              rounded-xl
-              bg-danger-50
-              p-4
-              text-sm
-              text-danger
-            "
-          >
+          <div className="rounded-xl bg-danger-50 p-4 text-sm text-danger">
             {t('auth.register.telegram.expired')}
           </div>
 
@@ -179,12 +105,7 @@ export default function TelegramActivationStep({
                 },
               );
             }}
-            className="
-              mt-4
-              w-full
-              bg-brand-action
-              text-white
-            "
+            className="mt-4 w-full bg-brand-action text-white"
           >
             <RefreshCw className="size-4" />
 
@@ -194,16 +115,7 @@ export default function TelegramActivationStep({
       )}
 
       {error && (
-        <div
-          className="
-            mt-4
-            rounded-xl
-            bg-danger-50
-            p-4
-            text-sm
-            text-danger
-          "
-        >
+        <div className="mt-4 rounded-xl bg-danger-50 p-4 text-sm text-danger">
           {t('auth.register.telegram.error')}
         </div>
       )}

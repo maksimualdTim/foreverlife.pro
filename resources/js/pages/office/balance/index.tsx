@@ -1,3 +1,6 @@
+import { PageHeader } from '@/features/office/components/page-header';
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 import { Head } from '@inertiajs/react';
 import { ReactNode, useState } from 'react';
 
@@ -14,59 +17,20 @@ export default function BalancePage({
   summary,
   transactions,
 }: BalancePageProps) {
+  useTranslation();
   const [transferOpen, setTransferOpen] = useState(false);
 
   return (
     <>
-      <Head title="Баланс" />
+      <Head title={i18n.t('ui.balance')} />
 
-      <main
-        className="
-          mx-auto w-full
-          max-w-7xl
-          px-4
-          pb-10 pt-5
-          sm:px-6
-          lg:px-8
-          lg:pb-12
-          lg:pt-8
-        "
-      >
-        <div
-          className="
-            mb-6
-            lg:mb-8
-          "
-        >
-          <h1
-            className="
-              text-2xl
-              font-semibold
-              tracking-tight
-              text-foreground
-              sm:text-3xl
-            "
-          >
-            Баланс
-          </h1>
+      <section className="w-full">
+        <PageHeader
+          title={i18n.t('ui.balance')}
+          description={i18n.t('ui.balanceDescription')}
+        />
 
-          <p
-            className="
-              mt-1 text-sm
-              text-default-500
-            "
-          >
-            Баланс и история операций
-          </p>
-        </div>
-
-        <div
-          className="
-            grid gap-4
-            lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.75fr)]
-            lg:gap-5
-          "
-        >
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.75fr)] lg:gap-5">
           <BalanceCard
             balance={wallet.balance}
             onSend={() => setTransferOpen(true)}
@@ -75,15 +39,10 @@ export default function BalancePage({
           <MonthlySummary income={summary.income} expense={summary.expense} />
         </div>
 
-        <div
-          className="
-            mt-8
-            lg:mt-10
-          "
-        >
+        <div className="mt-8 lg:mt-10">
           <TransactionFeed initialPage={transactions} />
         </div>
-      </main>
+      </section>
 
       <TransferModal
         isOpen={transferOpen}

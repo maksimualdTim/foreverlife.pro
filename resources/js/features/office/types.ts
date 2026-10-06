@@ -1,11 +1,6 @@
 export type UserRole =
-  | 'partner'
-  //   | 'accountant'
-  //   | 'manager'
-  //   | 'storekeeper'
-  | 'admin';
-
-export type OfficeRole = 'partner' | 'admin';
+  'partner' | 'accountant' | 'manager' | 'storekeeper' | 'admin';
+export type OfficeRole = UserRole;
 
 export type CurrentUser = {
   id: number;
@@ -18,9 +13,11 @@ export type CurrentUser = {
   phone: string | null;
 
   role: UserRole;
+  market: string;
 };
 
 export type SharedPageProps = {
+  locale: string;
   auth: {
     user: CurrentUser | null;
   };

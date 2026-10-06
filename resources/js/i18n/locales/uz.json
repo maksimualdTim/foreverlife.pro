@@ -23,35 +23,69 @@
         "network": "Serverga ulanib bo‘lmadi. Qayta urinib ko‘ring.",
         "unknown": "Tizimga kirib bo‘lmadi. Qayta urinib ko‘ring."
       }
-
     },
-    "signup": {
-        "sponsorSearching": "Hamkorlar qidirilmoqda...",
-        "sponsorSearchError": "Qidiruvni amalga oshirib bo‘lmadi. Qayta urinib ko‘ring.",
-        "agreement": {
-            "title": "Ro‘yxatdan o‘tish shartlari",
-            "subtitle": "Ro‘yxatdan o‘tishni davom ettirishdan oldin hujjat bilan tanishib chiqing.",
-            "documentTitle": "Ommaviy oferta",
-            "documentPlaceholder": "Bu yerda hujjatning amaldagi versiyasi ko‘rsatiladi. To‘liq matn alohida ulanadi.",
-            "accept": "Men hujjat bilan tanishdim va uning shartlarini qabul qilaman",
-            "acceptRequired": "Hujjat shartlarini qabul qilishingiz kerak",
-            "back": "Orqaga",
-            "continue": "Davom etish",
-            "openDocument": "Hujjatni ochish"
-        },
-        "telegram": {
-            "title": "Hisobingizni faollashtiring",
-            "subtitle": "Ro‘yxatdan o‘tishni yakunlash uchun hisobingizni Telegram orqali tasdiqlashingiz kerak.",
-            "step1Title": "Telegram'ni oching",
-            "step1Description": "Telegram'ga o‘tish uchun quyidagi tugmani bosing.",
-            "step2Title": "Botni ishga tushiring",
-            "step2Description": "Hisobingizni bog‘lash uchun Telegram'da «Start» tugmasini bosing.",
-            "step3Title": "Hisobingizni tasdiqlang",
-            "step3Description": "Faollashtirishni yakunlash uchun bot ko‘rsatmalariga amal qiling.",
-            "openTelegram": "Telegram'ni ochish",
-            "hint": "Faollashtirish tugaguncha ushbu sahifani yopmang.",
-            "back": "Orqaga"
-        }
+    "register": {
+      "sponsorSearching": "Hamkorlar qidirilmoqda...",
+      "sponsorSearchError": "Qidiruvni amalga oshirib bo‘lmadi. Qayta urinib ko‘ring.",
+      "agreement": {
+        "title": "Ro‘yxatdan o‘tish shartlari",
+        "subtitle": "Davom etishdan oldin hujjat bilan tanishing.",
+        "documentTitle": "Ommaviy oferta",
+        "documentPlaceholder": "Hujjatning amaldagi versiyasi",
+        "accept": "Hujjat bilan tanishdim va uning shartlarini qabul qilaman",
+        "acceptRequired": "Hujjat shartlarini qabul qiling",
+        "back": "Orqaga",
+        "continue": "Davom etish",
+        "openDocument": "Hujjatni ochish"
+      },
+      "telegram": {
+        "title": "Hisobni faollashtiring",
+        "subtitle": "{{phone}} raqamini Telegram orqali tasdiqlang.",
+        "step1Title": "Telegramni oching",
+        "step1Description": "Telegramga o‘tish uchun quyidagi tugmani bosing.",
+        "step2Title": "Botni ishga tushiring",
+        "step2Description": "Hisobni bog‘lash uchun Telegramda «Start»ni bosing.",
+        "step3Title": "Hisobni tasdiqlang",
+        "step3Description": "Faollashtirishni yakunlash uchun bot ko‘rsatmalariga amal qiling.",
+        "openTelegram": "Telegramni ochish",
+        "hint": "Faollashtirish yakunlanmaguncha sahifani yopmang.",
+        "back": "Orqaga",
+        "open": "Telegramni ochish",
+        "waiting": "Raqam tasdiqlanishi kutilmoqda",
+        "completing": "Ro‘yxatdan o‘tish yakunlanmoqda",
+        "expired": "Havola muddati tugadi. Yangisini so‘rang.",
+        "resend": "Yangi havola olish",
+        "error": "Faollashtirishni tekshirib bo‘lmadi. Avtomatik qayta uriniladi.",
+        "step1": "Telegram botini oching.",
+        "step2": "Raqamni tasdiqlash tugmasini bosing.",
+        "step3": "Telegram tugmasi orqali raqamingizni yuboring."
+      },
+      "offer": {
+        "acceptPrefix": "Men tanishdim va qabul qilaman:",
+        "link": "ommaviy oferta shartlarini"
+      },
+      "createAccount": "Hisob yaratish",
+      "title": "Ro‘yxatdan o‘tish",
+      "subtitle": "Forever Life hisobini yarating",
+      "sponsor": "Homiy",
+      "sponsorPlaceholder": "Hamkor ismi, telefoni yoki IDsi",
+      "sponsorNotFound": "Hamkorlar topilmadi",
+      "sponsorClear": "Homiyni o‘zgartirish",
+      "firstName": "Ism",
+      "firstNamePlaceholder": "Ismingizni kiriting",
+      "lastName": "Familiya",
+      "lastNamePlaceholder": "Familiyangizni kiriting",
+      "phone": "Telefon",
+      "phonePlaceholder": "Telefon raqamini kiriting",
+      "password": "Parol",
+      "passwordPlaceholder": "Parolni kiriting",
+      "confirmPassword": "Parolni tasdiqlang",
+      "confirmPasswordPlaceholder": "Parolni qayta kiriting",
+      "showPassword": "Parolni ko‘rsatish",
+      "hidePassword": "Parolni yashirish",
+      "continue": "Davom etish",
+      "alreadyHaveAccount": "Hisobingiz bormi?",
+      "login": "Kirish"
     }
   },
   "validation": {
@@ -83,10 +117,12 @@
         "required": "Parolni tasdiqlang",
         "mismatch": "Parollar mos kelmaydi"
       },
-      "agreement" : {
+      "agreement": {
         "required": "Hujjat shartlarini qabul qilishingiz kerak"
       }
-    }
+    },
+    "nameMax": "50 belgidan oshmasin",
+    "passwordMax": "128 belgidan oshmasin"
   },
   "sponsor": "Homiy",
   "sponsorPlaceholder": "Ism, telefon yoki hamkor ID",
@@ -131,16 +167,21 @@
       "myBonuses": "Mening bonuslarim",
       "orderHistory": "Buyurtmalar tarixi",
       "settings": "Sozlamalar",
-      "new": "YANGI"
+      "new": "YANGI",
+      "unavailable": "Tez orada"
     },
     "notifications": {
       "title": "Bildirishnomalar",
       "open": "Bildirishnomalarni ochish",
-      "unreadCount": "O‘qilmagan: {count}",
+      "unreadCount": "O‘qilmagan: {{count}}",
       "markAllRead": "Barchasini o‘qilgan qilish",
       "emptyTitle": "Bildirishnomalar yo‘q",
       "emptyDescription": "Hisobingizga oid muhim bildirishnomalar shu yerda paydo bo‘ladi.",
-      "end": "Barcha bildirishnomalar yuklandi"
+      "end": "Barcha bildirishnomalar yuklandi",
+      "receivedTitle": "Mablag‘ kelib tushdi",
+      "receivedMessage": "{{sender}} sizga {{amount}} yubordi",
+      "loadError": "Bildirishnomalarni yuklab bo‘lmadi.",
+      "retry": "Qayta urinish"
     },
     "tree": {
       "title": "Daraxt",
@@ -155,7 +196,17 @@
       "close": "Yopish",
       "loadTreeError": "Daraxtni yuklab bo'lmadi",
       "notFound": "Daraxt topilmadi",
-      "noData": "Daraxtni ko'rsatish uchun ma'lumotlar mavjud emas."
+      "noData": "Daraxtni ko'rsatish uchun ma'lumotlar mavjud emas.",
+      "demo": "Joylashtirish namoyishi: o‘zgarishlar serverda saqlanmaydi.",
+      "searchEmpty": "«{{query}}» so‘rovi bo‘yicha natija yo‘q",
+      "information": "{{name}} haqida ma’lumot",
+      "parentId": "Yuqori hamkor IDsi: {{id}}",
+      "zoomOut": "Kichraytirish",
+      "zoomIn": "Kattalashtirish",
+      "resetView": "Daraxtni markazga qaytarish",
+      "gesture": "Daraxtni suring va masshtabni o‘zgartiring",
+      "collapse": "Tarmoqni yig‘ish",
+      "expand": "Tarmoqni kengaytirish"
     },
     "status": {
       "title": "Status",
@@ -168,7 +219,7 @@
       "volumeRequirement": "Hajm",
       "partnersRequirement": "Shaxsiy hamkorlar",
       "countedPartners": "Status uchun hisobga olinadigan shaxsiy hamkorlar",
-      "haveRequired": "Mavjud: {current} / Kerak: {required}",
+      "haveRequired": "Mavjud: {{current}} / Kerak: {{required}}",
       "achieved": "Erishilgan",
       "nextStatus": "Keyingi maqsad",
       "notAchieved": "Erishilmagan",
@@ -192,28 +243,20 @@
     "settings": {
       "title": "Sozlamalar",
       "description": "Hisobingiz sozlamalari va xavfsizligini boshqaring.",
-
       "password": {
         "title": "Parolni o'zgartirish",
         "description": "Joriy parolni kiriting va hisobga kirish uchun yangi parol o'rnating.",
-
         "current": "Joriy parol",
         "currentPlaceholder": "Joriy parolni kiriting",
-
         "new": "Yangi parol",
         "newPlaceholder": "Yangi parolni kiriting",
-
         "repeat": "Parolni takrorlang",
         "repeatPlaceholder": "Yangi parolni takrorlang",
-
         "showPassword": "Parolni ko'rsatish",
         "hidePassword": "Parolni yashirish",
-
         "change": "Parolni o'zgartirish",
         "saving": "Saqlanmoqda...",
-
         "success": "Parol muvaffaqiyatli o'zgartirildi",
-
         "validation": {
           "currentRequired": "Joriy parolni kiriting",
           "minLength": "Yangi parol kamida 8 ta belgidan iborat bo'lishi kerak",
@@ -222,7 +265,6 @@
           "notMatch": "Parollar mos kelmadi",
           "samePassword": "Yangi parol joriy paroldan farq qilishi kerak"
         },
-
         "errors": {
           "invalidCurrent": "Joriy parol noto'g'ri kiritilgan",
           "tooWeak": "Yangi parol xavfsizlik talablariga javob bermaydi",
@@ -235,10 +277,10 @@
     "partners": {
       "title": "Shaxsiy hamkorlar",
       "description": "Siz shaxsan taklif qilgan hamkorlar.",
-      "total": "Jami: {count}",
+      "total": "Jami: {{count}}",
       "searchPlaceholder": "Ism, familiya yoki ID",
       "clearSearch": "Qidiruvni tozalash",
-      "searchResult": "«{query}» bo‘yicha topildi: {count}",
+      "searchResult": "«{{query}}» bo‘yicha topildi: {{count}}",
       "emptyTitle": "Hozircha hamkorlar yo‘q",
       "emptyDescription": "Siz shaxsan taklif qilgan hamkorlar shu yerda paydo bo‘ladi.",
       "searchEmptyTitle": "Hech narsa topilmadi",
@@ -250,6 +292,170 @@
         "partner": "Hamkor",
         "registeredAt": "Ro‘yxatdan o‘tgan sana"
       }
+    },
+    "home": {
+      "title": "Shaxsiy kabinetingiz",
+      "welcome": "Xush kelibsiz, {{name}}",
+      "description": "Jamoa, moliya va yutuqlar — barchasi bir joyda."
+    },
+    "wallet": {
+      "confirm": "Bu hamkorga {{amount}} yuborishni tasdiqlaysizmi?"
     }
+  },
+  "ui": {
+    "loginTitle": "Kirish",
+    "loginSubtitle": "Hisobingizga kiring",
+    "password": "Parol",
+    "passwordPlaceholder": "Parolni kiriting",
+    "showPassword": "Parolni ko‘rsatish",
+    "hidePassword": "Parolni yashirish",
+    "remember": "Meni eslab qolish",
+    "forgotPassword": "Parolni unutdingizmi?",
+    "loggingIn": "Kirilmoqda...",
+    "login": "Kirish",
+    "noAccount": "Hisobingiz yo‘qmi?",
+    "register": "Ro‘yxatdan o‘tish",
+    "invalidCredentials": "Telefon raqami yoki parol noto‘g‘ri.",
+    "accountPending": "Hisob hali faollashtirilmagan.",
+    "accountBlocked": "Hisob bloklangan.",
+    "connectionError": "Serverga ulanib bo‘lmadi.",
+    "unknownError": "Noma’lum xatolik yuz berdi.",
+    "phoneRequired": "Telefon raqamini kiriting",
+    "phoneInvalid": "To‘g‘ri telefon raqamini kiriting",
+    "phone": "Telefon",
+    "uzbekistan": "O‘zbekiston",
+    "kazakhstan": "Qozog‘iston",
+    "branchTitle": "Tarmoqni tanlash",
+    "branchHeading": "Tarmoqni tanlang",
+    "branchDescription": "Hisobingiz uchun bir nechta hamkorlik tarmog‘i mavjud.",
+    "cabinet": "Shaxsiy kabinet",
+    "balance": "Balans",
+    "balanceDescription": "Balans va amaliyotlar tarixi",
+    "registration": "Ro‘yxatdan o‘tish",
+    "personalPartners": "Shaxsiy hamkorlar",
+    "status": "Maqom",
+    "structure": "Tuzilma",
+    "copyId": "ID nusxasini olish",
+    "copied": "Nusxa olindi",
+    "userMenu": "Foydalanuvchi menyusi",
+    "logout": "Chiqish",
+    "operations": "Amaliyotlar",
+    "thisMonth": "Shu oy uchun",
+    "expense": "Xarajatlar",
+    "income": "Daromadlar",
+    "history": "Tarix",
+    "retryLoading": "Qayta yuklash",
+    "endOfHistory": "Boshqa amaliyot yo‘q",
+    "bonus": "Bonus",
+    "system": "Tizim",
+    "credit": "Kirim",
+    "transfer": "O‘tkazma",
+    "transferFromPartner": "Hamkordan o‘tkazma",
+    "transferToPartner": "Hamkorga o‘tkazma",
+    "bonusCredit": "Bonus hisoblanishi",
+    "cashbackCredit": "Cashback hisoblanishi",
+    "systemCredit": "Tizim kirimi",
+    "systemDebit": "Tizim chiqimi",
+    "noOperations": "Hozircha amaliyot yo‘q",
+    "noOperationsDescription": "Bu yerda o‘tkazmalar, bonuslar va balansdagi boshqa o‘zgarishlar ko‘rinadi.",
+    "partner": "Hamkor",
+    "treeLoadError": "Daraxt ma’lumotlarini olib bo‘lmadi.",
+    "amountInvalid": "To‘g‘ri summani kiriting",
+    "amountPositive": "Summa 0 dan katta bo‘lishi kerak",
+    "insufficientFunds": "Mablag‘ yetarli emas",
+    "yourBalance": "Sizning balansingiz",
+    "units": "sh.b.",
+    "topUp": "To‘ldirish",
+    "send": "Yuborish",
+    "partnerSearch": "Hamkorni qidirish",
+    "search": "Qidirish",
+    "clearSearch": "Qidiruvni tozalash",
+    "searchingPartners": "Hamkorlar qidirilmoqda...",
+    "noPartners": "Hamkorlar topilmadi",
+    "addLeft": "Chapga qo‘shish",
+    "addRight": "O‘ngga qo‘shish",
+    "emptyBranch": "Tarmoq bo‘sh",
+    "emptyBranchLower": "tarmoq bo‘sh",
+    "notPlaced": "Siz hali daraxtga joylashtirilmagansiz",
+    "notPlacedDescription": "Binar daraxtga kirish uchun tuzilma tarmoqlaridan biriga joylashtirilishingiz kerak.",
+    "nextSteps": "Nima qilish kerak?",
+    "contactSponsor": "Binar daraxtga joylashtirish uchun homiyingiz yoki administratorga murojaat qiling.",
+    "loadingTree": "Daraxt yuklanmoqda",
+    "loadingTreeDescription": "Binar daraxt yuklanmoqda...",
+    "leftBranch": "chap tarmoq",
+    "rightBranch": "o‘ng tarmoq",
+    "addPartner": "Hamkor qo‘shish",
+    "choosePartner": "Joylashtirish uchun hamkorni tanlang",
+    "availablePartners": "Mavjud hamkorlar",
+    "availablePartnersDescription": "Binar daraxtga hali joylashtirilmagan hamkorlar ko‘rsatilgan.",
+    "cancel": "Bekor qilish",
+    "saving": "Saqlanmoqda...",
+    "add": "Qo‘shish",
+    "placementLocation": "Joylashtirish joyi",
+    "noAvailablePartners": "Mavjud hamkor yo‘q",
+    "noAvailablePartnersDescription": "Barcha mavjud hamkorlar binar daraxtga joylashtirilgan.",
+    "sendFunds": "Mablag‘ yuborish",
+    "transferDescription": "Hamkorni tanlang va o‘tkazma summasini kiriting",
+    "transferAmount": "O‘tkazma summasi",
+    "available": "Mavjud",
+    "continue": "Davom etish",
+    "recipient": "Qabul qiluvchi",
+    "recipientPlaceholder": "Telefon, ID yoki F.I.Sh.",
+    "recipientSearchDescription": "Telefon raqami, hamkor IDsi yoki F.I.Sh. bo‘yicha qidiriladi.",
+    "otherBranch": "Boshqa tarmoqdagi hamkor",
+    "change": "O‘zgartirish",
+    "crossMarketAllowed": "Bu hamkor boshqa tarmoqda. UZ va KZ o‘rtasida o‘tkazma mumkin.",
+    "confirmTransfer": "O‘tkazmani tasdiqlang",
+    "confirmDescription": "Yuborishdan oldin qabul qiluvchi va summani tekshiring",
+    "otherBranchRecipient": "Qabul qiluvchi boshqa tarmoqda:",
+    "back": "Orqaga",
+    "sending": "Yuborilmoqda...",
+    "confirmAndSend": "Tasdiqlash va yuborish",
+    "package": "Paket",
+    "points": "B"
+  },
+  "brand": {
+    "community": "Hamkorlar hamjamiyati",
+    "slogan": "Baxt hamma narsadan ustun.",
+    "description": "Jamoa, yutuqlar va yangi imkoniyatlar uchun makoningiz."
+  },
+  "common": {
+    "language": "Til",
+    "selectLanguage": "Tilni tanlang",
+    "months": {
+      "january": "yanvar",
+      "february": "fevral",
+      "march": "mart",
+      "april": "aprel",
+      "may": "may",
+      "june": "iyun",
+      "july": "iyul",
+      "august": "avgust",
+      "september": "sentabr",
+      "october": "oktabr",
+      "november": "noyabr",
+      "december": "dekabr"
+    },
+    "standaloneMonths": {
+      "january": "Yanvar",
+      "february": "Fevral",
+      "march": "Mart",
+      "april": "Aprel",
+      "may": "May",
+      "june": "Iyun",
+      "july": "Iyul",
+      "august": "Avgust",
+      "september": "Sentabr",
+      "october": "Oktabr",
+      "november": "Noyabr",
+      "december": "Dekabr"
+    }
+  },
+  "phone": {
+    "country": "Telefon raqami uchun mamlakatni tanlang",
+    "countryList": "Mamlakatlar ro‘yxati",
+    "selected": "Mamlakatni o‘zgartirish: ${countryName} (${dialCode})",
+    "noResults": "Natija yo‘q",
+    "results": "Topildi: {{count}}"
   }
 }

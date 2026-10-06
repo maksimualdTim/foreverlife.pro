@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useEffect, useRef, useState } from 'react';
 
 import { RotateCcw, Search, UserRound, X } from 'lucide-react';
@@ -99,32 +100,16 @@ export function TreeToolbar({
   const shouldShowResults = isResultsOpen && canSearch;
 
   return (
-    <div
-      className="
-        relative z-30
-        flex min-h-[76px]
-        shrink-0
-        items-center
-        gap-4
-        border-b border-default-200
-        bg-background
-        px-5 py-3
-      "
-    >
+    <div className="relative z-30 flex min-h-[76px] shrink-0 items-center gap-4 border-b border-default-200 bg-white px-5 py-3">
       <div
         ref={containerRef}
-        className="
-          relative
-          min-w-0
-          flex-1
-          sm:max-w-[440px]
-        "
+        className="relative min-w-0 flex-1 sm:max-w-[440px]"
       >
         <div
           className={[
             'flex h-11 items-center gap-2',
             'rounded-xl',
-            'border bg-background',
+            'border bg-white',
             'px-3',
             'transition-colors duration-200',
 
@@ -144,7 +129,7 @@ export function TreeToolbar({
             value={query}
             placeholder={t('office.tree.search')}
             autoComplete="off"
-            aria-label="Поиск партнёра"
+            aria-label={i18n.t('ui.partnerSearch')}
             onChange={(event) => {
               setQuery(event.target.value);
               setIsResultsOpen(true);
@@ -152,52 +137,22 @@ export function TreeToolbar({
             onFocus={() => {
               setIsResultsOpen(true);
             }}
-            className="
-              min-w-0
-              flex-1
-              bg-transparent
-              text-sm
-              text-foreground
-              outline-none
-              placeholder:text-default-400
-            "
+            className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-default-400"
           />
 
           {isSearching && (
             <span
-              aria-label="Поиск"
-              className="
-                size-4
-                shrink-0
-                animate-spin
-                rounded-full
-                border-2
-                border-default-200
-                border-t-brand-action
-              "
+              aria-label={i18n.t('ui.search')}
+              className="size-4 shrink-0 animate-spin rounded-full border-2 border-default-200 border-t-brand-action"
             />
           )}
 
           {!isSearching && query && (
             <button
               type="button"
-              aria-label="Очистить поиск"
+              aria-label={i18n.t('ui.clearSearch')}
               onClick={handleClear}
-              className="
-                inline-flex
-                size-7
-                shrink-0
-                items-center
-                justify-center
-                rounded-lg
-                text-default-400
-                transition-colors duration-150
-                hover:bg-default-100
-                hover:text-default-700
-                focus-visible:outline-none
-                focus-visible:ring-2
-                focus-visible:ring-brand-action
-              "
+              className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-default-400 transition-colors duration-150 hover:bg-default-100 hover:text-default-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
             >
               <X size={15} strokeWidth={1.8} />
             </button>
@@ -220,28 +175,8 @@ export function TreeToolbar({
           void handleReset();
         }}
         disabled={isViewingOwnTree}
-        className="
-          inline-flex
-          h-11
-          shrink-0
-          items-center
-          justify-center
-          gap-2
-          rounded-xl
-          border border-default-200
-          bg-background
-          px-4
-          text-sm
-          font-medium
-          text-default-700
-          transition-colors duration-200
-          hover:border-brand-action/20
-          hover:bg-brand-action-soft
-          hover:text-brand-action
-          focus-visible:outline-none
-          focus-visible:ring-2
-          focus-visible:ring-brand-action
-        "
+        aria-label={t('office.tree.myTree')}
+        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-default-200 bg-white px-4 text-sm font-medium text-default-700 transition-colors duration-200 hover:border-brand-action/20 hover:bg-brand-action-soft hover:text-brand-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
       >
         <RotateCcw size={17} strokeWidth={1.8} />
 
@@ -265,23 +200,12 @@ function SearchResults({
   isSearching,
   onSelect,
 }: SearchResultsProps) {
+  useTranslation();
   return (
-    <div
-      className="
-        absolute
-        left-0
-        right-0
-        top-[calc(100%+8px)]
-        overflow-hidden
-        rounded-xl
-        border border-default-200
-        bg-background
-        shadow-lg
-      "
-    >
+    <div className="absolute left-0 right-0 top-[calc(100%+8px)] overflow-hidden rounded-xl border border-default-200 bg-white shadow-lg">
       {isSearching ? (
         <div className="px-4 py-5 text-center text-sm text-default-400">
-          Поиск партнёров...
+          {i18n.t('ui.searchingPartners')}
         </div>
       ) : results.length > 0 ? (
         <div className="max-h-[320px] overflow-y-auto p-1.5">
@@ -296,11 +220,11 @@ function SearchResults({
       ) : (
         <div className="px-4 py-5 text-center">
           <p className="text-sm font-medium text-default-600">
-            Партнёры не найдены
+            {i18n.t('ui.noPartners')}
           </p>
 
           <p className="mt-1 text-xs text-default-400">
-            По запросу «{query}» результатов нет
+            {i18n.t('office.tree.searchEmpty', { query })}
           </p>
         </div>
       )}
@@ -315,6 +239,7 @@ type SearchResultItemProps = {
 };
 
 function SearchResultItem({ partner, onSelect }: SearchResultItemProps) {
+  useTranslation();
   const fullName = `${partner.firstName} ${partner.lastName}`.trim();
 
   const initials =
@@ -326,58 +251,18 @@ function SearchResultItem({ partner, onSelect }: SearchResultItemProps) {
       onClick={() => {
         void onSelect(partner);
       }}
-      className="
-        flex
-        w-full
-        items-center
-        gap-3
-        rounded-lg
-        px-3 py-2.5
-        text-left
-        transition-colors duration-150
-        hover:bg-brand-action-soft
-        focus-visible:bg-brand-action-soft
-        focus-visible:outline-none
-      "
+      className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors duration-150 hover:bg-brand-action-soft focus-visible:bg-brand-action-soft focus-visible:outline-none"
     >
-      <span
-        className="
-          flex
-          size-9
-          shrink-0
-          items-center
-          justify-center
-          rounded-full
-          bg-brand-action-soft
-          text-xs
-          font-semibold
-          text-brand-action
-        "
-      >
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-action-soft text-xs font-semibold text-brand-action">
         {initials || <UserRound size={17} strokeWidth={1.8} />}
       </span>
 
       <span className="min-w-0 flex-1">
-        <span
-          className="
-            block
-            truncate
-            text-sm
-            font-medium
-            text-default-800
-          "
-        >
+        <span className="block truncate text-sm font-medium text-default-800">
           {fullName}
         </span>
 
-        <span
-          className="
-            mt-0.5
-            block
-            text-xs
-            text-default-400
-          "
-        >
+        <span className="mt-0.5 block text-xs text-default-400">
           ID: {partner.publicId}
         </span>
       </span>

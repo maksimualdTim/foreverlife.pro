@@ -386,7 +386,7 @@ final class LegacyImporter
         $seenKeys = [];
 
         foreach ($rows as $row) {
-            $key = (int) $row->legacy_key;
+            $key = $this->parseLegacyKey((string) $row->legacy_key);
 
             if ($key <= 0) {
                 throw new RuntimeException(
@@ -445,7 +445,7 @@ final class LegacyImporter
                  */
                 'banned' => (int) $row->ban !== 1,
 
-                'sponsor_key' => (int) $row->sponsor_key,
+                'sponsor_key' => $this->parseLegacyKey((string) $row->sponsor_key),
 
                 'registered_at' => (int) $row->registered_at,
 
@@ -592,6 +592,13 @@ final class LegacyImporter
             $phone = $this->legacyPhone(
                 $user['phone'],
             );
+
+            if ($phone === null) {
+                throw new RuntimeException(sprintf(
+                    '[%s] Missing phone: legacy_user_id=%d key=%d; resolve source data before import.',
+                    $source->market, $user['id'], $user['key'],
+                ));
+            }
 
             /*
              * IMPORTANT:
@@ -1426,6 +1433,10 @@ final class LegacyImporter
                     $raw,
                 ),
             );
+        }
+
+        if (BigDecimal::of($matches[1])->isGreaterThan((string) PHP_INT_MAX)) {
+            throw new RuntimeException(sprintf('Legacy key exceeds supported integer range: %s', $raw));
         }
 
         $value = (int) $matches[1];

@@ -1,3 +1,4 @@
+import { PageHeader } from '@/features/office/components/page-header';
 import { useTranslation } from 'react-i18next';
 
 import { AddPartnerModal } from './add-partner-modal';
@@ -55,49 +56,13 @@ export function BinaryTree({ currentUserPublicId }: BinaryTreeProps) {
   }
 
   return (
-    <section
-      className="
-        flex
-        min-h-0
-        flex-1
-        flex-col
-      "
-    >
-      <div className="mb-6">
-        <h1
-          className="
-            text-2xl
-            font-semibold
-            text-foreground
-          "
-        >
-          {t('office.tree.title')}
-        </h1>
+    <section className="flex min-h-0 flex-1 flex-col">
+      <PageHeader
+        title={t('office.tree.title')}
+        description={t('office.tree.description')}
+      />
 
-        <p
-          className="
-            mt-1
-            text-sm
-            text-default-500
-          "
-        >
-          {t('office.tree.description')}
-        </p>
-      </div>
-
-      <div
-        className="
-          flex
-          min-h-[calc(100vh-180px)]
-          flex-1
-          flex-col
-          overflow-hidden
-          rounded-2xl
-          border
-          border-default-200
-          bg-background
-        "
-      >
+      <div className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-default-200 bg-white">
         <TreeToolbar
           searchResults={searchResults}
           isSearching={isSearching}
@@ -107,13 +72,7 @@ export function BinaryTree({ currentUserPublicId }: BinaryTreeProps) {
           onReset={resetToMyTree}
         />
 
-        <div
-          className="
-            relative
-            min-h-0
-            flex-1
-          "
-        >
+        <div className="relative min-h-0 flex-1">
           {error ? (
             <TreeErrorState message={error} />
           ) : rootNode ? (
@@ -126,26 +85,8 @@ export function BinaryTree({ currentUserPublicId }: BinaryTreeProps) {
               />
 
               {isLoading && (
-                <div
-                  className="
-                    pointer-events-none
-                    absolute
-                    inset-x-0
-                    top-0
-                    z-20
-                    h-0.5
-                    overflow-hidden
-                    bg-brand-action-soft
-                  "
-                >
-                  <div
-                    className="
-                      h-full
-                      w-1/3
-                      animate-pulse
-                      bg-brand-action
-                    "
-                  />
+                <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-0.5 overflow-hidden bg-brand-action-soft">
+                  <div className="h-full w-1/3 animate-pulse bg-brand-action" />
                 </div>
               )}
             </>
@@ -177,41 +118,13 @@ function TreeErrorState({ message }: { message: string }) {
   const { t } = useTranslation();
 
   return (
-    <div
-      className="
-        flex
-        h-full
-        min-h-[500px]
-        items-center
-        justify-center
-        px-6
-      "
-    >
-      <div
-        className="
-          max-w-md
-          text-center
-        "
-      >
-        <p
-          className="
-            text-base
-            font-semibold
-            text-foreground
-          "
-        >
+    <div className="flex h-full min-h-[500px] items-center justify-center px-6">
+      <div className="max-w-md text-center">
+        <p className="text-base font-semibold text-foreground">
           {t('office.tree.loadTreeError')}
         </p>
 
-        <p
-          className="
-            mt-2
-            text-sm
-            text-default-500
-          "
-        >
-          {message}
-        </p>
+        <p className="mt-2 text-sm text-default-500">{message}</p>
       </div>
     </div>
   );
@@ -221,39 +134,13 @@ function TreeEmptyState() {
   const { t } = useTranslation();
 
   return (
-    <div
-      className="
-        flex
-        h-full
-        min-h-[500px]
-        items-center
-        justify-center
-        px-6
-      "
-    >
-      <div
-        className="
-          max-w-md
-          text-center
-        "
-      >
-        <p
-          className="
-            text-base
-            font-semibold
-            text-foreground
-          "
-        >
+    <div className="flex h-full min-h-[500px] items-center justify-center px-6">
+      <div className="max-w-md text-center">
+        <p className="text-base font-semibold text-foreground">
           {t('office.tree.notFound')}
         </p>
 
-        <p
-          className="
-            mt-2
-            text-sm
-            text-default-500
-          "
-        >
+        <p className="mt-2 text-sm text-default-500">
           {t('office.tree.noData')}
         </p>
       </div>

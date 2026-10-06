@@ -1,3 +1,6 @@
+import { PageHeader } from '@/features/office/components/page-header';
+import i18n from '@/i18n';
+import { formatOfficeNumber } from '@/i18n/number';
 import { useState } from 'react';
 
 import {
@@ -70,99 +73,33 @@ export function StatusDashboard({ status }: StatusDashboardProps) {
   }
 
   return (
-    <section
-      className="
-        mx-auto
-        w-full
-        max-w-6xl
-      "
-    >
+    <section className="mx-auto w-full max-w-6xl">
       {/* Page heading */}
-      <div className="mb-6">
-        <h1
-          className="
-            text-2xl
-            font-semibold
-            text-foreground
-          "
-        >
-          {t('office.status.title')}
-        </h1>
-
-        <p
-          className="
-            mt-1
-            text-sm
-            text-default-500
-          "
-        >
-          {t('office.status.description')}
-        </p>
-      </div>
+      <PageHeader
+        title={t('office.status.title')}
+        description={t('office.status.description')}
+      />
 
       {/* Branch volumes */}
-      <div
-        className="
-          mb-6
-          grid
-          grid-cols-1
-          gap-4
-          sm:grid-cols-2
-        "
-      >
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <BranchVolumeCard side="left" value={status.leftVolume} />
 
         <BranchVolumeCard side="right" value={status.rightVolume} />
       </div>
 
       {/* Status card */}
-      <div
-        className="
-          overflow-hidden
-          rounded-2xl
-          border
-          border-default-200
-          bg-background
-        "
-      >
-        <div
-          className="
-            border-b
-            border-default-200
-            px-5
-            py-5
-            sm:px-6
-          "
-        >
-          <h2
-            className="
-              text-base
-              font-semibold
-              text-foreground
-              sm:text-lg
-            "
-          >
+      <div className="overflow-hidden rounded-2xl border border-default-200 bg-white">
+        <div className="border-b border-default-200 px-5 py-5 sm:px-6">
+          <h2 className="text-base font-semibold text-foreground sm:text-lg">
             {t('office.status.progressTitle')}
           </h2>
 
-          <p
-            className="
-              mt-1
-              text-sm
-              text-default-500
-            "
-          >
+          <p className="mt-1 text-sm text-default-500">
             {t('office.status.progressDescription')}
           </p>
         </div>
 
-        <div
-          className="
-            space-y-3
-            p-4
-            sm:p-5
-          "
-        >
+        <div className="space-y-3 p-4 sm:p-5">
           {status.statuses.map((item, index) => {
             const state = getStatusState(index, firstUnachievedIndex);
 
@@ -201,30 +138,8 @@ function BranchVolumeCard({
   const { t } = useTranslation();
 
   return (
-    <div
-      className="
-        flex
-        items-center
-        gap-4
-        rounded-2xl
-        border
-        border-default-200
-        bg-background
-        p-5
-      "
-    >
-      <div
-        className="
-          flex
-          size-11
-          shrink-0
-          items-center
-          justify-center
-          rounded-xl
-          bg-brand-action-soft
-          text-brand-action
-        "
-      >
+    <div className="flex items-center gap-4 rounded-2xl border border-default-200 bg-white p-5">
+      <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-action-soft text-brand-action">
         <GitBranch
           size={21}
           strokeWidth={1.8}
@@ -233,35 +148,16 @@ function BranchVolumeCard({
       </div>
 
       <div>
-        <div
-          className="
-            text-sm
-            text-default-500
-          "
-        >
+        <div className="text-sm text-default-500">
           {side === 'left'
             ? t('office.status.leftBranch')
             : t('office.status.rightBranch')}
         </div>
 
-        <div
-          className="
-            mt-0.5
-            text-xl
-            font-semibold
-            text-foreground
-          "
-        >
-          {value.toLocaleString('ru-RU')}
+        <div className="mt-0.5 text-xl font-semibold text-foreground">
+          {formatOfficeNumber(value)}
 
-          <span
-            className="
-              ml-1
-              text-sm
-              font-medium
-              text-default-400
-            "
-          >
+          <span className="ml-1 text-sm font-medium text-default-400">
             {t('office.status.pointsShort')}
           </span>
         </div>
@@ -310,63 +206,26 @@ function StatusCard({
 
         current
           ? ['border-brand-action/30', 'bg-brand-action-soft/35'].join(' ')
-          : 'border-default-200 bg-background',
+          : 'border-default-200 bg-white',
 
         locked ? 'opacity-45 grayscale' : '',
       ].join(' ')}
     >
-      <div
-        className="
-          grid
-          grid-cols-1
-          gap-5
-          p-4
-
-          sm:p-5
-
-          lg:grid-cols-[220px_minmax(0,1fr)_88px]
-          lg:items-center
-        "
-      >
+      <div className="grid grid-cols-1 gap-5 p-4 sm:p-5 lg:grid-cols-[220px_minmax(0,1fr)_88px] lg:items-center">
         {/* Rank */}
-        <div
-          className="
-            flex
-            min-w-0
-            items-center
-            gap-3
-          "
-        >
-          <div
-            className="
-              relative
-              flex
-              size-12
-              shrink-0
-              items-center
-              justify-center
-            "
-          >
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="relative flex size-12 shrink-0 items-center justify-center">
             <img
               src={PARTNER_STATUS_ICONS[status.code]}
               alt={statusName}
               width={48}
               height={48}
-              className="
-                size-12
-                object-contain
-              "
+              className="size-12 object-contain"
             />
           </div>
 
           <div className="min-w-0">
-            <div
-              className="
-                truncate
-                font-semibold
-                text-foreground
-              "
-            >
+            <div className="truncate font-semibold text-foreground">
               {statusName}
             </div>
 
@@ -377,15 +236,7 @@ function StatusCard({
         </div>
 
         {/* Progress */}
-        <div
-          className="
-            grid
-            min-w-0
-            grid-cols-1
-            gap-5
-            md:grid-cols-2
-          "
-        >
+        <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2">
           <RequirementProgressBar
             label={t('office.status.volumeRequirement')}
             progress={status.volume}
@@ -399,66 +250,20 @@ function StatusCard({
         </div>
 
         {/* State + accordion */}
-        <div
-          className="
-            grid
-            w-[76px]
-            shrink-0
-            grid-cols-[32px_36px]
-            items-center
-            gap-2
-            justify-self-end
-          "
-        >
-          <div
-            className="
-              flex
-              size-8
-              shrink-0
-              items-center
-              justify-center
-            "
-          >
+        <div className="grid w-[76px] shrink-0 grid-cols-[32px_36px] items-center gap-2 justify-self-end">
+          <div className="flex size-8 shrink-0 items-center justify-center">
             {achieved && (
-              <div
-                className="
-                  flex
-                  size-8
-                  items-center
-                  justify-center
-                  rounded-full
-                  bg-brand-teal
-                  text-white
-                "
-              >
+              <div className="flex size-8 items-center justify-center rounded-full bg-brand-teal text-white">
                 <Check size={17} strokeWidth={2.2} />
               </div>
             )}
 
             {current && (
-              <div
-                className="
-                  size-8
-                  rounded-full
-                  border-2
-                  border-brand-action/30
-                  bg-background
-                "
-              />
+              <div className="size-8 rounded-full border-2 border-brand-action/30 bg-white" />
             )}
 
             {locked && (
-              <div
-                className="
-                  flex
-                  size-8
-                  items-center
-                  justify-center
-                  rounded-full
-                  bg-default-100
-                  text-default-400
-                "
-              >
+              <div className="flex size-8 items-center justify-center rounded-full bg-default-100 text-default-400">
                 <LockKeyhole size={16} strokeWidth={1.8} />
               </div>
             )}
@@ -474,22 +279,7 @@ function StatusCard({
               )}
               aria-expanded={isOpen}
               onClick={onToggle}
-              className="
-                inline-flex
-                size-9
-                items-center
-                justify-center
-                rounded-lg
-                text-default-500
-                transition-colors
-
-                hover:bg-brand-action-soft
-                hover:text-brand-action
-
-                focus-visible:outline-none
-                focus-visible:ring-2
-                focus-visible:ring-brand-action
-              "
+              className="inline-flex size-9 items-center justify-center rounded-lg text-default-500 transition-colors hover:bg-brand-action-soft hover:text-brand-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
             >
               <ChevronDown
                 size={19}
@@ -521,42 +311,13 @@ function StatusCard({
           ].join(' ')}
         >
           <div className="overflow-hidden">
-            <div
-              className="
-                border-t
-                border-default-200
-                bg-default-50/50
-                px-4
-                py-4
-                sm:px-5
-              "
-            >
-              <div
-                className="
-                  mb-3
-                  flex
-                  flex-wrap
-                  items-center
-                  justify-between
-                  gap-2
-                "
-              >
-                <div
-                  className="
-                    text-sm
-                    font-medium
-                    text-default-700
-                  "
-                >
+            <div className="border-t border-default-200 bg-default-50/50 px-4 py-4 sm:px-5">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="text-sm font-medium text-default-700">
                   {t('office.status.countedPartners')}
                 </div>
 
-                <div
-                  className="
-                    text-xs
-                    text-default-500
-                  "
-                >
+                <div className="text-xs text-default-500">
                   {t('office.status.haveRequired', {
                     current: status.partners.current,
 
@@ -565,64 +326,23 @@ function StatusCard({
                 </div>
               </div>
 
-              <div
-                className="
-                  divide-y
-                  divide-default-200
-                  overflow-hidden
-                  rounded-xl
-                  border
-                  border-default-200
-                  bg-background
-                "
-              >
+              <div className="divide-y divide-default-200 overflow-hidden rounded-xl border border-default-200 bg-white">
                 {status.partners.items.map((partner) => (
                   <div
                     key={partner.publicId}
-                    className="
-                        flex
-                        items-center
-                        justify-between
-                        gap-4
-                        px-4
-                        py-3
-                      "
+                    className="flex items-center justify-between gap-4 px-4 py-3"
                   >
                     <div className="min-w-0">
-                      <div
-                        className="
-                            truncate
-                            text-sm
-                            font-medium
-                            text-foreground
-                          "
-                      >
+                      <div className="truncate text-sm font-medium text-foreground">
                         {partner.firstName} {partner.lastName}
                       </div>
 
-                      <div
-                        className="
-                            mt-0.5
-                            text-xs
-                            text-default-400
-                          "
-                      >
+                      <div className="mt-0.5 text-xs text-default-400">
                         ID: {partner.publicId}
                       </div>
                     </div>
 
-                    <span
-                      className="
-                          shrink-0
-                          rounded-full
-                          bg-brand-action-soft
-                          px-2.5
-                          py-1
-                          text-xs
-                          font-medium
-                          text-brand-action
-                        "
-                    >
+                    <span className="shrink-0 rounded-full bg-brand-action-soft px-2.5 py-1 text-xs font-medium text-brand-action">
                       {t(`office.status.ranks.${partner.statusCode}`)}
                     </span>
                   </div>
@@ -647,75 +367,33 @@ function RequirementProgressBar({
 
   suffix?: string;
 }) {
+  useTranslation();
   const percent = getProgressPercent(progress);
 
   return (
     <div className="min-w-0">
-      <div
-        className="
-          mb-2
-          flex
-          items-center
-          justify-between
-          gap-3
-        "
-      >
-        <span
-          className="
-            truncate
-            text-xs
-            font-medium
-            text-default-500
-          "
-        >
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <span className="truncate text-xs font-medium text-default-500">
           {label}
         </span>
 
-        <span
-          className="
-            shrink-0
-            text-xs
-            font-semibold
-            text-default-700
-          "
-        >
-          {progress.current.toLocaleString()}/
-          {progress.required.toLocaleString()}
+        <span className="shrink-0 text-xs font-semibold text-default-700">
+          {formatOfficeNumber(progress.current)}/
+          {formatOfficeNumber(progress.required)}
           {suffix && <> {suffix}</>}
         </span>
       </div>
 
-      <div
-        className="
-          h-2
-          overflow-hidden
-          rounded-full
-          bg-default-100
-        "
-      >
+      <div className="h-2 overflow-hidden rounded-full bg-default-100">
         <div
-          className="
-            h-full
-            rounded-full
-            bg-brand-teal
-            transition-[width]
-            duration-500
-          "
+          className="h-full rounded-full bg-brand-teal transition-[width] duration-500"
           style={{
             width: `${percent}%`,
           }}
         />
       </div>
 
-      <div
-        className="
-          mt-1.5
-          text-right
-          text-[11px]
-          font-medium
-          text-default-400
-        "
-      >
+      <div className="mt-1.5 text-right text-[11px] font-medium text-default-400">
         {percent}%
       </div>
     </div>
@@ -727,20 +405,7 @@ function StatusBadge({ state }: { state: StatusState }) {
 
   if (state === 'achieved') {
     return (
-      <span
-        className="
-          inline-flex
-          items-center
-          gap-1
-          rounded-full
-          bg-brand-teal/10
-          px-2
-          py-1
-          text-xs
-          font-medium
-          text-brand-teal
-        "
-      >
+      <span className="inline-flex items-center gap-1 rounded-full bg-brand-teal/10 px-2 py-1 text-xs font-medium text-brand-teal">
         <CircleCheck size={13} strokeWidth={2} />
 
         {t('office.status.achieved')}
@@ -750,39 +415,14 @@ function StatusBadge({ state }: { state: StatusState }) {
 
   if (state === 'current') {
     return (
-      <span
-        className="
-          inline-flex
-          items-center
-          rounded-full
-          bg-brand-action-soft
-          px-2
-          py-1
-          text-xs
-          font-medium
-          text-brand-action
-        "
-      >
+      <span className="inline-flex items-center rounded-full bg-brand-action-soft px-2 py-1 text-xs font-medium text-brand-action">
         {t('office.status.currentGoal')}
       </span>
     );
   }
 
   return (
-    <span
-      className="
-        inline-flex
-        items-center
-        gap-1
-        rounded-full
-        bg-default-100
-        px-2
-        py-1
-        text-xs
-        font-medium
-        text-default-500
-      "
-    >
+    <span className="inline-flex items-center gap-1 rounded-full bg-default-100 px-2 py-1 text-xs font-medium text-default-500">
       <LockKeyhole size={12} strokeWidth={1.8} />
 
       {t('office.status.locked')}

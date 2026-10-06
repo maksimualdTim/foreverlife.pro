@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import type {
   BinaryTreeSlot,
   EmptyTreeSlot,
@@ -142,7 +143,7 @@ export function createPlacedPartnerNode(
 
     status: {
       code: 'partner',
-      name: 'Партнёр',
+      name: i18n.t('ui.partner'),
     },
 
     isExpanded: true,

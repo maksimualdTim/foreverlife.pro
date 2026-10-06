@@ -9,7 +9,6 @@ use App\Jobs\SendTransferTelegramNotification;
 use App\Models\LedgerTransaction;
 use App\Models\Notification;
 use App\Models\User;
-use BackedEnum;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -32,7 +31,7 @@ final class TransferService
         string $rawAmount,
         string $requestId,
     ): LedgerTransaction {
-        if (! $this->isPartner($actor)) {
+        if (! $actor->isPartner()) {
             throw new AuthorizationException;
         }
 
@@ -49,13 +48,13 @@ final class TransferService
             )
         ) {
             throw ValidationException::withMessages([
-                'amount' => 'Сумма должна быть больше 0.',
+                'amount' => __('messages.positiveAmount'),
             ]);
         }
 
         if ($recipientId === $actor->id) {
             throw ValidationException::withMessages([
-                'recipient_id' => 'Нельзя отправить средства самому себе.',
+                'recipient_id' => __('messages.selfTransfer'),
             ]);
         }
 
@@ -72,7 +71,7 @@ final class TransferService
 
         if (! $recipientExists) {
             throw ValidationException::withMessages([
-                'recipient_id' => 'Получатель не найден.',
+                'recipient_id' => __('messages.recipientNotFound'),
             ]);
         }
 
@@ -119,7 +118,7 @@ final class TransferService
                         || $receiver === null
                     ) {
                         throw ValidationException::withMessages([
-                            'recipient_id' => 'Получатель не найден.',
+                            'recipient_id' => __('messages.recipientNotFound'),
                         ]);
                     }
 
@@ -147,9 +146,11 @@ final class TransferService
                             $existing
                                 ->initiated_by_user_id
                             !== $sender->id
+                            || ($existing->metadata['recipient']['id'] ?? null) !== $recipientId
+                            || ($existing->metadata['amount'] ?? null) !== (string) $amount
                         ) {
                             throw ValidationException::withMessages([
-                                'request_id' => 'Некорректный идентификатор операции.',
+                                'request_id' => __('messages.invalidRequest'),
                             ]);
                         }
 
@@ -182,7 +183,7 @@ final class TransferService
                             )
                     ) {
                         throw ValidationException::withMessages([
-                            'amount' => 'Недостаточно средств.',
+                            'amount' => __('messages.insufficientFunds'),
                         ]);
                     }
 
@@ -412,25 +413,25 @@ final class TransferService
                             ),
 
                             'data' => [
-                            'transactionPublicId' => $transaction
-                                ->public_id,
-
-                            'sender' => [
-                                'id' => $sender->id,
-
-                                'publicId' => $sender
+                                'transactionPublicId' => $transaction
                                     ->public_id,
 
-                                'name' => $this->name(
-                                    $sender,
-                                ),
+                                'sender' => [
+                                    'id' => $sender->id,
 
-                                'market' => $sender->market,
-                            ],
+                                    'publicId' => $sender
+                                        ->public_id,
 
-                            'amount' => (string) $amount,
+                                    'name' => $this->name(
+                                        $sender,
+                                    ),
 
-                            'url' => '/office/balance',
+                                    'market' => $sender->market,
+                                ],
+
+                                'amount' => (string) $amount,
+
+                                'url' => '/office/balance',
                             ],
 
                             'read_at' => null,
@@ -454,7 +455,7 @@ final class TransferService
         if ($created) {
             SendTransferTelegramNotification::dispatch(
                 $transaction->id,
-            );
+            )->afterCommit();
         }
 
         return $transaction;
@@ -464,13 +465,13 @@ final class TransferService
         User $user,
         bool $sender,
     ): void {
-        if (! $this->isPartner($user)) {
+        if (! $user->isPartner()) {
             throw ValidationException::withMessages([
                 $sender
                     ? 'amount'
                     : 'recipient_id' => $sender
-                        ? 'Переводы доступны только партнёрам.'
-                        : 'Получатель недоступен.',
+                        ? __('messages.partnerOnly')
+                        : __('messages.recipientUnavailable'),
             ]);
         }
 
@@ -482,23 +483,10 @@ final class TransferService
                 $sender
                     ? 'amount'
                     : 'recipient_id' => $sender
-                        ? 'Ваш аккаунт недоступен для переводов.'
-                        : 'Получатель недоступен.',
+                        ? __('messages.accountUnavailable')
+                        : __('messages.recipientUnavailable'),
             ]);
         }
-    }
-
-    private function isPartner(
-        User $user,
-    ): bool {
-        $role = $user->role;
-
-        if ($role instanceof BackedEnum) {
-            return $role->value
-                === 'partner';
-        }
-
-        return $role === 'partner';
     }
 
     private function name(

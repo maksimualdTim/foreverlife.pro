@@ -15,15 +15,17 @@ export function getBrowserLocale(): Locale {
     return defaultLocale;
   }
 
-  const cookie = document.cookie
-    .split('; ')
-    .find((item) => item.startsWith(`${localeCookieName}=`));
+  const serverLocale = document.documentElement.lang;
+  if (isLocale(serverLocale)) return serverLocale;
 
-  if (!cookie) {
-    return defaultLocale;
+  const page = document.getElementById('app')?.dataset.page;
+  if (page) {
+    try {
+      const locale: unknown = JSON.parse(page).props?.locale;
+      if (isLocale(locale)) return locale;
+    } catch {
+      /* The server locale is synced after Inertia mounts. */
+    }
   }
-
-  const value = decodeURIComponent(cookie.split('=')[1] ?? '');
-
-  return isLocale(value) ? value : defaultLocale;
+  return defaultLocale;
 }

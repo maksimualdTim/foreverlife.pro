@@ -39,11 +39,11 @@ type UnreadCountResponse = {
   count: number;
 };
 
-function getCsrfToken(): string {
-  return (
-    document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')
-      ?.content ?? ''
-  );
+function getXsrfToken(): string {
+  const cookie = document.cookie
+    .split('; ')
+    .find((value) => value.startsWith('XSRF-TOKEN='));
+  return cookie ? decodeURIComponent(cookie.slice('XSRF-TOKEN='.length)) : '';
 }
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
@@ -54,7 +54,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   headers.set('X-Requested-With', 'XMLHttpRequest');
 
   if (init?.method && init.method !== 'GET' && init.method !== 'HEAD') {
-    headers.set('X-CSRF-TOKEN', getCsrfToken());
+    headers.set('X-XSRF-TOKEN', getXsrfToken());
 
     headers.set('Content-Type', 'application/json');
   }
@@ -142,6 +142,19 @@ function mapNotification(notification: ApiNotification): OfficeNotification {
     id: String(notification.id),
 
     title: notification.title,
+    fundsReceived:
+      notification.type === 'funds_received' &&
+      notification.data &&
+      typeof notification.data.amount === 'string' &&
+      typeof notification.data.sender === 'object' &&
+      notification.data.sender !== null &&
+      'name' in notification.data.sender &&
+      typeof notification.data.sender.name === 'string'
+        ? {
+            sender: notification.data.sender.name,
+            amount: notification.data.amount,
+          }
+        : undefined,
 
     message: notification.message,
 

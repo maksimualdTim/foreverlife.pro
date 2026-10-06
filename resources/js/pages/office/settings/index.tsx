@@ -1,3 +1,4 @@
+import { PageHeader } from '@/features/office/components/page-header';
 import type { ReactNode } from 'react';
 
 import { Head } from '@inertiajs/react';
@@ -17,34 +18,8 @@ export default function SettingsPage() {
     <>
       <Head title={t('title')} />
 
-      <section
-        className="
-          mx-auto
-          w-full
-          max-w-6xl
-        "
-      >
-        <div className="mb-6">
-          <h1
-            className="
-              text-2xl
-              font-semibold
-              text-foreground
-            "
-          >
-            {t('title')}
-          </h1>
-
-          <p
-            className="
-              mt-1
-              text-sm
-              text-default-500
-            "
-          >
-            {t('description')}
-          </p>
-        </div>
+      <section className="mx-auto w-full max-w-6xl">
+        <PageHeader title={t('title')} description={t('description')} />
 
         <ChangePasswordForm />
       </section>

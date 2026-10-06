@@ -5,7 +5,10 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "format": "prettier --write \"./**/*.{js,jsx,ts,tsx,css,md}\""
+        "format": "prettier --write \"./**/*.{js,jsx,ts,tsx,css,md}\"",
+        "typecheck": "tsc --noEmit",
+        "check:i18n": "node scripts/check-i18n.mjs",
+        "lint": "prettier --check resources/js resources/css/app.css scripts/check-i18n.mjs"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.3.3",

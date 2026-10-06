@@ -22,6 +22,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'public_id',
+        'market',
         'first_name',
         'last_name',
         'phone',
@@ -56,6 +57,11 @@ class User extends Authenticatable
             'phone_verified_at' => 'immutable_datetime',
             'activated_at' => 'immutable_datetime',
         ];
+    }
+
+    public function isPartner(): bool
+    {
+        return $this->role === UserRole::Partner;
     }
 
     public function sponsor(): BelongsTo

@@ -7,7 +7,6 @@ namespace App\Http\Requests\Auth;
 use App\Services\Auth\PhoneNormalizer;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
-use Throwable;
 
 final class RegisterRequest extends FormRequest
 {
@@ -18,46 +17,24 @@ final class RegisterRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $phone =
-            trim(
-                (string)
-                $this->input(
-                    'phone',
-                ),
-            );
+        $rawPhone = $this->input('phone');
+        $phone = '';
 
-        try {
-            $phone =
-                app(
-                    PhoneNormalizer::class,
-                )->normalize(
-                    $phone,
-                );
-        } catch (Throwable) {
-            /*
-             * Оставляем исходное значение.
-             * Regex ниже отдаст обычную
-             * validation error.
-             */
+        if (is_string($rawPhone)) {
+            try {
+                $phone = app(PhoneNormalizer::class)->normalize(trim($rawPhone));
+            } catch (\InvalidArgumentException) {
+                // Invalid numbers must fail validation, including syntactically valid E.164 values.
+            }
         }
 
-        $this->merge([
-            'first_name' => trim(
-                (string)
-                $this->input(
-                    'first_name',
-                ),
-            ),
+        $names = [];
+        foreach (['first_name', 'last_name'] as $field) {
+            $value = $this->input($field);
+            $names[$field] = is_string($value) ? trim($value) : $value;
+        }
 
-            'last_name' => trim(
-                (string)
-                $this->input(
-                    'last_name',
-                ),
-            ),
-
-            'phone' => $phone,
-        ]);
+        $this->merge([...$names, 'phone' => $phone]);
     }
 
     public function rules(): array
@@ -66,13 +43,13 @@ final class RegisterRequest extends FormRequest
             'first_name' => [
                 'required',
                 'string',
-                'max:100',
+                'max:50',
             ],
 
             'last_name' => [
                 'required',
                 'string',
-                'max:100',
+                'max:50',
             ],
 
             'phone' => [
@@ -91,6 +68,7 @@ final class RegisterRequest extends FormRequest
                 'required',
                 'confirmed',
                 Password::min(8),
+                'max:128',
             ],
 
             'agreement_accepted' => [

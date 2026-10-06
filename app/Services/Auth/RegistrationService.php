@@ -67,7 +67,7 @@ final class RegistrationService
 
                 if ($phoneExists) {
                     throw ValidationException::withMessages([
-                        'phone' => 'Пользователь с таким номером уже зарегистрирован.',
+                        'phone' => __('messages.duplicatePhone'),
                     ]);
                 }
 
@@ -94,7 +94,7 @@ final class RegistrationService
 
                 if ($sponsor === null) {
                     throw ValidationException::withMessages([
-                        'sponsor_id' => 'Выбранный спонсор недоступен.',
+                        'sponsor_id' => __('messages.sponsorUnavailable'),
                     ]);
                 }
 

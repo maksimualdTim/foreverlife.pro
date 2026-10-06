@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type {
@@ -146,7 +147,7 @@ export function useBinaryTree(currentUserPublicId: string) {
         return;
       }
 
-      setError('Не удалось получить данные дерева.');
+      setError(i18n.t('ui.treeLoadError'));
     } finally {
       if (requestId === treeRequestId.current) {
         setIsLoading(false);

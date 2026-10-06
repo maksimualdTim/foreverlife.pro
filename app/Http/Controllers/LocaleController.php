@@ -18,6 +18,7 @@ final class LocaleController extends Controller
             $request->validate([
                 'locale' => [
                     'required',
+                    'string',
                     Rule::in([
                         'ru',
                         'uz',
@@ -42,6 +43,6 @@ final class LocaleController extends Controller
             $locale,
         );
 
-        return back();
+        return back()->withCookie(cookie('locale', $locale, 60 * 24 * 365));
     }
 }

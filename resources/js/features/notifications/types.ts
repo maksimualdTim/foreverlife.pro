@@ -1,6 +1,7 @@
 export type OfficeNotification = {
   id: string;
   title: string;
+  fundsReceived?: { sender: string; amount: string };
   message: string;
   isRead: boolean;
   createdAt: string;

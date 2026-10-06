@@ -11,25 +11,21 @@ use Illuminate\Support\Str;
 
 class ChangePasswordService
 {
+    public function __construct(private readonly PasswordVerifier $passwordVerifier) {}
+
     public function change(
         User $user,
         string $currentPassword,
         string $newPassword,
     ): ChangePasswordResult {
         if (
-            ! Hash::check(
-                $currentPassword,
-                $user->password,
-            )
+            ! $this->passwordVerifier->verify($user, $currentPassword)
         ) {
             return ChangePasswordResult::InvalidCurrentPassword;
         }
 
         if (
-            Hash::check(
-                $newPassword,
-                $user->password,
-            )
+            $this->passwordVerifier->verify($user, $newPassword)
         ) {
             return ChangePasswordResult::PasswordSameAsCurrent;
         }

@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import {
   Button,
   Checkbox,
@@ -145,30 +145,13 @@ export default function RegistrationForm({ offer }: Props) {
 
   return (
     <FormProvider {...form}>
-      <div
-        className="
-          w-full
-          max-w-md
-        "
-      >
+      <div className="w-full max-w-md">
         <div className="mb-8">
-          <h1
-            className="
-              text-2xl
-              font-semibold
-              text-foreground
-            "
-          >
+          <h1 className="text-2xl font-semibold text-foreground">
             {t('auth.register.title')}
           </h1>
 
-          <p
-            className="
-              mt-2
-              text-sm
-              text-muted
-            "
-          >
+          <p className="mt-2 text-sm text-muted">
             {t('auth.register.subtitle')}
           </p>
         </div>
@@ -188,14 +171,7 @@ export default function RegistrationForm({ offer }: Props) {
             )}
           />
 
-          <div
-            className="
-              grid
-              grid-cols-1
-              gap-5
-              sm:grid-cols-2
-            "
-          >
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <TextField isRequired isInvalid={Boolean(errors.firstName)}>
               <Label>{t('auth.register.firstName')}</Label>
 
@@ -257,62 +233,43 @@ export default function RegistrationForm({ offer }: Props) {
             name="agreementAccepted"
             control={control}
             render={({ field }) => (
-              <TextField isInvalid={Boolean(errors.agreementAccepted)}>
+              <div>
                 <Checkbox
+                  isInvalid={Boolean(errors.agreementAccepted)}
                   isSelected={field.value}
                   onChange={(value) => {
                     field.onChange(value);
                   }}
                 >
                   <Checkbox.Content>
-                    <Checkbox.Control
-                      className="
-                        before:bg-brand-action
-                      "
-                    >
+                    <Checkbox.Control className="before:bg-brand-action">
                       <Checkbox.Indicator />
                     </Checkbox.Control>
 
-                    <span
-                      className="
-                        text-sm
-                        leading-5
-                      "
-                    >
+                    <Label className="text-sm leading-5">
                       {t('auth.register.offer.acceptPrefix')}{' '}
                       <a
                         href={offer.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="
-                          font-medium
-                          text-brand-action
-                          hover:underline
-                        "
+                        className="font-medium text-brand-action hover:underline"
                         onClick={(event) => {
                           event.stopPropagation();
                         }}
                       >
                         {t('auth.register.offer.link')}
 
-                        <ExternalLink
-                          className="
-                            ml-1
-                            inline
-                            size-3.5
-                          "
-                        />
+                        <ExternalLink className="ml-1 inline size-3.5" />
                       </a>
-                    </span>
+                    </Label>
                   </Checkbox.Content>
+                  {errors.agreementAccepted?.message && (
+                    <FieldError className="mt-2">
+                      {errors.agreementAccepted.message}
+                    </FieldError>
+                  )}
                 </Checkbox>
-
-                {errors.agreementAccepted?.message && (
-                  <FieldError className="mt-2">
-                    {errors.agreementAccepted.message}
-                  </FieldError>
-                )}
-              </TextField>
+              </div>
             )}
           />
 
@@ -320,15 +277,20 @@ export default function RegistrationForm({ offer }: Props) {
             type="submit"
             isPending={processing}
             isDisabled={processing}
-            className="
-              w-full
-              bg-brand-action
-              text-white
-            "
+            className="w-full bg-brand-action text-white"
           >
             {t('auth.register.createAccount')}
           </Button>
         </form>
+        <p className="mt-6 text-center text-sm text-muted">
+          {t('auth.register.alreadyHaveAccount')}{' '}
+          <Link
+            href="/login"
+            className="font-medium text-brand-purple hover:underline"
+          >
+            {t('auth.register.login')}
+          </Link>
+        </p>
       </div>
     </FormProvider>
   );

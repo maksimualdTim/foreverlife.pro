@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { type Key, useState } from 'react';
 
 import { Link, router } from '@inertiajs/react';
@@ -69,7 +70,11 @@ export function OfficeTopbar({
       return;
     }
 
-    await navigator.clipboard.writeText(user.publicId);
+    try {
+      await navigator.clipboard.writeText(user.publicId);
+    } catch {
+      return;
+    }
 
     setIsIdCopied(true);
 
@@ -79,56 +84,19 @@ export function OfficeTopbar({
   };
 
   return (
-    <header
-      className="
-        sticky
-        top-0
-        z-30
-
-        h-[72px]
-
-        border-b
-        border-default-200
-        bg-background
-
-        lg:h-[88px]
-      "
-    >
-      <div
-        className="
-          flex
-          h-full
-          items-center
-          justify-between
-          px-4
-
-          sm:px-5
-
-          lg:justify-end
-          lg:px-8
-        "
-      >
+    <header className="sticky top-0 z-30 h-[72px] border-b border-default-200 bg-white lg:h-[80px]">
+      <div className="flex h-full items-center justify-between px-4 sm:px-5 lg:justify-end lg:px-8">
         <Link href="/office" className="lg:hidden">
           <img
             src="/logo/logo.svg"
             alt="Forever Life"
             width={120}
             height={40}
-            className="
-              h-auto
-              w-[118px]
-            "
+            className="h-auto w-[118px]"
           />
         </Link>
 
-        <div
-          className="
-            ml-auto
-            flex
-            items-center
-            gap-1
-          "
-        >
+        <div className="ml-auto flex items-center gap-1">
           <div className="hidden lg:block">
             <LanguageSwitcher variant="topbar" />
           </div>
@@ -151,22 +119,8 @@ export function OfficeTopbar({
               >
                 <OfficeUserAvatar />
 
-                <span
-                  className="
-                    min-w-0
-                    max-w-[220px]
-                    text-left
-                  "
-                >
-                  <span
-                    className="
-                      block
-                      truncate
-                      text-sm
-                      font-semibold
-                      text-default-800
-                    "
-                  >
+                <span className="min-w-0 max-w-[220px] text-left">
+                  <span className="block truncate text-sm font-semibold text-default-800">
                     {fullName}
                   </span>
                 </span>
@@ -185,65 +139,29 @@ export function OfficeTopbar({
 
               <Dropdown.Popover
                 placement="bottom end"
-                className="
-                  min-w-[280px]
-                  rounded-2xl
-                  border
-                  border-default-200
-                  bg-background
-                  p-2
-                  shadow-lg
-                "
+                className="min-w-[280px] rounded-2xl border border-default-200 bg-white p-2 shadow-lg"
               >
                 <div className="px-2 py-2">
-                  <div
-                    className="
-                      font-semibold
-                      text-default-800
-                    "
-                  >
+                  <div className="font-semibold text-default-800">
                     {fullName}
                   </div>
 
                   {user.publicId && (
-                    <div
-                      className="
-                        mt-1
-                        flex
-                        items-center
-                        gap-1.5
-                        text-xs
-                        text-default-500
-                      "
-                    >
+                    <div className="mt-1 flex items-center gap-1.5 text-xs text-default-500">
                       <span>ID: {user.publicId}</span>
 
                       <button
                         type="button"
+                        aria-label={t('ui.copyId')}
                         onClick={(event) => {
                           event.stopPropagation();
 
                           void handleCopyPublicId();
                         }}
-                        className="
-                          inline-flex
-                          size-6
-                          items-center
-                          justify-center
-                          rounded-md
-                          text-default-400
-
-                          hover:bg-brand-action-soft
-                          hover:text-brand-action
-                        "
+                        className="inline-flex size-6 items-center justify-center rounded-md text-default-400 hover:bg-brand-action-soft hover:text-brand-action"
                       >
                         {isIdCopied ? (
-                          <Check
-                            size={14}
-                            className="
-                              text-brand-teal
-                            "
-                          />
+                          <Check size={14} className="text-brand-teal" />
                         ) : (
                           <Copy size={14} />
                         )}
@@ -252,13 +170,7 @@ export function OfficeTopbar({
                   )}
 
                   {user.phone && (
-                    <div
-                      className="
-                        mt-1
-                        text-xs
-                        text-default-500
-                      "
-                    >
+                    <div className="mt-1 text-xs text-default-500">
                       {user.phone}
                     </div>
                   )}
@@ -267,7 +179,7 @@ export function OfficeTopbar({
                 <Separator />
 
                 <Dropdown.Menu
-                  aria-label="Меню пользователя"
+                  aria-label={i18n.t('ui.userMenu')}
                   onAction={(key) => {
                     void handleAction(key);
                   }}
@@ -294,7 +206,7 @@ export function OfficeTopbar({
                 <Separator />
 
                 <Dropdown.Menu
-                  aria-label="Выход"
+                  aria-label={i18n.t('ui.logout')}
                   disabledKeys={isLoggingOut ? ['logout'] : []}
                   onAction={(key) => {
                     void handleAction(key);
@@ -324,18 +236,9 @@ export function OfficeTopbar({
 }
 
 function OfficeUserAvatar() {
+  useTranslation();
   return (
-    <span
-      className="
-        flex
-        size-11
-        shrink-0
-        items-center
-        justify-center
-        rounded-full
-        bg-brand-action-soft
-      "
-    >
+    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-action-soft">
       <svg viewBox="0 0 56 56" width="36" height="36" aria-hidden="true">
         <circle
           cx="28"

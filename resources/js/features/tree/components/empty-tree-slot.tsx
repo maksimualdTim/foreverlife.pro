@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 import type { KeyboardEvent, MouseEvent } from 'react';
 
 import type { EmptyTreeSlot as EmptyTreeSlotType } from '../types';
@@ -8,7 +10,9 @@ type EmptyTreeSlotProps = {
 };
 
 export function EmptyTreeSlot({ slot, onAdd }: EmptyTreeSlotProps) {
-  const sideLabel = slot.side === 'left' ? 'Добавить слева' : 'Добавить справа';
+  useTranslation();
+  const sideLabel =
+    slot.side === 'left' ? i18n.t('ui.addLeft') : i18n.t('ui.addRight');
 
   const handleClick = (event: MouseEvent<SVGGElement>) => {
     event.stopPropagation();
@@ -31,17 +35,15 @@ export function EmptyTreeSlot({ slot, onAdd }: EmptyTreeSlotProps) {
     <g
       role="button"
       tabIndex={0}
-      aria-label={`${sideLabel}. Ветка не занята`}
+      aria-label={`${sideLabel}. ${i18n.t('ui.emptyBranch')}`}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       stroke="none"
-      className="
-        group
-        cursor-pointer
-        outline-none
-      "
+      className="group cursor-pointer outline-none"
     >
-      <title>{sideLabel} — ветка не занята</title>
+      <title>
+        {sideLabel} — {i18n.t('ui.emptyBranchLower')}
+      </title>
 
       {/* Hover area */}
       <rect
@@ -50,12 +52,7 @@ export function EmptyTreeSlot({ slot, onAdd }: EmptyTreeSlotProps) {
         width={235}
         height={76}
         rx={18}
-        className="
-          fill-transparent
-          transition-colors
-          duration-200
-          group-hover:fill-brand-teal/5
-        "
+        className="fill-transparent transition-colors duration-200 group-hover:fill-brand-teal/5"
       />
 
       {/* Add button background */}
@@ -63,13 +60,7 @@ export function EmptyTreeSlot({ slot, onAdd }: EmptyTreeSlotProps) {
         cx={0}
         cy={0}
         r={27}
-        className="
-          fill-brand-teal
-          transition-all
-          duration-200
-          group-hover:fill-brand-teal
-          group-hover:scale-105
-        "
+        className="fill-brand-teal transition-all duration-200 group-hover:fill-brand-teal group-hover:scale-105"
       />
 
       {/* Subtle outer ring */}
@@ -77,13 +68,7 @@ export function EmptyTreeSlot({ slot, onAdd }: EmptyTreeSlotProps) {
         cx={0}
         cy={0}
         r={32}
-        className="
-          fill-none
-          stroke-brand-teal/15
-          transition-all
-          duration-200
-          group-hover:stroke-brand-teal/30
-        "
+        className="fill-none stroke-brand-teal/15 transition-all duration-200 group-hover:stroke-brand-teal/30"
         strokeWidth={2}
       />
 
@@ -93,10 +78,7 @@ export function EmptyTreeSlot({ slot, onAdd }: EmptyTreeSlotProps) {
         y1={0}
         x2={7}
         y2={0}
-        className="
-          pointer-events-none
-          stroke-white
-        "
+        className="pointer-events-none stroke-white"
         strokeWidth={2.2}
         strokeLinecap="round"
       />
@@ -107,10 +89,7 @@ export function EmptyTreeSlot({ slot, onAdd }: EmptyTreeSlotProps) {
         y1={-7}
         x2={0}
         y2={7}
-        className="
-          pointer-events-none
-          stroke-white
-        "
+        className="pointer-events-none stroke-white"
         strokeWidth={2.2}
         strokeLinecap="round"
       />
@@ -120,12 +99,7 @@ export function EmptyTreeSlot({ slot, onAdd }: EmptyTreeSlotProps) {
         x={44}
         y={-5}
         stroke="none"
-        className="
-          pointer-events-none
-          fill-brand-teal
-          text-[13px]
-          font-semibold
-        "
+        className="pointer-events-none fill-brand-teal text-[13px] font-semibold"
       >
         {sideLabel}
       </text>
@@ -135,14 +109,9 @@ export function EmptyTreeSlot({ slot, onAdd }: EmptyTreeSlotProps) {
         x={44}
         y={15}
         stroke="none"
-        className="
-          pointer-events-none
-          fill-default-400
-          text-[11px]
-          font-medium
-        "
+        className="pointer-events-none fill-default-400 text-[11px] font-medium"
       >
-        Ветка не занята
+        {i18n.t('ui.emptyBranch')}
       </text>
     </g>
   );

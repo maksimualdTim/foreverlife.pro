@@ -39,6 +39,8 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
 
+            'locale' => app()->getLocale(),
+
             'auth' => [
                 'user' => fn () => $request->user()
                         ? [
@@ -53,6 +55,7 @@ class HandleInertiaRequests extends Middleware
                             'phone' => $request->user()->phone,
 
                             'role' => $request->user()->role->value,
+                            'market' => $request->user()->market,
                         ]
                         : null,
             ],

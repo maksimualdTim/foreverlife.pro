@@ -56,7 +56,7 @@ export type OfficeNavigationConfig = {
 const partnerSidebar: OfficeNavigationItem[] = [
   {
     id: 'home',
-    labelKey: 'expectedPayouts',
+    labelKey: 'home',
     href: '/office',
     icon: Home,
   },
@@ -264,7 +264,7 @@ const adminSidebar: OfficeNavigationItem[] = [
   {
     id: 'settings',
     labelKey: 'settings',
-    href: '/office/admin/settings',
+    href: '/office/settings',
     icon: Settings,
   },
 ];
@@ -300,7 +300,7 @@ const adminMobileMore: OfficeNavigationItem[] = [
   {
     id: 'settings',
     labelKey: 'settings',
-    href: '/office/admin/settings',
+    href: '/office/settings',
     icon: Settings,
   },
 ];
@@ -317,6 +317,21 @@ export const officeNavigationByRole: Record<
     mobileMore: partnerMobileMore,
   },
 
+  accountant: {
+    sidebar: adminSidebar,
+    mobilePrimary: adminMobilePrimary,
+    mobileMore: adminMobileMore,
+  },
+  manager: {
+    sidebar: adminSidebar,
+    mobilePrimary: adminMobilePrimary,
+    mobileMore: adminMobileMore,
+  },
+  storekeeper: {
+    sidebar: adminSidebar,
+    mobilePrimary: adminMobilePrimary,
+    mobileMore: adminMobileMore,
+  },
   admin: {
     sidebar: adminSidebar,
 
@@ -327,3 +342,15 @@ export const officeNavigationByRole: Record<
 };
 
 export { MoreHorizontal };
+
+// Keep future sections visible while preventing navigation to unimplemented routes.
+export function isOfficeRouteAvailable(href: string): boolean {
+  return [
+    '/office',
+    '/office/balance',
+    '/office/tree',
+    '/office/partners',
+    '/office/status',
+    '/office/settings',
+  ].includes(href);
+}

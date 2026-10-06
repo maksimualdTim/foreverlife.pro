@@ -9,7 +9,6 @@ use App\Http\Requests\Wallet\SearchTransferRecipientRequest;
 use App\Http\Requests\Wallet\StoreTransferRequest;
 use App\Models\User;
 use App\Services\Wallet\TransferService;
-use BackedEnum;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 
@@ -20,7 +19,7 @@ final class TransferController extends Controller
     ): JsonResponse {
         $actor = $request->user();
 
-        if (! $this->isPartner($actor)) {
+        if (! $actor->isPartner()) {
             abort(403);
         }
 
@@ -159,20 +158,7 @@ final class TransferController extends Controller
 
         return back()->with(
             'success',
-            'Средства успешно отправлены.',
+            __('messages.transferSent'),
         );
-    }
-
-    private function isPartner(
-        User $user,
-    ): bool {
-        $role = $user->role;
-
-        if ($role instanceof BackedEnum) {
-            return $role->value
-                === 'partner';
-        }
-
-        return $role === 'partner';
     }
 }

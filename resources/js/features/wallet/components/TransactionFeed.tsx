@@ -1,3 +1,6 @@
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
+import { formatOfficeDate, formatOfficeTime, officeDateKey } from '@/i18n/date';
 import { Building2, Gift, LoaderCircle, UserRound } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -16,6 +19,7 @@ type TransactionGroup = {
 };
 
 export function TransactionFeed({ initialPage }: Props) {
+  useTranslation();
   const [items, setItems] = useState<LedgerTransaction[]>(initialPage.data);
 
   const [nextCursor, setNextCursor] = useState<string | null>(
@@ -116,37 +120,19 @@ export function TransactionFeed({ initialPage }: Props) {
     };
   }, [hasMore, loadMore]);
 
-  const groups = useMemo(() => groupTransactions(items), [items]);
+  const groups = useMemo(
+    () => groupTransactions(items),
+    [items, i18n.language],
+  );
 
   return (
     <section>
-      <div
-        className="
-                    mb-4 flex
-                    items-end
-                    justify-between gap-4
-                    px-1
-                "
-      >
+      <div className="mb-4 flex items-end justify-between gap-4 px-1">
         <div>
-          <div
-            className="
-                            text-sm
-                            text-default-500
-                        "
-          >
-            История
-          </div>
+          <div className="text-sm text-default-500">{i18n.t('ui.history')}</div>
 
-          <h2
-            className="
-                            mt-1 text-xl
-                            font-semibold
-                            tracking-tight
-                            text-foreground
-                        "
-          >
-            Операции
+          <h2 className="mt-1 text-xl font-semibold tracking-tight text-foreground">
+            {i18n.t('ui.operations')}
           </h2>
         </div>
       </div>
@@ -154,15 +140,7 @@ export function TransactionFeed({ initialPage }: Props) {
       {groups.length === 0 ? (
         <EmptyTransactions />
       ) : (
-        <div
-          className="
-                        overflow-hidden
-                        rounded-[28px]
-                        border
-                        border-default-200
-                        bg-content1
-                    "
-        >
+        <div className="overflow-hidden rounded-xl border border-default-200 bg-content1">
           {groups.map((group, groupIndex) => (
             <div
               key={group.key}
@@ -186,46 +164,25 @@ export function TransactionFeed({ initialPage }: Props) {
 
       <div
         ref={sentinelRef}
-        className="
-                    flex min-h-20
-                    items-center
-                    justify-center
-                "
+        className="flex min-h-20 items-center justify-center"
       >
         {loading && (
-          <LoaderCircle
-            className="
-                            size-5
-                            animate-spin
-                            text-brand-action
-                        "
-          />
+          <LoaderCircle className="size-5 animate-spin text-brand-action" />
         )}
 
         {loadError && (
           <button
             type="button"
             onClick={() => void loadMore()}
-            className="
-                            rounded-xl
-                            bg-default-100
-                            px-4 py-2
-                            text-sm font-medium
-                            text-foreground
-                        "
+            className="rounded-xl bg-default-100 px-4 py-2 text-sm font-medium text-foreground"
           >
-            Повторить загрузку
+            {i18n.t('ui.retryLoading')}
           </button>
         )}
 
         {!hasMore && items.length > 0 && (
-          <span
-            className="
-                                text-xs
-                                text-default-400
-                            "
-          >
-            Больше операций нет
+          <span className="text-xs text-default-400">
+            {i18n.t('ui.endOfHistory')}
           </span>
         )}
       </div>
@@ -234,27 +191,14 @@ export function TransactionFeed({ initialPage }: Props) {
 }
 
 function DayHeader({ group }: { group: TransactionGroup }) {
+  useTranslation();
   const positive = group.total > 0n;
 
   const negative = group.total < 0n;
 
   return (
-    <div
-      className="
-                flex items-center
-                justify-between gap-4
-                bg-default-50/80
-                px-4 py-3.5
-                sm:px-5
-            "
-    >
-      <div
-        className="
-                    text-sm font-semibold
-                    text-foreground
-                    sm:text-base
-                "
-      >
+    <div className="flex items-center justify-between gap-4 bg-default-50/80 px-4 py-3.5 sm:px-5">
+      <div className="text-sm font-semibold text-foreground sm:text-base">
         {group.label}
       </div>
 
@@ -284,6 +228,7 @@ function TransactionRow({
   transaction: LedgerTransaction;
   bordered: boolean;
 }) {
+  useTranslation();
   const isCredit = transaction.direction === 'credit';
 
   const title = transactionTitle(transaction);
@@ -319,45 +264,19 @@ function TransactionRow({
     >
       <TransactionIcon transaction={transaction} />
 
-      <div
-        className="
-                    min-w-0
-                    self-center
-                "
-      >
-        <div
-          className="
-                        truncate
-                        text-sm
-                        font-semibold
-                        text-foreground
-                        sm:text-[15px]
-                    "
-        >
+      <div className="min-w-0 self-center">
+        <div className="truncate text-sm font-semibold text-foreground sm:text-[15px]">
           {title}
         </div>
 
         {subtitle && (
-          <div
-            className="
-                            mt-1 line-clamp-2
-                            text-xs
-                            leading-5
-                            text-default-500
-                            sm:text-sm
-                        "
-          >
+          <div className="mt-1 line-clamp-2 text-xs leading-5 text-default-500 sm:text-sm">
             {subtitle}
           </div>
         )}
       </div>
 
-      <div
-        className="
-                    self-center
-                    text-right
-                "
-      >
+      <div className="self-center text-right">
         <div
           className={[
             `
@@ -386,13 +305,7 @@ function TransactionRow({
           )}
         </div>
 
-        <div
-          className="
-                        mt-1 text-[11px]
-                        text-default-400
-                        sm:text-xs
-                    "
-        >
+        <div className="mt-1 text-[11px] text-default-400 sm:text-xs">
           {formatTime(transaction.occurred_at)}
         </div>
       </div>
@@ -401,19 +314,10 @@ function TransactionRow({
 }
 
 function TransactionIcon({ transaction }: { transaction: LedgerTransaction }) {
+  useTranslation();
   if (transaction.counterparty.type === 'user') {
     return (
-      <div
-        className="
-                    flex size-11
-                    items-center
-                    justify-center
-                    rounded-full
-                    bg-brand-action/10
-                    text-brand-action
-                    sm:size-12
-                "
-      >
+      <div className="flex size-11 items-center justify-center rounded-full bg-brand-action/10 text-brand-action sm:size-12">
         <UserRound className="size-5" />
       </div>
     );
@@ -421,34 +325,14 @@ function TransactionIcon({ transaction }: { transaction: LedgerTransaction }) {
 
   if (transaction.type === 'bonus' || transaction.type === 'cashback') {
     return (
-      <div
-        className="
-                    flex size-11
-                    items-center
-                    justify-center
-                    rounded-full
-                    bg-brand-gold/20
-                    text-brand-purple
-                    sm:size-12
-                "
-      >
+      <div className="flex size-11 items-center justify-center rounded-full bg-brand-gold/20 text-brand-purple sm:size-12">
         <Gift className="size-5" />
       </div>
     );
   }
 
   return (
-    <div
-      className="
-                flex size-11
-                items-center
-                justify-center
-                rounded-full
-                bg-brand-purple/10
-                text-brand-purple
-                sm:size-12
-            "
-    >
+    <div className="flex size-11 items-center justify-center rounded-full bg-brand-purple/10 text-brand-purple sm:size-12">
       <Building2 className="size-5" />
     </div>
   );
@@ -456,7 +340,7 @@ function TransactionIcon({ transaction }: { transaction: LedgerTransaction }) {
 
 function transactionTitle(transaction: LedgerTransaction): string {
   if (transaction.type === 'bonus') {
-    return 'Бонус';
+    return i18n.t('ui.bonus');
   }
 
   if (transaction.type === 'cashback') {
@@ -464,14 +348,16 @@ function transactionTitle(transaction: LedgerTransaction): string {
   }
 
   if (transaction.counterparty.type === 'system') {
-    return 'Система';
+    return i18n.t('ui.system');
   }
 
   if (transaction.counterparty.name) {
     return transaction.counterparty.name;
   }
 
-  return transaction.direction === 'credit' ? 'Поступление' : 'Перевод';
+  return transaction.direction === 'credit'
+    ? i18n.t('ui.credit')
+    : i18n.t('ui.transfer');
 }
 
 function transactionSubtitle(transaction: LedgerTransaction): string | null {
@@ -484,22 +370,22 @@ function transactionSubtitle(transaction: LedgerTransaction): string | null {
 
   if (transaction.counterparty.type === 'user') {
     return transaction.direction === 'credit'
-      ? 'Перевод от партнёра'
-      : 'Перевод партнёру';
+      ? i18n.t('ui.transferFromPartner')
+      : i18n.t('ui.transferToPartner');
   }
 
   if (transaction.type === 'bonus') {
-    return 'Бонусное начисление';
+    return i18n.t('ui.bonusCredit');
   }
 
   if (transaction.type === 'cashback') {
-    return 'Начисление Cashback';
+    return i18n.t('ui.cashbackCredit');
   }
 
   if (transaction.counterparty.type === 'system') {
     return transaction.direction === 'credit'
-      ? 'Системное начисление'
-      : 'Системное списание';
+      ? i18n.t('ui.systemCredit')
+      : i18n.t('ui.systemDebit');
   }
 
   return null;
@@ -540,84 +426,33 @@ function groupTransactions(
 }
 
 function localDateKey(date: Date): string {
-  const year = date.getFullYear();
-
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-
-  const day = String(date.getDate()).padStart(2, '0');
-
-  return `${year}-${month}-${day}`;
+  return officeDateKey(date);
 }
 
 function formatGroupDate(date: Date): string {
-  const now = new Date();
-
-  const includeYear = date.getFullYear() !== now.getFullYear();
-
-  const result = new Intl.DateTimeFormat('ru-RU', {
-    day: 'numeric',
-    month: 'long',
-
-    ...(includeYear
-      ? {
-          year: 'numeric',
-        }
-      : {}),
-  }).format(date);
-
-  return result.charAt(0).toUpperCase() + result.slice(1);
+  const includeYear =
+    localDateKey(date).slice(0, 4) !== localDateKey(new Date()).slice(0, 4);
+  return formatOfficeDate(date, includeYear);
 }
 
 function formatTime(iso: string): string {
-  return new Intl.DateTimeFormat('ru-RU', {
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(iso));
+  return formatOfficeTime(new Date(iso));
 }
 
 function EmptyTransactions() {
+  useTranslation();
   return (
-    <div
-      className="
-                flex min-h-52
-                flex-col items-center
-                justify-center
-                rounded-[28px]
-                border border-default-200
-                bg-content1
-                px-6 text-center
-            "
-    >
-      <div
-        className="
-                    flex size-12
-                    items-center
-                    justify-center
-                    rounded-full
-                    bg-default-100
-                    text-default-500
-                "
-      >
+    <div className="flex min-h-52 flex-col items-center justify-center rounded-xl border border-default-200 bg-content1 px-6 text-center">
+      <div className="flex size-12 items-center justify-center rounded-full bg-default-100 text-default-500">
         <Building2 className="size-5" />
       </div>
 
-      <div
-        className="
-                    mt-4 font-semibold
-                    text-foreground
-                "
-      >
-        Операций пока нет
+      <div className="mt-4 font-semibold text-foreground">
+        {i18n.t('ui.noOperations')}
       </div>
 
-      <div
-        className="
-                    mt-1 max-w-sm
-                    text-sm
-                    text-default-500
-                "
-      >
-        Здесь появятся переводы, бонусы и другие движения по балансу.
+      <div className="mt-1 max-w-sm text-sm text-default-500">
+        {i18n.t('ui.noOperationsDescription')}
       </div>
     </div>
   );

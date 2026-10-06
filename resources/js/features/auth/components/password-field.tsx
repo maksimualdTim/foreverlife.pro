@@ -53,28 +53,14 @@ export default function PasswordField<T extends FieldValues>({
           placeholder={placeholder}
           minLength={minLength}
           maxLength={maxLength}
-          className="
-            w-full
-            border-default-200
-            hover:bg-white
-            focus:border-brand-action
-            focus:ring-brand-action
-          "
+          className="w-full border-default-200 hover:bg-white focus:border-brand-action focus:ring-brand-action"
         />
 
         <button
           type="button"
           onClick={() => setVisible((value) => !value)}
           aria-label={visible ? hidePasswordLabel : showPasswordLabel}
-          className="
-            absolute
-            right-3
-            top-1/2
-            -translate-y-1/2
-            text-muted
-            transition-colors
-            hover:text-foreground
-          "
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted transition-colors hover:text-foreground"
         >
           {visible ? <EyeOff size={20} /> : <Eye size={20} />}
         </button>

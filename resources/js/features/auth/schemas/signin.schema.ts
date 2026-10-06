@@ -1,15 +1,23 @@
+import i18n from '@/i18n';
 import { z } from 'zod';
 
-export function createLoginSchema(isPhoneValid: () => boolean) {
+export function createLoginSchema(
+  isPhoneValid: (phone: string) => boolean,
+  t: (key: string) => string = i18n.t.bind(i18n),
+) {
   return z.object({
     phone: z
       .string()
-      .min(1, 'Введите номер телефона')
-      .refine(() => isPhoneValid(), {
-        message: 'Введите корректный номер телефона',
+      .trim()
+      .min(1, t('ui.phoneRequired'))
+      .refine((phone) => isPhoneValid(phone), {
+        message: t('ui.phoneInvalid'),
       }),
 
-    password: z.string().min(1, 'Введите пароль'),
+    password: z
+      .string()
+      .min(1, t('ui.passwordPlaceholder'))
+      .max(128, t('validation.passwordMax')),
 
     remember: z.boolean(),
   });

@@ -1,4 +1,4 @@
-import { useTransition } from 'react';
+import { useState } from 'react';
 
 import { Check, ChevronDown, Languages } from 'lucide-react';
 
@@ -8,12 +8,7 @@ import { router } from '@inertiajs/react';
 
 import { useTranslation } from 'react-i18next';
 
-import {
-  defaultLocale,
-  isLocale,
-  localeCookieName,
-  type Locale,
-} from '@/i18n/config';
+import { defaultLocale, isLocale, type Locale } from '@/i18n/config';
 
 type LanguageSwitcherProps = {
   variant?: 'topbar' | 'menu';
@@ -46,7 +41,7 @@ export function LanguageSwitcher({
 }: LanguageSwitcherProps) {
   const { t, i18n } = useTranslation();
 
-  const [isPending, startTransition] = useTransition();
+  const [isPending, setIsPending] = useState(false);
 
   const currentLocale = i18n.resolvedLanguage ?? i18n.language;
 
@@ -60,18 +55,18 @@ export function LanguageSwitcher({
       return;
     }
 
-    document.cookie = [
-      `${localeCookieName}=${nextLocale}`,
-      'Path=/',
-      'Max-Age=31536000',
-      'SameSite=Lax',
-    ].join('; ');
-
-    startTransition(() => {
-      void i18n.changeLanguage(nextLocale).then(() => {
-        router.reload();
-      });
-    });
+    router.post(
+      '/locale',
+      { locale: nextLocale },
+      {
+        preserveScroll: true,
+        onStart: () => setIsPending(true),
+        onFinish: () => setIsPending(false),
+        onSuccess: () => {
+          void i18n.changeLanguage(nextLocale);
+        },
+      },
+    );
   };
 
   return (
@@ -136,42 +131,20 @@ export function LanguageSwitcher({
           </>
         ) : (
           <>
-            <Languages
-              size={19}
-              strokeWidth={1.8}
-              className="
-                mr-3
-                shrink-0
-              "
-            />
+            <Languages size={19} strokeWidth={1.8} className="mr-3 shrink-0" />
 
-            <span
-              className="
-                flex-1
-                text-left
-                text-sm
-              "
-            >
+            <span className="flex-1 text-left text-sm">
               {t('common.language')}
             </span>
 
-            <span
-              className="
-                mr-1
-                text-sm
-                text-default-500
-              "
-            >
+            <span className="mr-1 text-sm text-default-500">
               {currentLanguage.label}
             </span>
 
             <ChevronDown
               size={16}
               strokeWidth={1.8}
-              className="
-                shrink-0
-                text-default-400
-              "
+              className="shrink-0 text-default-400"
             />
           </>
         )}
@@ -179,15 +152,7 @@ export function LanguageSwitcher({
 
       <Dropdown.Popover
         placement="bottom end"
-        className="
-          min-w-[190px]
-          rounded-xl
-          border
-          border-default-200
-          bg-background
-          p-1.5
-          shadow-lg
-        "
+        className="min-w-[190px] rounded-xl border border-default-200 bg-background p-1.5 shadow-lg"
       >
         <Dropdown.Menu
           aria-label={t('common.selectLanguage')}
@@ -208,30 +173,16 @@ export function LanguageSwitcher({
               key={language.code}
               id={language.code}
               textValue={language.label}
-              className="
-                  rounded-lg
-                  transition-colors
-                  hover:bg-brand-action-soft
-                "
+              className="rounded-lg transition-colors hover:bg-brand-action-soft"
             >
-              <Label
-                className="
-                    flex
-                    w-full
-                    items-center
-                    justify-between
-                    gap-4
-                  "
-              >
+              <Label className="flex w-full items-center justify-between gap-4">
                 <span>{language.label}</span>
 
                 {locale === language.code && (
                   <Check
                     size={17}
                     strokeWidth={2}
-                    className="
-                        text-brand-action
-                      "
+                    className="text-brand-action"
                   />
                 )}
               </Label>

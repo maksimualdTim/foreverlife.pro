@@ -75,7 +75,7 @@ final class StoreTransferRequest extends FormRequest
                             ->errors()
                             ->add(
                                 'amount',
-                                'Сумма должна быть больше 0.',
+                                __('messages.positiveAmount'),
                             );
                     }
                 } catch (Throwable) {
@@ -83,7 +83,7 @@ final class StoreTransferRequest extends FormRequest
                         ->errors()
                         ->add(
                             'amount',
-                            'Некорректная сумма.',
+                            __('messages.invalidAmount'),
                         );
                 }
             },

@@ -8,9 +8,7 @@ export type SponsorSearchItem = {
 
   phone: string;
 
-  market:
-    | 'UZ'
-    | 'KZ';
+  market: 'UZ' | 'KZ';
 };
 
 type SponsorResponse = {
@@ -21,35 +19,25 @@ export async function searchSponsors(
   search: string,
   signal?: AbortSignal,
 ): Promise<SponsorSearchItem[]> {
-  const params =
-    new URLSearchParams({
-      search,
-    });
+  const params = new URLSearchParams({
+    search,
+  });
 
-  const response =
-    await fetch(
-      `/register/sponsors?${params.toString()}`,
-      {
-        credentials:
-          'same-origin',
+  const response = await fetch(`/register/sponsors?${params.toString()}`, {
+    credentials: 'same-origin',
 
-        headers: {
-          Accept:
-            'application/json',
-        },
+    headers: {
+      Accept: 'application/json',
+    },
 
-        signal,
-      },
-    );
+    signal,
+  });
 
   if (!response.ok) {
-    throw new Error(
-      `Sponsor search failed: ${response.status}`,
-    );
+    throw new Error(`Sponsor search failed: ${response.status}`);
   }
 
-  const payload =
-    await response.json() as SponsorResponse;
+  const payload = (await response.json()) as SponsorResponse;
 
   return payload.data;
 }

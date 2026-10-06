@@ -34,7 +34,7 @@ export default function SponsorField({
   isRequired = false,
 }: Props) {
   const { t } = useTranslation('translation', {
-    keyPrefix: 'auth.signup',
+    keyPrefix: 'auth.register',
   });
 
   const [query, setQuery] = useState('');
@@ -122,56 +122,18 @@ export default function SponsorField({
       <Label>{t('sponsor')}</Label>
 
       {hasSelection ? (
-        <div
-          className="
-            flex
-            min-h-10
-            items-center
-            justify-between
-            gap-3
-            rounded-xl
-            border
-            border-default-200
-            bg-white
-            px-3
-          "
-        >
-          <div
-            className="
-    flex items-center
-    gap-2
-  "
-          >
-            <span
-              className="
-      truncate
-      text-sm
-      font-medium
-    "
-            >
+        <div className="flex min-h-10 items-center justify-between gap-3 rounded-xl border border-default-200 bg-white px-3">
+          <div className="flex items-center gap-2">
+            <span className="truncate text-sm font-medium">
               {selectedSponsor.firstName} {selectedSponsor.lastName}
             </span>
 
-            <span
-              className="
-      rounded-full
-      bg-brand-action/10
-      px-2 py-0.5
-      text-[11px]
-      font-semibold
-      text-brand-action
-    "
-            >
+            <span className="rounded-full bg-brand-action/10 px-2 py-0.5 text-[11px] font-semibold text-brand-action">
               {selectedSponsor.market}
             </span>
           </div>
 
-          <p
-            className="
-    mt-1 text-xs
-    text-muted
-  "
-          >
+          <p className="mt-1 text-xs text-muted">
             ID: {selectedSponsor.publicId}
           </p>
 
@@ -179,18 +141,7 @@ export default function SponsorField({
             type="button"
             onClick={handleClear}
             aria-label={t('sponsorClear')}
-            className="
-              flex
-              size-8
-              shrink-0
-              items-center
-              justify-center
-              rounded-lg
-              text-muted
-              transition-colors
-              hover:bg-default-100
-              hover:text-foreground
-            "
+            className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-default-100 hover:text-foreground"
           >
             <X size={17} />
           </button>
@@ -199,15 +150,7 @@ export default function SponsorField({
         <div className="relative">
           <Search
             size={18}
-            className="
-              pointer-events-none
-              absolute
-              left-3
-              top-1/2
-              z-10
-              -translate-y-1/2
-              text-muted
-            "
+            className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-muted"
           />
 
           <Input
@@ -227,45 +170,18 @@ export default function SponsorField({
             }}
             autoComplete="off"
             placeholder={t('sponsorPlaceholder')}
-            className="
-              w-full
-              border-default-200
-              pl-10
-              focus:border-brand-action
-              focus:ring-brand-action
-            "
+            className="w-full border-default-200 pl-10 focus:border-brand-action focus:ring-brand-action"
           />
 
           {isLoading && (
             <LoaderCircle
               size={18}
-              className="
-                absolute
-                right-3
-                top-1/2
-                -translate-y-1/2
-                animate-spin
-                text-muted
-              "
+              className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-muted"
             />
           )}
 
           {isOpen && (
-            <div
-              className="
-                absolute
-                left-0
-                right-0
-                top-[calc(100%+6px)]
-                z-50
-                overflow-hidden
-                rounded-xl
-                border
-                border-default-200
-                bg-white
-                shadow-lg
-              "
-            >
+            <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 overflow-hidden rounded-xl border border-default-200 bg-white shadow-lg">
               <SponsorResults
                 sponsors={sponsors}
                 isLoading={isLoading}
@@ -297,20 +213,12 @@ function SponsorResults({
   onSelect,
 }: SponsorResultsProps) {
   const { t } = useTranslation('translation', {
-    keyPrefix: 'auth.signup',
+    keyPrefix: 'auth.register',
   });
 
   if (isLoading) {
     return (
-      <div
-        className="
-          px-4
-          py-5
-          text-center
-          text-sm
-          text-muted
-        "
-      >
+      <div className="px-4 py-5 text-center text-sm text-muted">
         {t('sponsorSearching')}
       </div>
     );
@@ -318,15 +226,7 @@ function SponsorResults({
 
   if (hasError) {
     return (
-      <div
-        className="
-          px-4
-          py-5
-          text-center
-          text-sm
-          text-danger
-        "
-      >
+      <div className="px-4 py-5 text-center text-sm text-danger">
         {t('sponsorSearchError')}
       </div>
     );
@@ -334,15 +234,7 @@ function SponsorResults({
 
   if (sponsors.length === 0) {
     return (
-      <div
-        className="
-          px-4
-          py-5
-          text-center
-          text-sm
-          text-muted
-        "
-      >
+      <div className="px-4 py-5 text-center text-sm text-muted">
         {t('sponsorNotFound')}
       </div>
     );
@@ -363,46 +255,21 @@ function SponsorResults({
             event.preventDefault();
           }}
           onClick={() => onSelect(sponsor)}
-          className="
-            w-full
-            items-center
-            justify-between
-            gap-4
-            rounded-lg
-            px-3
-            py-2.5
-            text-left
-            transition-colors
-            duration-150
-            hover:bg-brand-action-soft
-            focus-visible:bg-brand-action-soft
-            focus-visible:outline-none
-            "
+          className="w-full items-center justify-between gap-4 rounded-lg px-3 py-2.5 text-left transition-colors duration-150 hover:bg-brand-action-soft focus-visible:bg-brand-action-soft focus-visible:outline-none"
         >
-          <div
-            className="
-            flex items-center
-            gap-2
-          "
-          >
+          <div className="flex items-center gap-2">
             <span>
               {sponsor.firstName} {sponsor.lastName}
             </span>
 
-            <span
-              className="
-              rounded-full
-              bg-brand-action/10
-              px-2
-              text-xs
-              text-brand-action
-            "
-            >
+            <span className="rounded-full bg-brand-action/10 px-2 text-xs text-brand-action">
               {sponsor.market}
             </span>
           </div>
           <div className="flex items-center gap-3 text-xs text-gray-500">
-            <span>{t("phone")}: {sponsor.phone}</span>
+            <span>
+              {t('phone')}: {sponsor.phone}
+            </span>
             <span>ID: {sponsor.publicId}</span>
           </div>
         </button>

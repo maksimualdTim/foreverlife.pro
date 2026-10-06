@@ -1,3 +1,4 @@
+import { useServerLocale } from '@/i18n/sync-locale';
 import { type ReactNode, useCallback, useState } from 'react';
 
 import { router, usePage } from '@inertiajs/react';
@@ -13,6 +14,7 @@ type OfficeShellProps = {
 };
 
 export function OfficeShell({ children }: OfficeShellProps) {
+  useServerLocale();
   const { auth } = usePage<SharedPageProps>().props;
 
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -48,40 +50,18 @@ export function OfficeShell({ children }: OfficeShellProps) {
   const role = auth.user.role;
 
   return (
-    <div
-      className="
-        min-h-screen
-        bg-default-50
-      "
-    >
+    <div className="min-h-screen bg-default-50">
       <OfficeSidebar role={role} />
 
-      <div
-        className="
-          min-h-screen
-          lg:pl-[296px]
-        "
-      >
+      <div className="min-h-screen lg:pl-[264px]">
         <OfficeTopbar
           user={auth.user}
           isLoggingOut={isLoggingOut}
           onLogout={handleLogout}
         />
 
-        <main
-          className="
-            px-4
-            py-6
-
-            pb-[calc(96px+env(safe-area-inset-bottom))]
-
-            sm:px-6
-
-            lg:px-7
-            lg:pb-7
-          "
-        >
-          {children}
+        <main className="px-4 py-6 pb-[calc(96px+env(safe-area-inset-bottom))] sm:px-6 lg:px-7 lg:pb-7">
+          <div className="mx-auto w-full max-w-[1440px]">{children}</div>
         </main>
       </div>
 
