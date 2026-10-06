@@ -7,6 +7,7 @@ use App\Http\Controllers\Office\NotificationController;
 use App\Http\Controllers\Office\PersonalPartnersController;
 use App\Http\Controllers\Office\SettingsController;
 use App\Http\Controllers\Office\StatusController;
+use App\Http\Controllers\Office\TransferController;
 use App\Http\Controllers\Office\TreeController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -57,6 +58,34 @@ Route::middleware('auth')->group(function () {
         '/logout',
         [LoginController::class, 'destroy'],
     )->name('logout');
+
+    Route::prefix('office/balance')
+        ->name('office.balance.')
+        ->group(function (): void {
+            Route::get(
+                '/recipients',
+                [
+                    TransferController::class,
+                    'recipients',
+                ],
+            )
+                ->middleware(
+                    'throttle:60,1',
+                )
+                ->name('recipients');
+
+            Route::post(
+                '/transfers',
+                [
+                    TransferController::class,
+                    'store',
+                ],
+            )
+                ->middleware(
+                    'throttle:10,1',
+                )
+                ->name('transfers.store');
+        });
 
     Route::prefix('office/notifications')
         ->name('office.notifications.')

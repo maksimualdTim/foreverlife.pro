@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Office;
 
 use App\Http\Controllers\Controller;
-use App\Services\Notifications\MockNotificationService;
+use App\Services\Notifications\NotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class NotificationController extends Controller
 {
     public function __construct(
-        private readonly MockNotificationService $notifications,
+        private readonly NotificationService $notifications,
     ) {}
 
     public function index(

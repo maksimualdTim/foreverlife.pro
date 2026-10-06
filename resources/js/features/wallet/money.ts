@@ -59,3 +59,83 @@ export function formatMinorUnits(
 export function formatMoney(value: string): string {
   return formatMinorUnits(moneyToMinorUnits(value));
 }
+
+/**
+ * Для transfer input.
+ *
+ * Разрешаем:
+ *
+ * 4
+ * 4.
+ * 4.5
+ * 4.55
+ *
+ * Всё остальное удаляем.
+ */
+export function sanitizeTransferAmount(raw: string): string {
+  let value = raw.replace(',', '.').replace(/[^\d.]/g, '');
+
+  /*
+   * Оставляем только первую точку.
+   */
+  const firstDot = value.indexOf('.');
+
+  if (firstDot !== -1) {
+    value =
+      value.slice(0, firstDot + 1) +
+      value.slice(firstDot + 1).replace(/\./g, '');
+  }
+
+  /*
+   * ".5" -> "0.5"
+   */
+  if (value.startsWith('.')) {
+    value = `0${value}`;
+  }
+
+  const [integer = '', fraction] = value.split('.');
+
+  /*
+   * Backend разрешает максимум
+   * DECIMAL(20,2):
+   * 18 цифр + 2 decimals.
+   */
+  const safeInteger = integer.slice(0, 18);
+
+  if (fraction === undefined) {
+    return safeInteger;
+  }
+
+  return `${safeInteger}.${fraction.slice(0, 2)}`;
+}
+
+export function transferAmountError(
+  amount: string,
+  balance: string,
+): string | null {
+  if (amount === '') {
+    return null;
+  }
+
+  /*
+   * Во время ввода "4." временно разрешено.
+   * Но отправлять такую строку нельзя.
+   */
+  if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(amount)) {
+    return 'Введите корректную сумму';
+  }
+
+  const amountMinor = moneyToMinorUnits(amount);
+
+  if (amountMinor <= 0n) {
+    return 'Сумма должна быть больше 0';
+  }
+
+  const balanceMinor = moneyToMinorUnits(balance);
+
+  if (amountMinor > balanceMinor) {
+    return 'Недостаточно средств';
+  }
+
+  return null;
+}

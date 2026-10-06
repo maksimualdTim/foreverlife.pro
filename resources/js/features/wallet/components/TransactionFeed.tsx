@@ -30,6 +30,14 @@ export function TransactionFeed({ initialPage }: Props) {
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
+  useEffect(() => {
+    setItems(initialPage.data);
+
+    setNextCursor(initialPage.meta.next_cursor);
+
+    setHasMore(initialPage.meta.has_more);
+  }, [initialPage]);
+
   const loadMore = useCallback(async () => {
     if (loading || !hasMore || !nextCursor) {
       return;

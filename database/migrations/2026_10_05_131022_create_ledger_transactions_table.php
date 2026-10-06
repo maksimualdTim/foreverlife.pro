@@ -39,6 +39,13 @@ return new class extends Migration
             // Для связи с другими доменными объектами.
             $table->string('reference_type', 64)->nullable();
             $table->string('reference_id', 128)->nullable();
+            $table->unique(
+                [
+                    'reference_type',
+                    'reference_id',
+                ],
+                'ledger_transactions_reference_unique',
+            );
 
             // Сторнирование.
             $table->foreignId('reversal_of_id')

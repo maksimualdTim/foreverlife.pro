@@ -4,7 +4,9 @@ export type TransactionCounterpartyType = 'user' | 'system' | 'external';
 
 export type TransactionCounterparty = {
   type: TransactionCounterpartyType;
+
   public_id: string | null;
+
   name: string | null;
 };
 
@@ -24,14 +26,6 @@ export type LedgerTransaction = {
 
   direction: TransactionDirection;
 
-  /**
-   * Всегда абсолютное значение.
-   *
-   * Например:
-   * 300.00
-   *
-   * Направление задаётся direction.
-   */
   amount: string;
 
   asset: string;
@@ -56,9 +50,6 @@ export type WalletSummary = {
   income: string;
   expense: string;
 
-  /**
-   * ISO dates.
-   */
   from: string;
   to: string;
 };
@@ -72,4 +63,32 @@ export type BalancePageProps = {
   summary: WalletSummary;
 
   transactions: TransactionCursorPage;
+};
+
+/**
+ * Результат поиска получателя.
+ *
+ * id используется для фактического перевода.
+ *
+ * publicId не подходит как идентификатор операции,
+ * потому что одинаковый KEY может существовать
+ * одновременно в UZ и KZ.
+ */
+export type TransferRecipient = {
+  id: number;
+
+  publicId: string;
+
+  firstName: string;
+  lastName: string;
+
+  phone: string | null;
+
+  market: 'UZ' | 'KZ';
+
+  isOtherMarket: boolean;
+};
+
+export type TransferRecipientResponse = {
+  data: TransferRecipient[];
 };
