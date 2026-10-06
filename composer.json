@@ -8,6 +8,7 @@
     "require": {
         "php": "^8.3",
         "brick/math": "^1.0",
+        "giggsey/libphonenumber-for-php": "^9.0",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/framework": "^13.17",
         "laravel/horizon": "^5.50",

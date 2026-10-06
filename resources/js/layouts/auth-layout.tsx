@@ -1,3 +1,4 @@
+import { AuthLanguageSwitcher } from '@/features/auth/components/auth-language-switcher';
 import GridShape from '@/features/auth/components/grid-shape';
 import { Link } from '@inertiajs/react';
 
@@ -11,8 +12,10 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
   return (
     <main className="min-h-screen bg-white">
       <div className="flex min-h-screen w-full flex-col lg:flex-row">
+        
         {/* Left side */}
         <section className="flex w-full flex-1 flex-col lg:w-1/2">
+        <AuthLanguageSwitcher />
           <div className="mx-auto flex w-full max-w-md flex-1 items-center px-6 py-10">
             {children}
           </div>

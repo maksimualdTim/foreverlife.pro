@@ -216,7 +216,7 @@ export default function SignInForm() {
       >
         Нет аккаунта?{' '}
         <Link
-          href="/signup"
+          href="/register"
           className="
             font-medium
             text-brand-action

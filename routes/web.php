@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\Api\LedgerTransactionController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegistrationController;
+use App\Http\Controllers\Auth\SponsorController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Office\BalanceController;
 use App\Http\Controllers\Office\NotificationController;
 use App\Http\Controllers\Office\PersonalPartnersController;
@@ -11,6 +14,11 @@ use App\Http\Controllers\Office\TransferController;
 use App\Http\Controllers\Office\TreeController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+
+Route::post(
+    '/locale',
+    LocaleController::class,
+)->name('locale.update');
 
 Route::middleware('guest')
     ->group(function (): void {
@@ -45,6 +53,54 @@ Route::middleware('guest')
                 'selectBranch',
             ],
         )->name('login.branch.store');
+
+        Route::get(
+            '/register',
+            [
+                RegistrationController::class,
+                'create',
+            ],
+        )->name('register');
+
+        Route::post(
+            '/register',
+            [
+                RegistrationController::class,
+                'store',
+            ],
+        )->name(
+            'register.store',
+        );
+
+        Route::get(
+            '/register/sponsors',
+            [
+                SponsorController::class,
+                'index',
+            ],
+        )->name(
+            'register.sponsors',
+        );
+
+        Route::get(
+            '/register/activation/status',
+            [
+                RegistrationController::class,
+                'activationStatus',
+            ],
+        )->name(
+            'register.activation.status',
+        );
+
+        Route::post(
+            '/register/activation/resend',
+            [
+                RegistrationController::class,
+                'resendActivation',
+            ],
+        )->name(
+            'register.activation.resend',
+        );
     });
 
 Route::middleware('auth')->group(function () {
