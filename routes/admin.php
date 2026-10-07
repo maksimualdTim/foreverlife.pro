@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\ImpersonationController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware([
+    'auth',
+    'not-banned',
+    'admin',
+])
+    ->prefix('office/admin')
+    ->name('admin.')
+    ->group(function (): void {
+        Route::get(
+            '/users',
+            [AdminUserController::class, 'index'],
+        )->name('users.index');
+
+        Route::patch(
+            '/users/{user:public_id}',
+            [AdminUserController::class, 'update'],
+        )->name('users.update');
+
+        Route::post(
+            '/users/{user:public_id}/ban',
+            [AdminUserController::class, 'ban'],
+        )->name('users.ban');
+
+        Route::delete(
+            '/users/{user:public_id}/ban',
+            [AdminUserController::class, 'unban'],
+        )->name('users.unban');
+
+        Route::post(
+            '/users/{user:public_id}/impersonate',
+            [ImpersonationController::class, 'store'],
+        )->name('users.impersonate');
+    });
+
+/*
+|--------------------------------------------------------------------------
+| Leave impersonation
+|--------------------------------------------------------------------------
+|
+| Здесь НЕЛЬЗЯ использовать admin middleware:
+| текущий authenticated user во время impersonation — обычный партнёр.
+|
+*/
+
+Route::middleware('auth')
+    ->post(
+        '/impersonation/leave',
+        [ImpersonationController::class, 'destroy'],
+    )
+    ->name('impersonation.leave');

@@ -20,9 +20,16 @@ final class LegacyImporter
 
     private Closure $logger;
 
+    private LegacyRankImporter $rankImporter;
+
     public function __construct()
     {
         $this->target = DB::connection('pgsql');
+
+        $this->rankImporter =
+            new LegacyRankImporter(
+                $this->target,
+            );
 
         $this->logger = static function (): void {
             //
@@ -117,10 +124,11 @@ final class LegacyImporter
                 ),
             );
 
-            $ranks = $this->loadRanks(
-                $legacy,
-                $source,
-            );
+            $ranks = $this->rankImporter
+                ->load(
+                    $legacy,
+                    $source,
+                );
 
             $this->log(
                 sprintf(
@@ -212,11 +220,12 @@ final class LegacyImporter
                     ),
                 );
 
-                $this->importRanks(
-                    $source,
-                    $ranks,
-                    $mapping,
-                );
+                $this->rankImporter
+                    ->import(
+                        $source,
+                        $ranks,
+                        $mapping,
+                    );
 
                 $this->log(
                     sprintf(
@@ -485,73 +494,6 @@ final class LegacyImporter
         return $users;
     }
 
-    private function loadRanks(
-        Connection $legacy,
-        LegacySource $source,
-    ): array {
-        $rows = $legacy->select(
-            <<<'SQL'
-            SELECT
-                ranked.user_key,
-                ranked.rank,
-                ranked.awarded_at
-
-            FROM (
-                SELECT
-                    u.`key` AS user_key,
-                    urh.rank,
-                    urh.awarded_at,
-
-                    ROW_NUMBER() OVER (
-                        PARTITION BY urh.user_id
-                        ORDER BY
-                            urh.awarded_at DESC,
-                            urh.id DESC
-                    ) AS row_num
-
-                FROM user_rank_history urh
-
-                INNER JOIN users u
-                    ON u.id = urh.user_id
-
-                WHERE u.`key` > 0
-            ) ranked
-
-            WHERE ranked.row_num = 1
-            SQL,
-        );
-
-        $ranks = [];
-
-        foreach ($rows as $row) {
-            $rank = (int) $row->rank;
-
-            if (
-                $rank < -1
-                || $rank > 9
-            ) {
-                throw new RuntimeException(
-                    sprintf(
-                        '[%s] Invalid legacy rank: user_key=%d rank=%d',
-                        $source->market,
-                        $row->user_key,
-                        $rank,
-                    ),
-                );
-            }
-
-            $ranks[] = [
-                'user_key' => (int) $row->user_key,
-
-                'rank' => $rank,
-
-                'awarded_at' => (int) $row->awarded_at,
-            ];
-        }
-
-        return $ranks;
-    }
-
     /**
      * @return array<int, int>
      *
@@ -768,42 +710,6 @@ final class LegacyImporter
                     ),
                 );
             }
-        }
-    }
-
-    private function importRanks(
-        LegacySource $source,
-        array $ranks,
-        array $mapping,
-    ): void {
-        foreach ($ranks as $rank) {
-            $userId =
-                $mapping[$rank['user_key']]
-                ?? null;
-
-            if ($userId === null) {
-                throw new RuntimeException(
-                    sprintf(
-                        '[%s] User mapping not found for rank: legacy_key=%d',
-                        $source->market,
-                        $rank['user_key'],
-                    ),
-                );
-            }
-
-            $this->target
-                ->table('user_rank_history')
-                ->insert([
-                    'user_id' => $userId,
-
-                    'rank' => $rank['rank'],
-
-                    'awarded_at' => CarbonImmutable::createFromTimestamp(
-                        $rank['awarded_at'],
-                    ),
-
-                    'created_at' => CarbonImmutable::now(),
-                ]);
         }
     }
 

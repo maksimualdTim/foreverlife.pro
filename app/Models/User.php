@@ -48,6 +48,9 @@ class User extends Authenticatable
             'password' => 'hashed',
 
             'balance' => 'decimal:2',
+            'expected_income' => 'decimal:2',
+
+            'current_rank' => 'integer',
 
             'telegram_user_id' => 'integer',
 
@@ -56,6 +59,7 @@ class User extends Authenticatable
 
             'phone_verified_at' => 'immutable_datetime',
             'activated_at' => 'immutable_datetime',
+            'banned_at' => 'datetime',
         ];
     }
 
@@ -110,5 +114,10 @@ class User extends Authenticatable
             BinaryTreeVolume::class,
             'user_id',
         );
+    }
+
+    public function ledgerAccount(): HasOne
+    {
+        return $this->hasOne(LedgerAccount::class, 'user_id');
     }
 }

@@ -105,7 +105,7 @@ Route::middleware('guest')
         );
     });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'not-banned'])->group(function () {
     Route::get('/office', function () {
         return Inertia::render(
             'office/index',

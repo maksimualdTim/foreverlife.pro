@@ -352,5 +352,7 @@ export function isOfficeRouteAvailable(href: string): boolean {
     '/office/partners',
     '/office/status',
     '/office/settings',
+
+    '/office/admin/users',
   ].includes(href);
 }

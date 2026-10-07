@@ -1,9 +1,11 @@
 import i18n from '@/i18n';
 import { type Key, useState } from 'react';
 
-import { Link, router } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 
 import { Dropdown, Label, Separator } from '@heroui/react';
+
+import ImpersonationBanner from '@/components/impersonation-banner';
 
 import {
   Check,
@@ -86,15 +88,7 @@ export function OfficeTopbar({
   return (
     <header className="sticky top-0 z-30 h-[72px] border-b border-default-200 bg-white lg:h-[80px]">
       <div className="flex h-full items-center justify-between px-4 sm:px-5 lg:justify-end lg:px-8">
-        <Link href="/office" className="lg:hidden">
-          <img
-            src="/logo/logo.svg"
-            alt="Forever Life"
-            width={120}
-            height={40}
-            className="h-auto w-[118px]"
-          />
-        </Link>
+        <ImpersonationBanner />
 
         <div className="ml-auto flex items-center gap-1">
           <div className="hidden lg:block">

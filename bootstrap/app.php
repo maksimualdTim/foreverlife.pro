@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\EnsureUserIsNotBanned;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
@@ -15,6 +17,23 @@ return Application::configure(
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: function (): void {
+            Route::middleware('web')
+                ->group(
+                    base_path(
+                        'routes/admin.php',
+                    ),
+                );
+        },
+    )
+    ->withMiddleware(
+        function (Middleware $middleware): void {
+            $middleware->alias([
+                'admin' => EnsureAdmin::class,
+
+                'not-banned' => EnsureUserIsNotBanned::class,
+            ]);
+        },
     )
     ->withMiddleware(function (
         Middleware $middleware,

@@ -41,6 +41,39 @@ class HandleInertiaRequests extends Middleware
 
             'locale' => app()->getLocale(),
 
+            'impersonation' => function () use (
+                $request,
+            ): array {
+                $active = $request
+                    ->session()
+                    ->has(
+                        'impersonation.actor_id',
+                    );
+
+                if (! $active) {
+                    return [
+                        'active' => false,
+                        'user' => null,
+                    ];
+                }
+
+                $user = $request->user();
+
+                return [
+                    'active' => true,
+
+                    'user' => $user
+                        ? [
+                            'publicId' => $user->public_id,
+
+                            'firstName' => $user->first_name,
+
+                            'lastName' => $user->last_name,
+                        ]
+                        : null,
+                ];
+            },
+
             'auth' => [
                 'user' => fn () => $request->user()
                         ? [

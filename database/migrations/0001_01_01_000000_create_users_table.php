@@ -30,6 +30,25 @@ return new class extends Migration
             $table->string('status', 20)->default('pending');
             $table->string('role', 20)->default('partner');
 
+            $table->smallInteger('current_rank')
+                ->default(-1)
+                ->nullable()
+                ->index();
+            $table
+                ->decimal('expected_income', 20, 2)
+                ->default(0);
+
+            $table
+                ->timestampTz('banned_at')
+                ->nullable()
+                ->index();
+
+            $table
+                ->foreignId('banned_by')
+                ->nullable()
+                ->constrained('users')
+                ->nullOnDelete();
+
             $table->string('market', 2);
 
             $table->timestampTz('phone_verified_at')->nullable();

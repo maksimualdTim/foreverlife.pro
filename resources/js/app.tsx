@@ -3,6 +3,7 @@ import { isLocale } from './i18n/config';
 
 import '../css/app.css';
 
+import { Toast } from '@heroui/react';
 import { createInertiaApp } from '@inertiajs/react';
 
 void createInertiaApp({
@@ -14,6 +15,13 @@ void createInertiaApp({
     if (isLocale(page.props.locale)) {
       void i18n.changeLanguage(page.props.locale);
     }
-    return app;
+
+    return (
+      <>
+        <Toast.Provider placement="top end" maxVisibleToasts={4} />
+
+        {app}
+      </>
+    );
   },
 });

@@ -40,18 +40,18 @@ enum PartnerRank: int
     public function name(): string
     {
         return match ($this) {
-            self::None,
+            self::None => 'Без статуса',
             self::Partner => 'Партнёр',
 
             self::Leader => 'Лидер',
-            self::Bronze => 'Bronze',
-            self::Silver => 'Silver',
-            self::Gold => 'Gold',
-            self::Platinum => 'Platinum',
-            self::Ruby => 'Ruby',
-            self::Emerald => 'Emerald',
-            self::Brilliant => 'Brilliant',
-            self::Prime => 'Prime',
+            self::Bronze => 'Бронза',
+            self::Silver => 'Серебро',
+            self::Gold => 'Золото',
+            self::Platinum => 'Платина',
+            self::Ruby => 'Рубин',
+            self::Emerald => 'Изумруд',
+            self::Brilliant => 'Бриллиант',
+            self::Prime => 'Прайм',
         };
     }
 
