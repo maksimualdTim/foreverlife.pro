@@ -16,7 +16,6 @@ import type {
 } from '../types';
 import { TreeNodeView } from './tree-node-view';
 import { EmptyTreeSlot } from './empty-tree-slot';
-import { TreeMobileList } from './tree-mobile-list';
 
 const NODE_SIZE = {
   x: 380,
@@ -206,17 +205,9 @@ export function TreeCanvas({
 
   return (
     <>
-      <div className="p-4 lg:hidden">
-        <TreeMobileList
-          node={rootNode}
-          onToggle={onToggleNode}
-          onDetails={onPartnerDetails}
-          onAdd={onAddPartner}
-        />
-      </div>
       <div
         ref={containerRef}
-        className="relative hidden h-[calc(100vh-260px)] min-h-[620px] w-full overflow-hidden bg-default-50/20 lg:block"
+        className="relative h-[calc(100vh-260px)] min-h-[500px] w-full overflow-hidden bg-default-50/20"
       >
         <div className="absolute right-3 top-3 z-10 flex gap-1 rounded-lg border border-default-200 bg-white p-1 shadow-sm">
           <button
@@ -260,7 +251,10 @@ export function TreeCanvas({
           separation={SEPARATION}
           scaleExtent={SCALE_EXTENT}
           zoom={zoom}
-          onUpdate={({ zoom: currentZoom }) => setZoom(currentZoom)}
+          onUpdate={({ zoom: currentZoom, translate: currentTranslate }) => {
+            setZoom(currentZoom);
+            setTranslate(currentTranslate);
+          }}
           collapsible={false}
           zoomable
           draggable

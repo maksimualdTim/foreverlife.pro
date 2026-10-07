@@ -12,6 +12,9 @@ import { TreeLoading } from './tree-loading';
 import { TreeToolbar } from './tree-tool-bar';
 
 import { useBinaryTree } from '../hooks/use-binary-tree';
+import { useState } from 'react';
+import { TreeMobileList } from './tree-mobile-list';
+import { type TreeViewMode } from '../types';
 
 type BinaryTreeProps = {
   currentUserPublicId: string;
@@ -19,6 +22,8 @@ type BinaryTreeProps = {
 
 export function BinaryTree({ currentUserPublicId }: BinaryTreeProps) {
   const { t } = useTranslation();
+
+  const [viewMode, setViewMode] = useState<TreeViewMode>('tree');
 
   const {
     rootNode,
@@ -66,6 +71,8 @@ export function BinaryTree({ currentUserPublicId }: BinaryTreeProps) {
         <TreeToolbar
           searchResults={searchResults}
           isSearching={isSearching}
+          onViewModeChange={setViewMode}
+          viewMode={viewMode}
           isViewingOwnTree={isViewingOwnTree}
           onSearch={searchPartners}
           onSelectPartner={selectRoot}
@@ -77,12 +84,23 @@ export function BinaryTree({ currentUserPublicId }: BinaryTreeProps) {
             <TreeErrorState message={error} />
           ) : rootNode ? (
             <>
+            {viewMode === 'tree' ? (
               <TreeCanvas
                 rootNode={rootNode}
                 onToggleNode={toggleNode}
                 onPartnerDetails={openPartnerDetails}
                 onAddPartner={openPlacement}
               />
+            ) : (
+              <div className="p-4">
+                <TreeMobileList
+                  node={rootNode}
+                  onToggle={toggleNode}
+                  onDetails={openPartnerDetails}
+                  onAdd={openPlacement}
+                />
+              </div>
+            )}
 
               {isLoading && (
                 <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-0.5 overflow-hidden bg-brand-action-soft">

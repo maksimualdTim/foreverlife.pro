@@ -1,15 +1,17 @@
 import i18n from '@/i18n';
 import { useEffect, useRef, useState } from 'react';
 
-import { RotateCcw, Search, UserRound, X } from 'lucide-react';
+import { ListTree, Network, RotateCcw, Search, UserRound, X } from 'lucide-react';
 
-import type { TreeSearchResult } from '../types';
+import type { TreeSearchResult, TreeViewMode } from '../types';
 import { useTranslation } from 'react-i18next';
 
 type TreeToolbarProps = {
   searchResults: TreeSearchResult[];
   isSearching: boolean;
   isViewingOwnTree: boolean;
+  viewMode: TreeViewMode;
+  onViewModeChange: (mode: TreeViewMode) => void;
 
   onSearch: (query: string) => void | Promise<void>;
 
@@ -25,6 +27,8 @@ export function TreeToolbar({
   searchResults,
   isSearching,
   isViewingOwnTree,
+  viewMode,
+  onViewModeChange,
   onSearch,
   onSelectPartner,
   onReset,
@@ -181,6 +185,36 @@ export function TreeToolbar({
         <RotateCcw size={17} strokeWidth={1.8} />
 
         <span className="hidden sm:inline">{t('office.tree.myTree')}</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => onViewModeChange('tree')}
+        aria-pressed={viewMode === 'tree'}
+        className={[
+          'inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-medium transition-colors',
+          viewMode === 'tree'
+            ? 'border-brand-action bg-brand-action-soft text-brand-action'
+            : 'border-default-200 bg-white text-default-700 hover:border-brand-action/20 hover:bg-brand-action-soft hover:text-brand-action',
+        ].join(' ')}
+      >
+        <Network size={17} strokeWidth={1.8} />
+
+        <span className="hidden sm:inline">Дерево</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => onViewModeChange('list')}
+        aria-pressed={viewMode === 'list'}
+        className={[
+          'inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-medium transition-colors',
+          viewMode === 'list'
+            ? 'border-brand-action bg-brand-action-soft text-brand-action'
+            : 'border-default-200 bg-white text-default-700 hover:border-brand-action/20 hover:bg-brand-action-soft hover:text-brand-action',
+        ].join(' ')}
+      >
+        <ListTree size={17} strokeWidth={1.8} />
+
+        <span className="hidden sm:inline">Список</span>
       </button>
     </div>
   );

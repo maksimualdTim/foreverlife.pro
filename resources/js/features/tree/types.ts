@@ -66,3 +66,5 @@ export type TreeSearchResult = {
   firstName: string;
   lastName: string;
 };
+
+export type TreeViewMode = 'tree' | 'list';
