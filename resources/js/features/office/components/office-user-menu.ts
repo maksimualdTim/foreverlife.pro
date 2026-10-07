@@ -1,10 +1,10 @@
 import type { LucideIcon } from 'lucide-react';
 
 import {
+  Award,
   BadgeDollarSign,
   BarChart3,
   CircleUserRound,
-  ClipboardCheck,
   FileClock,
   History,
   Home,
@@ -14,6 +14,7 @@ import {
   ShoppingBasket,
   Store,
   Users,
+  Wallet,
   WalletCards,
 } from 'lucide-react';
 
@@ -64,7 +65,7 @@ const partnerSidebar: OfficeNavigationItem[] = [
     id: 'balance',
     labelKey: 'balance',
     href: '/office/balance',
-    icon: WalletCards,
+    icon: Wallet,
   },
   {
     id: 'tree',
@@ -96,7 +97,7 @@ const partnerSidebar: OfficeNavigationItem[] = [
     id: 'status',
     labelKey: 'status',
     href: '/office/status',
-    icon: ClipboardCheck,
+    icon: Award,
   },
   {
     id: 'verification',
@@ -170,7 +171,7 @@ const partnerMobilePrimary: OfficeMobileNavigationItem[] = [
     id: 'finance',
     labelKey: 'finance',
     href: '/office/balance',
-    icon: WalletCards,
+    icon: Wallet,
 
     activePaths: ['/office/balance', '/office/withdrawals'],
   },
@@ -187,7 +188,7 @@ const partnerMobileMore: OfficeNavigationItem[] = [
     id: 'status',
     labelKey: 'status',
     href: '/office/status',
-    icon: ClipboardCheck,
+    icon: Award,
   },
   {
     id: 'verification',
@@ -259,7 +260,7 @@ const adminSidebar: OfficeNavigationItem[] = [
     id: 'finance',
     labelKey: 'finance',
     href: '/office/admin/finance',
-    icon: WalletCards,
+    icon: Wallet,
   },
   {
     id: 'settings',
@@ -292,7 +293,7 @@ const adminMobilePrimary: OfficeMobileNavigationItem[] = [
     id: 'finance',
     labelKey: 'finance',
     href: '/office/admin/finance',
-    icon: WalletCards,
+    icon: Wallet,
   },
 ];
 

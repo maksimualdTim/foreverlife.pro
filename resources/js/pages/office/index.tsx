@@ -4,9 +4,9 @@ import {
   ArrowUpRight,
   Network,
   Users,
-  WalletCards,
   Award,
   Settings,
+  Wallet,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { OfficeShell } from '@/features/office/components/office-shell';
@@ -16,7 +16,7 @@ export default function OfficePage() {
   const { t } = useTranslation();
   const { auth } = usePage<SharedPageProps>().props;
   const sections = [
-    { href: '/office/balance', key: 'balance', icon: WalletCards },
+    { href: '/office/balance', key: 'balance', icon: Wallet },
     { href: '/office/tree', key: 'structure', icon: Network },
     { href: '/office/partners', key: 'partners', icon: Users },
     { href: '/office/status', key: 'status', icon: Award },
