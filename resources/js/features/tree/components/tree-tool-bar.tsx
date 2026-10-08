@@ -1,7 +1,14 @@
 import i18n from '@/i18n';
 import { useEffect, useRef, useState } from 'react';
 
-import { ListTree, Network, RotateCcw, Search, UserRound, X } from 'lucide-react';
+import {
+  ListTree,
+  Network,
+  RotateCcw,
+  Search,
+  UserRound,
+  X,
+} from 'lucide-react';
 
 import type { TreeSearchResult, TreeViewMode } from '../types';
 import { useTranslation } from 'react-i18next';

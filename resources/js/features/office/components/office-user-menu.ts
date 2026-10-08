@@ -3,6 +3,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
   Award,
   BadgeDollarSign,
+  Banknote,
   BarChart3,
   CircleUserRound,
   FileClock,
@@ -270,6 +271,15 @@ const adminSidebar: OfficeNavigationItem[] = [
   },
 ];
 
+const adminPaymentRatesItem: OfficeNavigationItem = {
+  id: 'paymentRates',
+  labelKey: 'paymentRates',
+  href: '/office/admin/settings/payments',
+  icon: Banknote,
+};
+
+const administratorSidebar = [...adminSidebar, adminPaymentRatesItem];
+
 const adminMobilePrimary: OfficeMobileNavigationItem[] = [
   {
     id: 'home',
@@ -306,6 +316,8 @@ const adminMobileMore: OfficeNavigationItem[] = [
   },
 ];
 
+const administratorMobileMore = [...adminMobileMore, adminPaymentRatesItem];
+
 export const officeNavigationByRole: Record<
   OfficeRole,
   OfficeNavigationConfig
@@ -334,11 +346,11 @@ export const officeNavigationByRole: Record<
     mobileMore: adminMobileMore,
   },
   admin: {
-    sidebar: adminSidebar,
+    sidebar: administratorSidebar,
 
     mobilePrimary: adminMobilePrimary,
 
-    mobileMore: adminMobileMore,
+    mobileMore: administratorMobileMore,
   },
 };
 
@@ -355,5 +367,6 @@ export function isOfficeRouteAvailable(href: string): boolean {
     '/office/settings',
 
     '/office/admin/users',
+    '/office/admin/settings/payments',
   ].includes(href);
 }

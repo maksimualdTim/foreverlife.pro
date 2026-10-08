@@ -7,10 +7,12 @@ import { formatMoney, moneyToMinorUnits } from '../money';
 type Props = {
   balance: string;
 
+  onTopUp: () => void;
+
   onSend: () => void;
 };
 
-export function BalanceCard({ balance, onSend }: Props) {
+export function BalanceCard({ balance, onTopUp, onSend }: Props) {
   useTranslation();
   const canSend = moneyToMinorUnits(balance) > 0n;
 
@@ -34,8 +36,8 @@ export function BalanceCard({ balance, onSend }: Props) {
         <div className="mt-7 grid grid-cols-2 gap-3 lg:mt-auto lg:max-w-md">
           <button
             type="button"
-            disabled
-            className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-white px-4 text-sm font-semibold text-brand-action shadow-sm transition disabled:cursor-default"
+            onClick={onTopUp}
+            className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-white px-4 text-sm font-semibold text-brand-action shadow-sm transition hover:bg-white/90"
           >
             <Plus className="size-4" />
             {i18n.t('ui.topUp')}

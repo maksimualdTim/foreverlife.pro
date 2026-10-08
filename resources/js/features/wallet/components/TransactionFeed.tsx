@@ -1,7 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
 import { formatOfficeDate, formatOfficeTime, officeDateKey } from '@/i18n/date';
-import { Building2, Gift, LoaderCircle, UserRound } from 'lucide-react';
+import {
+  BadgeDollarSign,
+  Building2,
+  Gift,
+  LoaderCircle,
+  UserRound,
+} from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { formatMinorUnits, signedTransactionAmount } from '../money';
@@ -303,6 +309,7 @@ function TransactionRow({
           {formatMinorUnits(
             signedTransactionAmount(transaction.amount, 'credit'),
           )}
+          {' USD'}
         </div>
 
         <div className="mt-1 text-[11px] text-default-400 sm:text-xs">
@@ -315,6 +322,15 @@ function TransactionRow({
 
 function TransactionIcon({ transaction }: { transaction: LedgerTransaction }) {
   useTranslation();
+
+  if (transaction.type === 'balance_top_up') {
+    return (
+      <div className="flex size-11 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 sm:size-12">
+        <BadgeDollarSign className="size-5" />
+      </div>
+    );
+  }
+
   if (transaction.counterparty.type === 'user') {
     return (
       <div className="flex size-11 items-center justify-center rounded-full bg-brand-action/10 text-brand-action sm:size-12">
@@ -339,6 +355,17 @@ function TransactionIcon({ transaction }: { transaction: LedgerTransaction }) {
 }
 
 function transactionTitle(transaction: LedgerTransaction): string {
+  if (transaction.type === 'balance_top_up') {
+    return i18n.t('ui.topUpHistory');
+  }
+
+  if (
+    transaction.type === 'adjustment' &&
+    transaction.subtype === 'payme_refund'
+  ) {
+    return i18n.t('ui.topUpReversed');
+  }
+
   if (transaction.type === 'bonus') {
     return i18n.t('ui.bonus');
   }

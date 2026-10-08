@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\SponsorController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Office\BalanceController;
 use App\Http\Controllers\Office\NotificationController;
+use App\Http\Controllers\Office\PaymeTopUpController;
 use App\Http\Controllers\Office\PersonalPartnersController;
 use App\Http\Controllers\Office\SettingsController;
 use App\Http\Controllers\Office\StatusController;
@@ -120,6 +121,20 @@ Route::middleware(['auth', 'not-banned'])->group(function () {
     Route::prefix('office/balance')
         ->name('office.balance.')
         ->group(function (): void {
+            Route::get(
+                '/top-ups/quote',
+                [PaymeTopUpController::class, 'quote'],
+            )
+                ->middleware('throttle:60,1')
+                ->name('top-ups.quote');
+
+            Route::post(
+                '/top-ups',
+                [PaymeTopUpController::class, 'store'],
+            )
+                ->middleware('throttle:10,1')
+                ->name('top-ups.store');
+
             Route::get(
                 '/recipients',
                 [

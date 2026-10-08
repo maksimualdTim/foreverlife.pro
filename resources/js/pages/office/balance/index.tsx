@@ -7,6 +7,7 @@ import { ReactNode, useState } from 'react';
 import { BalanceCard } from '@/features/wallet/components/BalanceCard';
 import { MonthlySummary } from '@/features/wallet/components/MonthlySummary';
 import { TransactionFeed } from '@/features/wallet/components/TransactionFeed';
+import { PaymeTopUpModal } from '@/features/wallet/components/PaymeTopUpModal';
 import { TransferModal } from '@/features/wallet/components/TransferModal';
 
 import type { BalancePageProps } from '@/features/wallet/types';
@@ -19,6 +20,7 @@ export default function BalancePage({
 }: BalancePageProps) {
   useTranslation();
   const [transferOpen, setTransferOpen] = useState(false);
+  const [topUpOpen, setTopUpOpen] = useState(false);
 
   return (
     <>
@@ -33,6 +35,7 @@ export default function BalancePage({
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.75fr)] lg:gap-5">
           <BalanceCard
             balance={wallet.balance}
+            onTopUp={() => setTopUpOpen(true)}
             onSend={() => setTransferOpen(true)}
           />
 
@@ -49,6 +52,8 @@ export default function BalancePage({
         onOpenChange={setTransferOpen}
         balance={wallet.balance}
       />
+
+      <PaymeTopUpModal isOpen={topUpOpen} onOpenChange={setTopUpOpen} />
     </>
   );
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\ImpersonationController;
+use App\Http\Controllers\Admin\PaymentSettingsController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware([
@@ -14,6 +15,16 @@ Route::middleware([
     ->prefix('office/admin')
     ->name('admin.')
     ->group(function (): void {
+        Route::get(
+            '/settings/payments',
+            [PaymentSettingsController::class, 'index'],
+        )->name('settings.payments');
+
+        Route::patch(
+            '/settings/payments',
+            [PaymentSettingsController::class, 'update'],
+        )->name('settings.payments.update');
+
         Route::get(
             '/users',
             [AdminUserController::class, 'index'],

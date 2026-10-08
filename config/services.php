@@ -40,4 +40,14 @@ return [
         'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
         'transfers_chat_id' => env('TELEGRAM_TRANSFERS_CHAT_ID'),
     ],
+    'payme' => [
+        'login' => env('PAYME_LOGIN', 'Paycom'),
+        'merchant_id' => env('PAYME_MERCHANT_ID'),
+        'key' => env('PAYME_MERCHANT_KEY'),
+        'checkout_url' => env('PAYME_CHECKOUT_URL', 'https://checkout.paycom.uz'),
+        'fee_percent' => env('PAYME_FEE_PERCENT', '1.5'),
+    ],
+    'central_bank' => [
+        'rates_url' => env('CBU_RATES_URL', 'https://cbu.uz/ru/arkhiv-kursov-valyut/json/'),
+    ],
 ];

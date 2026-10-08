@@ -20,7 +20,8 @@ export type LedgerTransaction = {
     | 'cashback'
     | 'withdrawal'
     | 'purchase'
-    | 'adjustment';
+    | 'adjustment'
+    | 'balance_top_up';
 
   subtype: string | null;
 

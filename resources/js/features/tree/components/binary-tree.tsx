@@ -84,23 +84,23 @@ export function BinaryTree({ currentUserPublicId }: BinaryTreeProps) {
             <TreeErrorState message={error} />
           ) : rootNode ? (
             <>
-            {viewMode === 'tree' ? (
-              <TreeCanvas
-                rootNode={rootNode}
-                onToggleNode={toggleNode}
-                onPartnerDetails={openPartnerDetails}
-                onAddPartner={openPlacement}
-              />
-            ) : (
-              <div className="p-4">
-                <TreeMobileList
-                  node={rootNode}
-                  onToggle={toggleNode}
-                  onDetails={openPartnerDetails}
-                  onAdd={openPlacement}
+              {viewMode === 'tree' ? (
+                <TreeCanvas
+                  rootNode={rootNode}
+                  onToggleNode={toggleNode}
+                  onPartnerDetails={openPartnerDetails}
+                  onAddPartner={openPlacement}
                 />
-              </div>
-            )}
+              ) : (
+                <div className="p-4">
+                  <TreeMobileList
+                    node={rootNode}
+                    onToggle={toggleNode}
+                    onDetails={openPartnerDetails}
+                    onAdd={openPlacement}
+                  />
+                </div>
+              )}
 
               {isLoading && (
                 <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-0.5 overflow-hidden bg-brand-action-soft">
