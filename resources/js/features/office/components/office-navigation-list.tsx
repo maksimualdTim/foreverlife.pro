@@ -249,7 +249,7 @@ function NavigationChildItem({
         active
           ? 'bg-brand-action-soft font-semibold text-brand-action'
           : [
-              'text-default-600',
+              'text-submenu-item/80',
               'hover:bg-brand-action-soft/70',
               'hover:text-brand-action',
             ].join(' '),
