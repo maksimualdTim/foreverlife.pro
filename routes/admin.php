@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\ImpersonationController;
+use App\Http\Controllers\Admin\OfficeMaintenanceSettingsController;
 use App\Http\Controllers\Admin\PaymentSettingsController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +25,16 @@ Route::middleware([
             '/settings/payments',
             [PaymentSettingsController::class, 'update'],
         )->name('settings.payments.update');
+
+        Route::get(
+            '/settings/maintenance',
+            [OfficeMaintenanceSettingsController::class, 'index'],
+        )->name('settings.maintenance');
+
+        Route::patch(
+            '/settings/maintenance',
+            [OfficeMaintenanceSettingsController::class, 'update'],
+        )->name('settings.maintenance.update');
 
         Route::get(
             '/users',

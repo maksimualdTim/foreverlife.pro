@@ -2,11 +2,16 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Auth\ImpersonationService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
+    public function __construct(
+        private readonly ImpersonationService $impersonation,
+    ) {}
+
     /**
      * The root template that's loaded on the first page visit.
      *
@@ -44,11 +49,7 @@ class HandleInertiaRequests extends Middleware
             'impersonation' => function () use (
                 $request,
             ): array {
-                $active = $request
-                    ->session()
-                    ->has(
-                        'impersonation.actor_id',
-                    );
+                $active = $this->impersonation->isActive($request);
 
                 if (! $active) {
                     return [

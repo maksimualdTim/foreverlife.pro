@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegistrationController;
 use App\Http\Controllers\Auth\SponsorController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\Office\BalanceController;
 use App\Http\Controllers\Office\NotificationController;
 use App\Http\Controllers\Office\PaymeTopUpController;
@@ -17,6 +18,9 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', fn () => Inertia::render('welcome'))->name('home');
+
+Route::get('/maintenance', [MaintenanceController::class, 'show'])
+    ->name('maintenance');
 
 Route::post(
     '/locale',
@@ -106,17 +110,19 @@ Route::middleware('guest')
         );
     });
 
-Route::middleware(['auth', 'not-banned'])->group(function () {
+Route::delete(
+    '/logout',
+    [LoginController::class, 'destroy'],
+)
+    ->middleware(['auth', 'not-banned'])
+    ->name('logout');
+
+Route::middleware(['auth', 'not-banned', 'office-available'])->group(function () {
     Route::get('/office', function () {
         return Inertia::render(
             'office/index',
         );
     })->name('office');
-
-    Route::delete(
-        '/logout',
-        [LoginController::class, 'destroy'],
-    )->name('logout');
 
     Route::prefix('office/balance')
         ->name('office.balance.')

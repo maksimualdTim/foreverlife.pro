@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\EnsureOfficeIsAvailable;
 use App\Http\Middleware\EnsureUserIsNotBanned;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetLocale;
@@ -30,6 +31,8 @@ return Application::configure(
         function (Middleware $middleware): void {
             $middleware->alias([
                 'admin' => EnsureAdmin::class,
+
+                'office-available' => EnsureOfficeIsAvailable::class,
 
                 'not-banned' => EnsureUserIsNotBanned::class,
             ]);

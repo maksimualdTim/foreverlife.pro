@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Services\Auth\ImpersonationService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,8 +13,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class EnsureUserIsNotBanned
 {
-    private const IMPERSONATION_KEY =
-        'impersonation.actor_id';
+    public function __construct(
+        private readonly ImpersonationService $impersonation,
+    ) {}
 
     public function handle(
         Request $request,
@@ -21,54 +23,24 @@ final class EnsureUserIsNotBanned
     ): Response {
         $user = $request->user();
 
-        if (
-            ! $user instanceof User ||
-            $user->banned_at === null
-        ) {
+        if (! $user instanceof User) {
             return $next($request);
         }
 
-        $actorId = session()->pull(
-            self::IMPERSONATION_KEY,
-        );
+        $isAuthorizedImpersonation = $this->impersonation->isActive($request);
 
-        // Если бан произошёл во время impersonation,
-        // возвращаем администратора.
-        if ($actorId) {
-            $admin = User::query()
-                ->find($actorId);
+        if ($this->impersonation->hasSession($request) && ! $isAuthorizedImpersonation) {
+            $this->impersonation->clear($request);
+        }
 
-            if ($admin) {
-                Auth::login(
-                    $admin,
-                );
-
-                $request
-                    ->session()
-                    ->regenerate();
-
-                return redirect()
-                    ->route(
-                        'admin.users.index',
-                    )
-                    ->with(
-                        'error',
-                        'Пользователь был заблокирован.',
-                    );
-            }
+        if ($user->banned_at === null || $isAuthorizedImpersonation) {
+            return $next($request);
         }
 
         Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
-        $request
-            ->session()
-            ->invalidate();
-
-        $request
-            ->session()
-            ->regenerateToken();
-
-        return redirect()
-            ->route('login');
+        return redirect()->route('login');
     }
 }

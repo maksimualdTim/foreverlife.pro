@@ -17,6 +17,7 @@ import {
   Users,
   Wallet,
   WalletCards,
+  Wrench,
 } from 'lucide-react';
 
 import type { OfficeRole } from '../types';
@@ -278,7 +279,18 @@ const adminPaymentRatesItem: OfficeNavigationItem = {
   icon: Banknote,
 };
 
-const administratorSidebar = [...adminSidebar, adminPaymentRatesItem];
+const adminMaintenanceItem: OfficeNavigationItem = {
+  id: 'officeMaintenance',
+  labelKey: 'maintenance',
+  href: '/office/admin/settings/maintenance',
+  icon: Wrench,
+};
+
+const administratorSidebar = [
+  ...adminSidebar,
+  adminPaymentRatesItem,
+  adminMaintenanceItem,
+];
 
 const adminMobilePrimary: OfficeMobileNavigationItem[] = [
   {
@@ -316,7 +328,11 @@ const adminMobileMore: OfficeNavigationItem[] = [
   },
 ];
 
-const administratorMobileMore = [...adminMobileMore, adminPaymentRatesItem];
+const administratorMobileMore = [
+  ...adminMobileMore,
+  adminPaymentRatesItem,
+  adminMaintenanceItem,
+];
 
 export const officeNavigationByRole: Record<
   OfficeRole,
@@ -368,5 +384,6 @@ export function isOfficeRouteAvailable(href: string): boolean {
 
     '/office/admin/users',
     '/office/admin/settings/payments',
+    '/office/admin/settings/maintenance',
   ].includes(href);
 }

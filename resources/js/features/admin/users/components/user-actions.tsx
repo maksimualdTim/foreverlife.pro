@@ -69,8 +69,11 @@ export default function UserActions({ user, onEdit, onBan }: Props) {
             isIconOnly
             size="sm"
             variant="secondary"
-            aria-label="Войти как пользователь"
-            isDisabled={user.isBanned}
+            aria-label={
+              user.isBanned
+                ? 'Проверить заблокированный аккаунт'
+                : 'Войти как пользователь'
+            }
             onPress={impersonate}
           >
             <LogIn size={18} />
@@ -79,7 +82,7 @@ export default function UserActions({ user, onEdit, onBan }: Props) {
 
         <Tooltip.Content>
           {user.isBanned
-            ? 'Заблокированный пользователь'
+            ? 'Проверить заблокированный аккаунт'
             : 'Войти как пользователь'}
         </Tooltip.Content>
       </Tooltip>

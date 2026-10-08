@@ -14,6 +14,7 @@ class PaymentSetting extends Model
         return [
             'usd_uzs_rate' => 'decimal:4',
             'usd_kzt_rate' => 'decimal:4',
+            'office_maintenance_enabled' => 'boolean',
         ];
     }
 
