@@ -17,7 +17,7 @@ use App\Http\Controllers\Office\TreeController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', fn () => Inertia::render('welcome'))->name('home');
+require __DIR__.'/website.php';
 
 Route::get('/maintenance', [MaintenanceController::class, 'show'])
     ->name('maintenance');

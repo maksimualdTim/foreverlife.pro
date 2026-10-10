@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from '@inertiajs/react';
+import { NavLink } from '@/components/nav-link';
 import { Modal, Button } from '@heroui/react';
 import { MoreHorizontal, LogOut, Copy, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -55,14 +55,15 @@ export function OfficeMobileNavigation({
             );
             const className = `flex flex-col items-center justify-center gap-1 ${active ? 'text-brand-purple' : 'text-default-500'}`;
             return available ? (
-              <Link
+              <NavLink
                 key={item.id}
                 href={item.href}
+                navigation={item.navigation}
                 className={className}
                 aria-current={active ? 'page' : undefined}
               >
                 {content}
-              </Link>
+              </NavLink>
             ) : (
               <button
                 key={item.id}

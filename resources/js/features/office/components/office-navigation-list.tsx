@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { Link } from '@inertiajs/react';
+import { NavLink } from '@/components/nav-link';
 
 import { ChevronDown } from 'lucide-react';
 
@@ -168,8 +168,9 @@ function NavigationItem({
   }
 
   return (
-    <Link
+    <NavLink
       href={item.href}
+      navigation={item.navigation}
       onClick={onNavigate}
       className={[
         'flex items-center gap-3',
@@ -197,7 +198,7 @@ function NavigationItem({
           {t(`office.navigation.${item.badgeKey}`)}
         </span>
       )}
-    </Link>
+    </NavLink>
   );
 }
 
@@ -237,8 +238,9 @@ function NavigationChildItem({
   }
 
   return (
-    <Link
+    <NavLink
       href={item.href}
+      navigation={item.navigation}
       onClick={onNavigate}
       className={[
         'block rounded-lg',
@@ -256,6 +258,6 @@ function NavigationChildItem({
       ].join(' ')}
     >
       {t(`office.navigation.${item.labelKey}`)}
-    </Link>
+    </NavLink>
   );
 }

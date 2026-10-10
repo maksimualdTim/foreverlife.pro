@@ -1,6 +1,6 @@
 import { AuthLanguageSwitcher } from '@/features/auth/components/auth-language-switcher';
 import { useServerLocale } from '@/i18n/sync-locale';
-import { Link } from '@inertiajs/react';
+import { NavLink } from '@/components/nav-link';
 import { useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
 
@@ -11,13 +11,13 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
     <main className="auth-shell min-h-screen bg-white">
       <section className="flex min-h-screen flex-col px-5 sm:px-10 lg:px-14">
         <header className="flex items-center justify-between gap-4 py-6">
-          <Link href="/" aria-label="Forever Life">
+          <NavLink href="/" navigation="document" aria-label="Forever Life">
             <img
               src="/logo/logo.svg"
               alt="Forever Life"
               className="h-11 w-36 object-contain object-left"
             />
-          </Link>
+          </NavLink>
           <AuthLanguageSwitcher />
         </header>
         <div className="mx-auto flex w-full max-w-[440px] flex-1 items-center py-8 lg:py-12">

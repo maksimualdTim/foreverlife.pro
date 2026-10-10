@@ -196,7 +196,7 @@ final class OfficeMaintenanceTest extends TestCase
             ->assertRedirect('/login');
 
         $this->assertGuest();
-        $this->get('/')->assertOk();
+        $this->get('/uz')->assertOk();
     }
 
     public function test_non_admin_cannot_view_or_change_maintenance_settings(): void

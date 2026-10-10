@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
+import type { NavLinkNavigation } from '@/components/nav-link';
 
 import {
   Award,
@@ -29,6 +30,8 @@ export type OfficeNavigationItem = {
 
   href?: string;
 
+  navigation?: NavLinkNavigation;
+
   icon: LucideIcon;
 
   badgeKey?: string;
@@ -42,6 +45,8 @@ export type OfficeMobileNavigationItem = {
   labelKey: string;
 
   href: string;
+
+  navigation?: NavLinkNavigation;
 
   icon: LucideIcon;
 
@@ -92,7 +97,8 @@ const partnerSidebar: OfficeNavigationItem[] = [
   {
     id: 'store',
     labelKey: 'store',
-    href: '/office/store',
+    href: '/catalog',
+    navigation: 'document',
     icon: Store,
   },
   {
@@ -158,7 +164,8 @@ const partnerMobilePrimary: OfficeMobileNavigationItem[] = [
   {
     id: 'store',
     labelKey: 'store',
-    href: '/office/store',
+    href: '/catalog',
+    navigation: 'document',
     icon: Store,
   },
   {
@@ -381,6 +388,7 @@ export function isOfficeRouteAvailable(href: string): boolean {
     '/office/partners',
     '/office/status',
     '/office/settings',
+    '/catalog',
 
     '/office/admin/users',
     '/office/admin/settings/payments',
