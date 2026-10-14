@@ -20,7 +20,7 @@
             lang="{{ $language }}"
             @if ($locale === $language) aria-current="page" @endif
             @class([
-                'rounded-full px-3 py-2.5',
+                'rounded-full px-1.5 py-2.5 sm:px-3',
                 'bg-brand text-white' => $locale === $language,
                 'text-muted hover:bg-brand/5' => $locale !== $language,
             ])

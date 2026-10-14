@@ -18,7 +18,7 @@
             </a>
         </div>
         <nav class="footer-navigation" id="footer-menu" aria-label="{{ __('website.nav.menu') }}">
-            @foreach (['about', 'catalog', 'parfume', 'self-care', 'team', 'blog'] as $item)
+            @foreach (['about', 'catalog', 'parfume', 'self-care', 'team', 'blog', 'contacts'] as $item)
                 <a
                     href="{{ $item === 'catalog' ? route('website.catalog', ['locale' => $locale]) : route('website.page', ['locale' => $locale, 'page' => $item]) }}">
                     {{ __('website.nav.' . $item) }}

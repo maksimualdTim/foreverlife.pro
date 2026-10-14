@@ -20,7 +20,7 @@
             </span>
         </a>
         <nav aria-label="{{ __('website.nav.menu') }}" class="desktop-navigation">
-            @foreach (['about', 'catalog', 'parfume', 'self-care', 'team', 'blog'] as $item)
+            @foreach (['about', 'catalog', 'parfume', 'self-care', 'team', 'blog', 'contacts'] as $item)
                 <a
                     class="nav-link"
                     href="{{ $item === 'catalog' ? route('website.catalog', ['locale' => $locale]) : route('website.page', ['locale' => $locale, 'page' => $item]) }}"
@@ -32,7 +32,7 @@
         <div class="header-actions">
             <x-website.languages :locale="$locale" :seo="$seo"/>
             <a
-                class="icon-link desktop-action"
+                class="icon-link"
                 href="{{ route('website.catalog', ['locale' => $locale]) }}#catalog-search"
                 data-open-dialog="site-search"
                 aria-label="{{ __('website.shop_ui.search') }}"
@@ -73,15 +73,6 @@
         <x-website.icon name="menu"/>
         <span>
             {{ __('website.nav.menu') }}
-        </span>
-    </a>
-    <a
-        href="{{ route('website.catalog', ['locale' => $locale]) }}#catalog-search"
-        data-open-dialog="site-search"
-    >
-        <x-website.icon name="search"/>
-        <span>
-            {{ __('website.shop_ui.search') }}
         </span>
     </a>
     <a href="{{ route('login') }}" data-account-action="favorites">

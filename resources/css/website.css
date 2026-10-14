@@ -1065,8 +1065,14 @@
     @apply bg-brand text-white lg:bg-transparent lg:text-brand lg:font-semibold;
   }
   .is-enhanced .product-tab-list a[aria-selected='true']::after {
-    content: '•';
+    content: '';
+    display: inline-block;
+    width: 0.35em;
+    height: 0.35em;
     margin-left: 10px;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: middle;
   }
   .product-panels {
     min-width: 0;
@@ -1400,7 +1406,7 @@
     @apply flex min-h-11 items-center gap-2 rounded-full border border-brand/20 px-3 text-xs text-brand;
   }
   .header-profile > span {
-    width: 130px;
+    max-width: 130px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1541,6 +1547,7 @@ html.dialog-open {
   }
   .header-inner {
     min-height: 68px;
+    column-gap: 8px;
   }
   .desktop-action,
   .tablet-menu {
@@ -1549,12 +1556,15 @@ html.dialog-open {
   .site-brand {
     gap: 8px;
   }
+  .site-brand > img {
+    width: 44px;
+  }
   .site-brand > span {
     font-size: 11px;
   }
   .mobile-bottom-nav {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     position: fixed;
     z-index: 45;
     inset: auto 0 0;
