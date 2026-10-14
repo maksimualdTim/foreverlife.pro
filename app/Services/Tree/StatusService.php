@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Tree;
 
 use App\Enums\PartnerRank;
+use App\Models\User;
 use App\Repositories\TreeRepository;
 use Brick\Math\BigDecimal;
 
@@ -80,6 +81,9 @@ class StatusService
     public function getOverview(
         int $userId,
     ): array {
+        $user = User::query()->findOrFail($userId);
+        $currentRank = PartnerRank::tryFrom($user->current_rank ?? PartnerRank::None->value) ?? PartnerRank::None;
+
         $volumes =
             $this->repository
                 ->getUpgradeVolumes(
@@ -159,6 +163,13 @@ class StatusService
 
                 'name' => $rank->name(),
 
+                'achieved' => $currentRank->value >= $rank->value,
+
+                'purchase' => $rank === PartnerRank::Partner ? [
+                    'current' => $currentRank === PartnerRank::None ? 0 : 1,
+                    'required' => 1,
+                ] : null,
+
                 'volume' => [
                     'current' => (string) $matched,
 
@@ -176,6 +187,8 @@ class StatusService
         }
 
         return [
+            'currentStatus' => $currentRank->status(),
+
             'leftVolume' => (float) $volumes['left'],
             'rightVolume' => (float) $volumes['right'],
 

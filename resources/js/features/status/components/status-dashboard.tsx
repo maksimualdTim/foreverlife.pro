@@ -36,7 +36,7 @@ export function StatusDashboard({ status }: StatusDashboardProps) {
   );
 
   const firstUnachievedIndex = status.statuses.findIndex(
-    (item) => !isStatusAchieved(item),
+    (item) => !item.achieved,
   );
 
   const toggleStatus = (code: PartnerStatusCode) => {
@@ -79,6 +79,20 @@ export function StatusDashboard({ status }: StatusDashboardProps) {
         title={t('office.status.title')}
         description={t('office.status.description')}
       />
+
+      <div className="mb-6 rounded-2xl border border-default-200 bg-white p-5">
+        <h2 className="text-sm text-default-500">
+          {t('office.status.currentRank')}
+        </h2>
+        <p className="mt-1 text-xl font-semibold text-foreground">
+          {t(`office.status.ranks.${status.currentStatus.code}`)}
+        </p>
+        {status.currentStatus.code === 'none' && (
+          <p className="mt-2 text-sm leading-6 text-default-500">
+            {t('office.status.purchaseHint')}
+          </p>
+        )}
+      </div>
 
       {/* Branch volumes */}
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -236,18 +250,25 @@ function StatusCard({
         </div>
 
         {/* Progress */}
-        <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2">
+        {status.purchase ? (
           <RequirementProgressBar
-            label={t('office.status.volumeRequirement')}
-            progress={status.volume}
-            suffix={t('office.status.pointsShort')}
+            label={t('office.status.purchaseRequirement')}
+            progress={status.purchase}
           />
+        ) : (
+          <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2">
+            <RequirementProgressBar
+              label={t('office.status.volumeRequirement')}
+              progress={status.volume}
+              suffix={t('office.status.pointsShort')}
+            />
 
-          <RequirementProgressBar
-            label={t('office.status.partnersRequirement')}
-            progress={status.partners}
-          />
-        </div>
+            <RequirementProgressBar
+              label={t('office.status.partnersRequirement')}
+              progress={status.partners}
+            />
+          </div>
+        )}
 
         {/* State + accordion */}
         <div className="grid w-[76px] shrink-0 grid-cols-[32px_36px] items-center gap-2 justify-self-end">
@@ -427,13 +448,6 @@ function StatusBadge({ state }: { state: StatusState }) {
 
       {t('office.status.locked')}
     </span>
-  );
-}
-
-function isStatusAchieved(status: StatusRequirement): boolean {
-  return (
-    status.volume.current >= status.volume.required &&
-    status.partners.current >= status.partners.required
   );
 }
 

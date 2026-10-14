@@ -1,6 +1,9 @@
 import { PartnerStatusCode } from './types';
 
-export const PARTNER_STATUS_ICONS: Record<PartnerStatusCode, string> = {
+export const PARTNER_STATUS_ICONS: Record<
+  Exclude<PartnerStatusCode, 'none'>,
+  string
+> = {
   partner: '/statuses/partner.png',
 
   leader: '/statuses/leader.png',

@@ -1,4 +1,5 @@
 export type PartnerStatusCode =
+  | 'none'
   | 'partner'
   | 'leader'
   | 'bronze'

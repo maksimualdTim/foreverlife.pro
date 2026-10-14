@@ -256,8 +256,12 @@
         "ruby": "Yoqut",
         "emerald": "Zumrad",
         "brilliant": "Brilliant",
-        "prime": "Prime"
-      }
+        "prime": "Prime",
+        "none": "Maqom yo‘q"
+      },
+      "currentRank": "Joriy maqomingiz",
+      "purchaseRequirement": "Do‘kondan xarid",
+      "purchaseHint": "Siz hali xarid qilmadingiz. Hamkor bo‘lish uchun do‘konimizdan istalgan mahsulotni xarid qiling."
     },
     "settings": {
       "title": "Sozlamalar",

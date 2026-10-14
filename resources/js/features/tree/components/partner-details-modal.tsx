@@ -229,12 +229,14 @@ function PartnerStatus({
 
   return (
     <div className="mt-1 flex items-center gap-2">
-      <img
-        src={iconUrl}
-        alt=""
-        aria-hidden="true"
-        className="size-5 shrink-0 object-contain"
-      />
+      {iconUrl && (
+        <img
+          src={iconUrl}
+          alt=""
+          aria-hidden="true"
+          className="size-5 shrink-0 object-contain"
+        />
+      )}
 
       <span className="text-sm font-medium text-default-800">
         {i18n.t(`office.status.ranks.${code}`)}

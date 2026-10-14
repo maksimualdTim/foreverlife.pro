@@ -142,8 +142,8 @@ export function createPlacedPartnerNode(
     registeredAt: new Date().toISOString(),
 
     status: {
-      code: 'partner',
-      name: i18n.t('ui.partner'),
+      code: 'none',
+      name: i18n.t('office.status.ranks.none'),
     },
 
     isExpanded: true,

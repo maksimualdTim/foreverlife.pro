@@ -22,7 +22,8 @@ enum PartnerRank: int
     public function code(): string
     {
         return match ($this) {
-            self::None,
+            self::None => 'none',
+
             self::Partner => 'partner',
 
             self::Leader => 'leader',

@@ -27,6 +27,7 @@ function getFullName(node: PartnerTreeNode): string {
 export function TreeNodeView({ node, onToggle, onDetails }: TreeNodeViewProps) {
   useTranslation();
   const fullName = getFullName(node);
+  const statusIconUrl = getStatusIconUrl(node.status.code);
 
   const handleNodeClick = (event: MouseEvent<SVGGElement>) => {
     event.stopPropagation();
@@ -102,9 +103,9 @@ export function TreeNodeView({ node, onToggle, onDetails }: TreeNodeViewProps) {
       />
 
       {/* Status */}
-      {node.status.name ? (
+      {statusIconUrl ? (
         <image
-          href={getStatusIconUrl(node.status.code)}
+          href={statusIconUrl}
           x={-35}
           y={-35}
           width={22}

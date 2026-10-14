@@ -1,9 +1,13 @@
-import { PartnerStatusCode } from '../partner-status/types';
+import { PartnerStatus, PartnerStatusCode } from '../partner-status/types';
 
 export type StatusRequirement = {
-  code: PartnerStatusCode;
+  code: Exclude<PartnerStatusCode, 'none'>;
 
   name: string;
+
+  achieved: boolean;
+
+  purchase: RequirementProgress | null;
 
   volume: RequirementProgress;
 
@@ -11,6 +15,8 @@ export type StatusRequirement = {
 };
 
 export type StatusOverview = {
+  currentStatus: PartnerStatus;
+
   leftVolume: number;
 
   rightVolume: number;

@@ -9,6 +9,7 @@ use App\Services\Tree\TreeService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class TreeServiceTest extends TestCase
@@ -44,6 +45,20 @@ class TreeServiceTest extends TestCase
         $result = $service->getPersonalPartners($owner->id, perPage: 1);
         $this->assertSame(1, $result['total']);
         $this->assertSame($partner->public_id, $result['items'][0]['publicId']);
+    }
+
+    #[TestWith([-1, 'none', 'Без статуса'])]
+    #[TestWith([0, 'partner', 'Партнёр'])]
+    #[TestWith([1, 'leader', 'Лидер'])]
+    public function test_tree_rank_display_uses_current_rank_instead_of_historical_rank(int $rank, string $code, string $name): void
+    {
+        $owner = $this->node('Owner');
+        $owner->forceFill(['current_rank' => $rank])->save();
+        DB::table('user_rank_history')->insert(['user_id' => $owner->id, 'rank' => 9, 'awarded_at' => now()]);
+
+        $tree = app(TreeService::class)->getTree($owner->id);
+
+        $this->assertSame(['code' => $code, 'name' => $name], $tree['status']);
     }
 
     private function node(string $firstName, ?User $parent = null): User

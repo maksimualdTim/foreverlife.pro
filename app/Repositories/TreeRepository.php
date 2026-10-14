@@ -137,7 +137,7 @@ class TreeRepository
                 )::text AS right_volume,
 
                 COALESCE(
-                    current_rank.rank,
+                    u.current_rank,
                     -1
                 ) AS rank,
 
@@ -167,16 +167,6 @@ class TreeRepository
 
             LEFT JOIN binary_tree_volumes volumes
                 ON volumes.user_id = tree.user_id
-
-            LEFT JOIN LATERAL (
-                SELECT urh.rank
-                FROM user_rank_history urh
-                WHERE urh.user_id = tree.user_id
-                ORDER BY
-                    urh.awarded_at DESC,
-                    urh.id DESC
-                LIMIT 1
-            ) current_rank ON TRUE
 
             ORDER BY
                 tree.depth,
@@ -374,32 +364,18 @@ class TreeRepository
                 u.last_name,
 
                 COALESCE(
-                    current_rank.rank,
+                    u.current_rank,
                     -1
                 ) AS rank
 
             FROM users u
-
-            LEFT JOIN LATERAL (
-                SELECT urh.rank
-
-                FROM user_rank_history urh
-
-                WHERE urh.user_id = u.id
-
-                ORDER BY
-                    urh.awarded_at DESC,
-                    urh.id DESC
-
-                LIMIT 1
-            ) current_rank ON TRUE
 
             WHERE u.sponsor_id = ?
 
               AND u.deleted_at IS NULL
 
             ORDER BY
-                current_rank.rank DESC NULLS LAST,
+                u.current_rank DESC NULLS LAST,
                 u.first_name,
                 u.last_name
             SQL,
