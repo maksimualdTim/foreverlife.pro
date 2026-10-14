@@ -13,5 +13,7 @@ return [
         ],
     ],
 
-    'activation_ttl_minutes' => 30,
+    'verification_ttl_minutes' => 1440,
+    'otp_ttl_minutes' => 15,
+    'otp_max_attempts' => 5,
 ];

@@ -170,12 +170,12 @@ export default function SignInForm() {
               )}
             />
 
-            <a
-              href="mailto:foreverlifepro@gmail.com"
+            <Link
+              href="/forgot-password"
               className="text-sm font-medium text-brand-action hover:text-brand-action-hover hover:underline"
             >
               {i18n.t('ui.forgotPassword')}
-            </a>
+            </Link>
           </div>
 
           {submitError && <LoginError code={submitError} />}

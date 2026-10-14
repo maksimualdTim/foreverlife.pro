@@ -21,10 +21,11 @@ final class LoginController extends Controller
 
     private const PENDING_TTL_MINUTES = 5;
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
         return Inertia::render(
             'auth/login',
+            ['passwordReset' => (bool) $request->session()->get('passwordReset', false)],
         );
     }
 
@@ -127,6 +128,10 @@ final class LoginController extends Controller
         $request
             ->session()
             ->regenerate();
+
+        if ($request->user()?->telegram_user_id === null) {
+            return redirect()->route('telegram.link');
+        }
 
         return redirect()->intended(
             route(
@@ -294,6 +299,10 @@ final class LoginController extends Controller
         $request
             ->session()
             ->regenerate();
+
+        if ($request->user()?->telegram_user_id === null) {
+            return redirect()->route('telegram.link');
+        }
 
         return redirect()->intended(
             route(

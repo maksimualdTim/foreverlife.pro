@@ -4,414 +4,100 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Auth;
 
-use App\Enums\UserStatus;
+use App\Enums\TelegramVerificationPurpose;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
-use App\Models\TelegramActivation;
 use App\Models\User;
+use App\Services\Auth\IssuedTelegramVerification;
 use App\Services\Auth\RegistrationService;
-use App\Services\Auth\TelegramActivationService;
-use Illuminate\Http\JsonResponse;
+use App\Services\Auth\TelegramVerificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
 
 final class RegistrationController extends Controller
 {
-    private const SESSION_KEY =
-        'registration.pending';
+    private const SESSION_KEY = 'registration.pending';
 
-    public function create(
-        Request $request,
-        TelegramActivationService $activations,
-    ): Response|RedirectResponse {
-        $pending =
-            $request->session()->get(
-                self::SESSION_KEY,
-            );
+    public function create(Request $request, TelegramVerificationService $verifications): Response
+    {
+        $pending = $request->session()->get(self::SESSION_KEY);
+        $verification = $verifications->fromSession($pending, TelegramVerificationPurpose::Registration);
+        $draft = $request->session()->get('registration.draft', []);
+        $sponsor = isset($draft['data']['sponsor_id']) ? User::query()->find($draft['data']['sponsor_id']) : null;
 
-        $registration = null;
-
-        if (
-            is_array($pending)
-            && isset(
-                $pending['user_id'],
-                $pending['activation_id'],
-                $pending['token'],
-            )
-        ) {
-            $user =
-                User::query()
-                    ->find(
-                        (int)
-                        $pending[
-                            'user_id'
-                        ],
-                    );
-
-            $activation =
-                TelegramActivation::query()
-                    ->find(
-                        (int)
-                        $pending[
-                            'activation_id'
-                        ],
-                    );
-
-            if (
-                $user !== null
-                && $activation !== null
-                && $activation->user_id
-                    === $user->id
-            ) {
-                /*
-                 * Например пользователь подтвердил
-                 * Telegram, закрыл вкладку и вернулся.
-                 */
-                if (
-                    $user->status
-                    === UserStatus::Active
-                    && $activation
-                        ->verified_at
-                    !== null
-                ) {
-                    Auth::login(
-                        $user,
-                    );
-
-                    $request
-                        ->session()
-                        ->forget(
-                            self::SESSION_KEY,
-                        );
-
-                    $request
-                        ->session()
-                        ->regenerate();
-
-                    return redirect()->route(
-                        'office',
-                    );
-                }
-
-                if (
-                    $user->status
-                    === UserStatus::Pending
-                ) {
-                    $registration = [
-                        'userId' => $user->id,
-
-                        'phone' => $user->phone,
-
-                        'activationUrl' => $activations
-                            ->buildUrl(
-                                (string)
-                                $pending[
-                                    'token'
-                                ],
-                            ),
-
-                        'expiresAt' => $activation
-                            ->expires_at
-                            ->toISOString(),
-
-                        'expired' => $activation
-                            ->expires_at
-                            ->lessThanOrEqualTo(now())
-                            || $activation
-                                ->revoked_at
-                                !== null,
-                    ];
-                }
-            }
-
-            if (
-                $registration
-                === null
-            ) {
-                $request
-                    ->session()
-                    ->forget(
-                        self::SESSION_KEY,
-                    );
-            }
-        }
-
-        return Inertia::render(
-            'auth/register',
-            [
-                'pendingRegistration' => $registration,
-
-                'offer' => $this->offer(),
-            ],
-        );
-    }
-
-    public function store(
-        RegisterRequest $request,
-        RegistrationService $service,
-    ): RedirectResponse {
-        $result =
-            $service->register(
-                data: $request
-                    ->validated(),
-
-                locale: app()
-                    ->getLocale(),
-
-                ipAddress: $request->ip(),
-
-                userAgent: $request
-                    ->userAgent(),
-            );
-
-        /*
-         * Меняем session ID ещё до сохранения
-         * registration context.
-         */
-        $request
-            ->session()
-            ->regenerate();
-
-        $request
-            ->session()
-            ->put(
-                self::SESSION_KEY,
-                [
-                    'user_id' => $result
-                        ->user
-                        ->id,
-
-                    'activation_id' => $result
-                        ->activation
-                        ->activation
-                        ->id,
-
-                    /*
-                     * В БД только hash.
-                     *
-                     * Raw token сохраняем в
-                     * защищённой Laravel session.
-                     */
-                    'token' => $result
-                        ->activation
-                        ->token,
-                ],
-            );
-
-        return redirect()->route(
-            'register',
-        );
-    }
-
-    public function activationStatus(
-        Request $request,
-    ): JsonResponse {
-        $pending =
-            $request->session()->get(
-                self::SESSION_KEY,
-            );
-
-        if (
-            ! is_array($pending)
-            || ! isset(
-                $pending['user_id'],
-                $pending['activation_id'],
-            )
-        ) {
-            return response()->json(
-                [
-                    'status' => 'missing',
-                ],
-                404,
-            );
-        }
-
-        $activation =
-            TelegramActivation::query()
-                ->whereKey(
-                    (int)
-                    $pending[
-                        'activation_id'
-                    ],
-                )
-                ->where(
-                    'user_id',
-                    (int)
-                    $pending[
-                        'user_id'
-                    ],
-                )
-                ->first();
-
-        $user =
-            User::query()
-                ->find(
-                    (int)
-                    $pending[
-                        'user_id'
-                    ],
-                );
-
-        if (
-            $activation === null
-            || $user === null
-        ) {
-            $request
-                ->session()
-                ->forget(
-                    self::SESSION_KEY,
-                );
-
-            return response()->json(
-                [
-                    'status' => 'missing',
-                ],
-                404,
-            );
-        }
-
-        if (
-            $activation
-                ->verified_at
-            !== null
-            && $user->status
-                === UserStatus::Active
-        ) {
-            Auth::login(
-                $user,
-            );
-
-            $request
-                ->session()
-                ->forget(
-                    self::SESSION_KEY,
-                );
-
-            /*
-             * Именно здесь browser session
-             * становится authenticated.
-             */
-            $request
-                ->session()
-                ->regenerate();
-
-            return response()->json([
-                'status' => 'authenticated',
-
-                'redirect' => route(
-                    'office',
-                    absolute: false,
-                ),
-            ]);
-        }
-
-        if (
-            $activation
-                ->revoked_at
-            !== null
-            || $activation
-                ->expires_at
-                ->lessThanOrEqualTo(now())
-        ) {
-            return response()->json([
-                'status' => 'expired',
-            ]);
-        }
-
-        return response()->json([
-            'status' => 'pending',
+        return Inertia::render('auth/register', [
+            'verification' => $verification ? $verifications->state($verification, $pending['token']) : null,
+            'draft' => Arr::only($draft['data'] ?? [], ['first_name', 'last_name', 'phone', 'sponsor_id', 'agreement_accepted']),
+            'sponsor' => $sponsor ? ['id' => $sponsor->id, 'publicId' => $sponsor->public_id, 'firstName' => $sponsor->first_name,
+                'lastName' => $sponsor->last_name, 'phone' => $sponsor->phone, 'market' => $sponsor->market] : null,
+            'offer' => ['version' => (string) config('registration.offer.version'), 'locale' => app()->getLocale(),
+                'url' => (string) config('registration.offer.documents.'.app()->getLocale(), config('registration.offer.documents.ru'))],
         ]);
     }
 
-    public function resendActivation(
-        Request $request,
-        TelegramActivationService $activations,
-    ): RedirectResponse {
-        $pending =
-            $request->session()->get(
-                self::SESSION_KEY,
-            );
+    public function store(RegisterRequest $request, RegistrationService $registration, TelegramVerificationService $verifications): RedirectResponse
+    {
+        $data = $request->validated();
+        $registration->validateDetails($data);
+        $data['password'] = Hash::make($data['password']);
+        unset($data['password_confirmation']);
+        try {
+            $issued = DB::transaction(function () use ($request, $verifications, $data): IssuedTelegramVerification {
+                $verifications->revoke($verifications->fromSession($request->session()->get(self::SESSION_KEY), TelegramVerificationPurpose::Registration));
 
-        abort_unless(
-            is_array($pending)
-            && isset(
-                $pending[
-                    'user_id'
-                ],
-            ),
-            404,
-        );
+                return $verifications->issue(TelegramVerificationPurpose::Registration, $data['phone'], app()->getLocale());
+            });
+        } catch (RuntimeException) {
+            throw ValidationException::withMessages(['phone' => __('messages.telegramUnavailable')]);
+        }
+        $request->session()->regenerate();
+        $request->session()->put(self::SESSION_KEY, $issued->sessionState());
+        $request->session()->put('registration.draft', ['data' => $data, 'locale' => app()->getLocale(), 'ip' => $request->ip(), 'agent' => $request->userAgent()]);
 
-        $user =
-            User::query()
-                ->whereKey(
-                    (int)
-                    $pending[
-                        'user_id'
-                    ],
-                )
-                ->where(
-                    'status',
-                    UserStatus::Pending,
-                )
-                ->firstOrFail();
-
-        $issued =
-            DB::transaction(
-                fn () => $activations
-                    ->issue(
-                        $user,
-                    ),
-            );
-
-        $request
-            ->session()
-            ->put(
-                self::SESSION_KEY,
-                [
-                    'user_id' => $user->id,
-
-                    'activation_id' => $issued
-                        ->activation
-                        ->id,
-
-                    'token' => $issued
-                        ->token,
-                ],
-            );
-
-        return redirect()->route(
-            'register',
-        );
+        return redirect()->route('register');
     }
 
-    private function offer(): array
+    public function verify(Request $request, TelegramVerificationService $verifications, RegistrationService $registration): RedirectResponse
     {
-        $locale =
-            app()->getLocale();
+        $data = $request->validate(['code' => ['required', 'string', 'regex:/^\d{6}$/']]);
+        $verification = $verifications->fromSession($request->session()->get(self::SESSION_KEY), TelegramVerificationPurpose::Registration);
+        $draft = $request->session()->get('registration.draft');
+        abort_unless($verification !== null && is_array($draft), 404);
+        $verifications->verify($verification, $data['code']);
+        $user = $registration->register($draft['data'], $draft['locale'], $draft['ip'], $draft['agent'], $verification);
+        Auth::login($user);
+        $request->session()->forget([self::SESSION_KEY, 'registration.draft']);
+        $request->session()->regenerate();
 
-        return [
-            'version' => (string)
-                config(
-                    'registration.offer.version',
-                ),
+        return redirect()->route('office');
+    }
 
-            'locale' => $locale,
+    public function resend(Request $request, TelegramVerificationService $verifications): RedirectResponse
+    {
+        $verification = $verifications->fromSession($request->session()->get(self::SESSION_KEY), TelegramVerificationPurpose::Registration);
+        abort_if($verification === null, 404);
+        try {
+            $verifications->resend($verification);
+        } catch (RuntimeException) {
+            throw ValidationException::withMessages(['code' => __('messages.telegramUnavailable')]);
+        }
 
-            'url' => (string)
-                config(
-                    sprintf(
-                        'registration.offer.documents.%s',
-                        $locale,
-                    ),
-                    config(
-                        'registration.offer.documents.ru',
-                    ),
-                ),
-        ];
+        return redirect()->route('register');
+    }
+
+    public function edit(Request $request, TelegramVerificationService $verifications): RedirectResponse
+    {
+        $verifications->revoke($verifications->fromSession($request->session()->get(self::SESSION_KEY), TelegramVerificationPurpose::Registration));
+        $request->session()->forget(self::SESSION_KEY);
+
+        return redirect()->route('register');
     }
 }

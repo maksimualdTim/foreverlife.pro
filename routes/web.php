@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\Api\LedgerTransactionController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegistrationController;
 use App\Http\Controllers\Auth\SponsorController;
+use App\Http\Controllers\Auth\TelegramLinkController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\Office\BalanceController;
@@ -43,7 +45,7 @@ Route::middleware('guest')
                 LoginController::class,
                 'store',
             ],
-        )->name('login.store');
+        )->middleware('throttle:auth-flows')->name('login.store');
 
         Route::get(
             '/login/branch',
@@ -77,7 +79,7 @@ Route::middleware('guest')
             ],
         )->name(
             'register.store',
-        );
+        )->middleware('throttle:auth-flows');
 
         Route::get(
             '/register/sponsors',
@@ -89,26 +91,24 @@ Route::middleware('guest')
             'register.sponsors',
         );
 
-        Route::get(
-            '/register/activation/status',
-            [
-                RegistrationController::class,
-                'activationStatus',
-            ],
-        )->name(
-            'register.activation.status',
-        );
+        Route::post('/register/verify', [RegistrationController::class, 'verify'])->middleware('throttle:auth-flows')->name('register.verify');
+        Route::post('/register/resend', [RegistrationController::class, 'resend'])->middleware('throttle:auth-flows')->name('register.resend');
+        Route::post('/register/edit', [RegistrationController::class, 'edit'])->name('register.edit');
 
-        Route::post(
-            '/register/activation/resend',
-            [
-                RegistrationController::class,
-                'resendActivation',
-            ],
-        )->name(
-            'register.activation.resend',
-        );
+        Route::get('/forgot-password', [PasswordResetController::class, 'create'])->name('password.request');
+        Route::post('/forgot-password', [PasswordResetController::class, 'store'])->middleware('throttle:auth-flows')->name('password.email');
+        Route::post('/forgot-password/branch', [PasswordResetController::class, 'selectBranch'])->middleware('throttle:auth-flows')->name('password.branch');
+        Route::post('/forgot-password/verify', [PasswordResetController::class, 'verify'])->middleware('throttle:auth-flows')->name('password.verify');
+        Route::post('/forgot-password/resend', [PasswordResetController::class, 'resend'])->middleware('throttle:auth-flows')->name('password.resend');
+        Route::delete('/forgot-password', [PasswordResetController::class, 'destroy'])->name('password.cancel');
+        Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:auth-flows')->name('password.update');
     });
+
+Route::middleware(['auth', 'not-banned'])->group(function (): void {
+    Route::get('/telegram/link', [TelegramLinkController::class, 'create'])->name('telegram.link');
+    Route::post('/telegram/link', [TelegramLinkController::class, 'store'])->middleware('throttle:auth-flows')->name('telegram.link.store');
+    Route::delete('/telegram/link', [TelegramLinkController::class, 'destroy'])->name('telegram.link.skip');
+});
 
 Route::delete(
     '/logout',

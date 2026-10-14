@@ -6,6 +6,7 @@ namespace App\Services\Wallet;
 
 use App\Enums\UserStatus;
 use App\Jobs\SendTransferTelegramNotification;
+use App\Jobs\SendUserTransferTelegramNotification;
 use App\Models\LedgerTransaction;
 use App\Models\Notification;
 use App\Models\User;
@@ -456,6 +457,13 @@ final class TransferService
             SendTransferTelegramNotification::dispatch(
                 $transaction->id,
             )->afterCommit();
+
+            foreach (['sender', 'recipient'] as $participant) {
+                $participantId = $transaction->metadata[$participant]['id'];
+                if (User::query()->whereKey($participantId)->whereNotNull('telegram_user_id')->exists()) {
+                    SendUserTransferTelegramNotification::dispatch($transaction->id, $participantId)->afterCommit();
+                }
+            }
         }
 
         return $transaction;

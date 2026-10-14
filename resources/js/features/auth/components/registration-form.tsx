@@ -16,6 +16,8 @@ import { useTranslation } from 'react-i18next';
 import PasswordField from './password-field';
 import PhoneField from './phone-field';
 import SponsorField from './sponsor-field';
+import type { RegistrationDraft } from '../types';
+import type { SponsorSearchItem } from '../api/sponsors';
 
 import {
   createRegisterSchema,
@@ -24,6 +26,8 @@ import {
 } from '../schemas/register';
 
 type Props = {
+  draft?: RegistrationDraft;
+  sponsor?: SponsorSearchItem | null;
   offer: {
     version: string;
 
@@ -33,7 +37,11 @@ type Props = {
   };
 };
 
-export default function RegistrationForm({ offer }: Props) {
+export default function RegistrationForm({
+  offer,
+  draft = {},
+  sponsor,
+}: Props) {
   const { t } = useTranslation();
 
   const [processing, setProcessing] = useState(false);
@@ -49,19 +57,19 @@ export default function RegistrationForm({ offer }: Props) {
     resolver: zodResolver(schema),
 
     defaultValues: {
-      sponsorId: undefined,
+      sponsorId: draft.sponsor_id,
 
-      firstName: '',
+      firstName: draft.first_name ?? '',
 
-      lastName: '',
+      lastName: draft.last_name ?? '',
 
-      phone: '',
+      phone: draft.phone ?? '',
 
       password: '',
 
       confirmPassword: '',
 
-      agreementAccepted: false,
+      agreementAccepted: draft.agreement_accepted ?? false,
     },
   });
 
@@ -163,6 +171,7 @@ export default function RegistrationForm({ offer }: Props) {
             render={({ field }) => (
               <SponsorField
                 value={field.value}
+                initialSponsor={sponsor}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
                 error={errors.sponsorId?.message}

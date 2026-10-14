@@ -38,28 +38,6 @@
         "continue": "Davom etish",
         "openDocument": "Hujjatni ochish"
       },
-      "telegram": {
-        "title": "Hisobni faollashtiring",
-        "subtitle": "{{phone}} raqamini Telegram orqali tasdiqlang.",
-        "step1Title": "Telegramni oching",
-        "step1Description": "Telegramga o‘tish uchun quyidagi tugmani bosing.",
-        "step2Title": "Botni ishga tushiring",
-        "step2Description": "Hisobni bog‘lash uchun Telegramda «Start»ni bosing.",
-        "step3Title": "Hisobni tasdiqlang",
-        "step3Description": "Faollashtirishni yakunlash uchun bot ko‘rsatmalariga amal qiling.",
-        "openTelegram": "Telegramni ochish",
-        "hint": "Faollashtirish yakunlanmaguncha sahifani yopmang.",
-        "back": "Orqaga",
-        "open": "Telegramni ochish",
-        "waiting": "Raqam tasdiqlanishi kutilmoqda",
-        "completing": "Ro‘yxatdan o‘tish yakunlanmoqda",
-        "expired": "Havola muddati tugadi. Yangisini so‘rang.",
-        "resend": "Yangi havola olish",
-        "error": "Faollashtirishni tekshirib bo‘lmadi. Avtomatik qayta uriniladi.",
-        "step1": "Telegram botini oching.",
-        "step2": "Raqamni tasdiqlash tugmasini bosing.",
-        "step3": "Telegram tugmasi orqali raqamingizni yuboring."
-      },
       "offer": {
         "acceptPrefix": "Men tanishdim va qabul qilaman:",
         "link": "ommaviy oferta shartlarini"
@@ -86,6 +64,45 @@
       "continue": "Davom etish",
       "alreadyHaveAccount": "Hisobingiz bormi?",
       "login": "Kirish"
+    },
+    "otp": {
+      "title": "Telefon raqamingizni tasdiqlang",
+      "subtitle": "Raqam: {{phone}}. Tasdiqlash kodi Telegram orqali keladi va 15 daqiqa amal qiladi.",
+      "openStep": "Telegramda botimizni oching.",
+      "contactStep": "Botdagi tugmani bosib, o‘z kontaktingizni ulashing.",
+      "codeStep": "Olingan kodni shu sahifaga kiriting.",
+      "openTelegram": "Telegramni ochish",
+      "waiting": "Kontakt tasdiqlanishini kutmoqdamiz…",
+      "label": "Telegramdagi kod",
+      "remaining": "Kod yana {{time}} amal qiladi",
+      "expired": "Kodning amal qilish muddati tugadi. Yangi kod so‘rang.",
+      "locked": "Noto‘g‘ri urinishlar juda ko‘p. Kod muddati tugagach, yangi kod so‘rang.",
+      "verify": "Kodni tasdiqlash",
+      "resend": "Kodni qayta yuborish",
+      "linkExpired": "Tasdiqlash sessiyasi muddati tugadi. Formaga qaytib, qaytadan boshlang.",
+      "editRegistration": "Ma’lumotlarni tuzatish uchun qaytish"
+    },
+    "recovery": {
+      "title": "Parolni tiklash",
+      "subtitle": "Telefon raqamingizni kiriting. Telegram ulangan bo‘lsa, kodni darhol yuboramiz. Aks holda raqamingizni botimiz orqali tasdiqlang.",
+      "market": "Hisob tarmog‘i",
+      "send": "Davom etish",
+      "newPassword": "Yangi parol yarating",
+      "passwordHint": "Raqam tasdiqlandi. Yangi parolni 15 daqiqa ichida o‘rnating.",
+      "save": "Yangi parolni saqlash",
+      "changePhone": "Raqam yoki tarmoqni o‘zgartirish",
+      "startAgain": "Qaytadan boshlash",
+      "backToLogin": "Kirish sahifasiga qaytish",
+      "success": "Parol o‘zgartirildi. Yangi parol bilan kiring.",
+      "branchTitle": "Hisob tarmog‘ini tanlang",
+      "branchSubtitle": "{{phone}} raqami ikkala tarmoqda ham ro‘yxatdan o‘tgan. Parolini tiklamoqchi bo‘lgan hisobni tanlang."
+    },
+    "telegramLink": {
+      "title": "Telegramni ulang",
+      "subtitle": "Hisobingizni botimizga ulang va pul o‘tkazmalari kabi bildirishnomalarni oling. Hozir ulashingiz yoki ulamasdan davom etishingiz mumkin.",
+      "link": "Telegramni ulash",
+      "skip": "Ulamasdan davom etish",
+      "share": "Botni oching va {{phone}} raqamli o‘z kontaktingizni ulashing."
     }
   },
   "validation": {

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature\Services\Auth;
 
 use App\Enums\UserStatus;
+use App\Models\TelegramVerification;
 use App\Models\User;
 use App\Services\Auth\RegistrationService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\TestWith;
-use RuntimeException;
 use Tests\TestCase;
 
 class RegistrationServiceTest extends TestCase
@@ -21,20 +21,20 @@ class RegistrationServiceTest extends TestCase
     #[TestWith(['UZ', 'ru'])]
     #[TestWith(['KZ', 'kk'])]
     #[TestWith(['UZ', 'uz'])]
-    public function test_creates_pending_account_in_sponsor_market_with_offer_wallet_and_hashed_activation(string $market, string $locale): void
+    public function test_creates_active_account_in_sponsor_market_only_after_otp_with_offer_and_wallet(string $market, string $locale): void
     {
         config(['services.telegram.bot_username' => 'forever_test_bot']);
         $sponsor = User::factory()->create(['market' => $market]);
-        $result = app(RegistrationService::class)->register($this->data($sponsor), $locale, '127.0.0.1', 'Test browser');
+        $result = app(RegistrationService::class)->register($this->data($sponsor), $locale, '127.0.0.1', 'Test browser', $this->verification());
 
-        $this->assertSame($market, $result->user->market);
-        $this->assertSame(UserStatus::Pending, $result->user->status);
-        $this->assertTrue(Hash::check('test-password', $result->user->password));
-        $this->assertDatabaseHas('user_agreements', ['user_id' => $result->user->id, 'locale' => $locale,
+        $this->assertSame($market, $result->market);
+        $this->assertSame(UserStatus::Active, $result->status);
+        $this->assertTrue(Hash::check('test-password', $result->password));
+        $this->assertDatabaseHas('user_agreements', ['user_id' => $result->id, 'locale' => $locale,
             'document_path' => '/documents/foreverlife_public_offer_'.$locale.'.pdf', 'ip_address' => '127.0.0.1']);
-        $this->assertDatabaseHas('ledger_accounts', ['user_id' => $result->user->id, 'asset_code' => 'BALANCE']);
-        $this->assertDatabaseHas('telegram_activations', ['user_id' => $result->user->id, 'token_hash' => hash('sha256', $result->activation->token)]);
-        $this->assertStringContainsString('?start='.$result->activation->token, $result->activation->url);
+        $this->assertDatabaseHas('ledger_accounts', ['user_id' => $result->id, 'asset_code' => 'BALANCE']);
+        $this->assertSame(123, $result->telegram_user_id);
+        $this->assertNotNull(TelegramVerification::query()->first()->consumed_at);
     }
 
     public function test_rejects_phone_already_registered_in_another_market(): void
@@ -43,7 +43,7 @@ class RegistrationServiceTest extends TestCase
         $sponsor = User::factory()->create(['market' => 'KZ']);
         User::factory()->create(['phone' => '+998901234567', 'market' => 'UZ']);
         try {
-            app(RegistrationService::class)->register($this->data($sponsor), 'kk', null, null);
+            app(RegistrationService::class)->register($this->data($sponsor), 'kk', null, null, $this->verification());
             $this->fail('Duplicate phone was accepted.');
         } catch (ValidationException $e) {
             $this->assertArrayHasKey('phone', $e->errors());
@@ -59,7 +59,7 @@ class RegistrationServiceTest extends TestCase
     {
         $sponsor = User::factory()->create(compact('status', 'role'));
         try {
-            app(RegistrationService::class)->register($this->data($sponsor), 'ru', null, null);
+            app(RegistrationService::class)->register($this->data($sponsor), 'ru', null, null, $this->verification());
             $this->fail('Unavailable sponsor was accepted.');
         } catch (ValidationException $e) {
             $this->assertArrayHasKey('sponsor_id', $e->errors());
@@ -68,20 +68,25 @@ class RegistrationServiceTest extends TestCase
         $this->assertDatabaseCount('ledger_accounts', 0);
     }
 
-    public function test_rolls_back_entire_registration_if_activation_cannot_be_issued(): void
+    public function test_unverified_code_never_creates_an_account_wallet_or_agreement(): void
     {
-        config(['services.telegram.bot_username' => '']);
         $sponsor = User::factory()->create();
+        $verification = $this->verification();
+        $verification->update(['verified_at' => null]);
         try {
-            app(RegistrationService::class)->register($this->data($sponsor), 'ru', null, null);
-            $this->fail('Missing bot configuration was accepted.');
-        } catch (RuntimeException $e) {
-            $this->assertStringContainsString('username', $e->getMessage());
+            app(RegistrationService::class)->register($this->data($sponsor), 'ru', null, null, $verification);
+            $this->fail('Unverified registration was accepted.');
+        } catch (ValidationException) {
+            $this->assertDatabaseCount('users', 1);
+            $this->assertDatabaseCount('ledger_accounts', 0);
+            $this->assertDatabaseCount('user_agreements', 0);
         }
-        $this->assertDatabaseCount('users', 1);
-        $this->assertDatabaseCount('ledger_accounts', 0);
-        $this->assertDatabaseCount('user_agreements', 0);
-        $this->assertDatabaseCount('telegram_activations', 0);
+    }
+
+    private function verification(): TelegramVerification
+    {
+        return TelegramVerification::factory()->create(['phone' => '+998901234567', 'telegram_user_id' => 123,
+            'contact_verified_at' => now(), 'verified_at' => now()]);
     }
 
     private function data(User $sponsor): array

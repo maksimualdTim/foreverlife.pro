@@ -1,52 +1,43 @@
-import { useTranslation } from 'react-i18next';
-import i18n from '@/i18n';
 import { Head } from '@inertiajs/react';
-
+import { useTranslation } from 'react-i18next';
 import RegistrationForm from '@/features/auth/components/registration-form';
-import TelegramActivationStep from '@/features/auth/components/telegram-activation';
+import TelegramVerificationStep from '@/features/auth/components/telegram-verification';
+import type {
+  RegistrationDraft,
+  TelegramVerification,
+} from '@/features/auth/types';
+import type { SponsorSearchItem } from '@/features/auth/api/sponsors';
 import AuthLayout from '@/layouts/auth-layout';
 
-export type RegistrationPageProps = {
-  pendingRegistration: {
-    userId: number;
-
-    phone: string;
-
-    activationUrl: string;
-
-    expiresAt: string;
-
-    expired: boolean;
-  } | null;
-
-  offer: {
-    version: string;
-
-    locale: string;
-
-    url: string;
-  };
+type Props = {
+  verification: TelegramVerification | null;
+  draft: RegistrationDraft;
+  sponsor: SponsorSearchItem | null;
+  offer: { version: string; locale: string; url: string };
 };
 
 export default function RegisterPage({
-  pendingRegistration,
+  verification,
+  draft,
+  sponsor,
   offer,
-}: RegistrationPageProps) {
-  useTranslation();
+}: Props) {
+  const { t } = useTranslation();
   return (
     <>
-      <Head title={i18n.t('ui.registration')} />
-
+      <Head title={t('ui.registration')} />
       <AuthLayout>
-        {pendingRegistration ? (
-          <TelegramActivationStep
-            phone={pendingRegistration.phone}
-            activationUrl={pendingRegistration.activationUrl}
-            expiresAt={pendingRegistration.expiresAt}
-            initiallyExpired={pendingRegistration.expired}
+        {verification ? (
+          <TelegramVerificationStep
+            key={`${verification.id}:${verification.otpExpiresAt}`}
+            verification={verification}
+            verifyUrl="/register/verify"
+            resendUrl="/register/resend"
+            backUrl="/register/edit"
+            backLabel={t('auth.otp.editRegistration')}
           />
         ) : (
-          <RegistrationForm offer={offer} />
+          <RegistrationForm offer={offer} draft={draft} sponsor={sponsor} />
         )}
       </AuthLayout>
     </>

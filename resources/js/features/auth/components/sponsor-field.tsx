@@ -13,6 +13,7 @@ import { searchSponsors, type SponsorSearchItem } from '../api/sponsors';
 import { useTranslation } from 'react-i18next';
 
 type Props = {
+  initialSponsor?: SponsorSearchItem | null;
   value?: number;
 
   onChange: (value: number | undefined) => void;
@@ -28,6 +29,7 @@ const MIN_SEARCH_LENGTH = 2;
 
 export default function SponsorField({
   value,
+  initialSponsor = null,
   onChange,
   onBlur,
   error,
@@ -49,7 +51,7 @@ export default function SponsorField({
    * the search result disappears.
    */
   const [selectedSponsor, setSelectedSponsor] =
-    useState<SponsorSearchItem | null>(null);
+    useState<SponsorSearchItem | null>(initialSponsor);
 
   const [debouncedQuery, setDebouncedQuery] = useState('');
 

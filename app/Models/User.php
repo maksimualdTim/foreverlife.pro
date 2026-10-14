@@ -31,6 +31,7 @@ class User extends Authenticatable
         'balance',
         'telegram_user_id',
         'telegram_username',
+        'telegram_locale',
         'status',
         'role',
         'phone_verified_at',
@@ -92,10 +93,10 @@ class User extends Authenticatable
         );
     }
 
-    public function telegramActivations(): HasMany
+    public function telegramVerifications(): HasMany
     {
         return $this->hasMany(
-            TelegramActivation::class,
+            TelegramVerification::class,
             'user_id',
         );
     }
