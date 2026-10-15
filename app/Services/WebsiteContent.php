@@ -4,16 +4,30 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\Product;
+
 final class WebsiteContent
 {
     /** @return array<string, array<string, mixed>> */
     public function products(string $locale): array
     {
-        $translations = trans('website.products', [], $locale);
         $products = [];
-
-        foreach (config('website.products') as $slug => $product) {
-            $products[$slug] = [...$product, ...$translations[$product['id']], 'slug' => $slug];
+        foreach (Product::query()->with('regions')->orderBy('id')->get() as $product) {
+            $translation = $product->translations[$locale];
+            $products[$product->slug] = [
+                'id' => $product->id,
+                'slug' => $product->slug,
+                'sku' => $product->sku,
+                'type' => $product->category_key,
+                'category' => $translation['category'],
+                'name' => $translation['name'],
+                'subtitle' => $translation['product_type'],
+                'card' => $translation['product_type'],
+                'description' => $translation['short_description'],
+                'sections' => $translation['details'],
+                'images' => $product->gallery,
+                'regions' => $product->regions->keyBy('region')->toArray(),
+            ];
         }
 
         return $products;
@@ -47,7 +61,7 @@ final class WebsiteContent
 
         return [
             'title' => $title.' — Forever Life',
-            'description' => mb_substr(preg_replace('/\s+/u', ' ', $description), 0, 180),
+            'description' => mb_substr(preg_replace('/\s+/u', ' ', strip_tags($description)), 0, 180),
             'canonical' => $alternates[$locale],
             'alternates' => $alternates,
             'image' => asset(($image ?? config('website.media.hero'))['src']),

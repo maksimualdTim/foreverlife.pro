@@ -1,6 +1,21 @@
 <?php
 
 return [
+    'productFields' => [
+        'name' => 'Nomi',
+        'category' => 'Toifa',
+        'product_type' => 'Mahsulot turi / hajmi',
+        'short_description' => 'Qisqacha tavsif',
+        'details' => 'Mahsulot tafsilotlari',
+        'sectionTitle' => 'Varaqa nomi',
+        'sectionContent' => 'Varaqa mazmuni',
+        'price' => 'Narxi',
+        'pv' => 'PV',
+        'stock' => 'Zaxira',
+    ],
+    'productSaved' => 'Mahsulot saqlandi.',
+    'productDeleted' => 'Mahsulot o‘chirildi.',
+    'productGalleryRequired' => '1–20 ta rasm qo‘shing.',
     'duplicatePhone' => 'Bu raqam bilan foydalanuvchi ro‘yxatdan o‘tgan.',
     'sponsorUnavailable' => 'Tanlangan homiy mavjud emas.',
     'positiveAmount' => 'Summa 0 dan katta bo‘lishi kerak.',

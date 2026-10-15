@@ -21,7 +21,7 @@
     </div>
     <div class="product-card-copy">
         <p class="eyebrow">
-            {{ __('website.types.' . $product['type']) }}
+            {{ $product['category'] }}
         </p>
         <h3>
             <a href="{{ route('website.product', ['locale' => $locale, 'slug' => $product['slug']]) }}">
@@ -31,5 +31,6 @@
         <p class="text-sm text-muted">
             {{ $product['subtitle'] }}
         </p>
+        <x-website.product-pricing :product="$product"/>
     </div>
 </article>

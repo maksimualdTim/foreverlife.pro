@@ -1,6 +1,21 @@
 <?php
 
 return [
+    'productFields' => [
+        'name' => 'Атауы',
+        'category' => 'Санат',
+        'product_type' => 'Өнім түрі / көлемі',
+        'short_description' => 'Қысқаша сипаттама',
+        'details' => 'Өнім туралы мәлімет',
+        'sectionTitle' => 'Қойынды атауы',
+        'sectionContent' => 'Қойынды мазмұны',
+        'price' => 'Бағасы',
+        'pv' => 'PV',
+        'stock' => 'Қор',
+    ],
+    'productSaved' => 'Тауар сақталды.',
+    'productDeleted' => 'Тауар жойылды.',
+    'productGalleryRequired' => '1–20 сурет қосыңыз.',
     'duplicatePhone' => 'Бұл нөмірмен пайдаланушы тіркелген.',
     'sponsorUnavailable' => 'Таңдалған демеуші қолжетімсіз.',
     'positiveAmount' => 'Сома 0-ден үлкен болуы тиіс.',

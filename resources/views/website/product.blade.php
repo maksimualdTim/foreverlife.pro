@@ -5,13 +5,13 @@
                 '@context' => 'https://schema.org',
                 '@type' => 'Product',
                 'name' => $product['name'],
-                'description' => $product['description'],
+                'description' => strip_tags($product['description']),
                 'image' => array_map(
                     fn(array $image): string => asset($image['src']),
                     $product['images'],
                 ),
                 'brand' => ['@type' => 'Brand', 'name' => 'Forever Life'],
-                'category' => __('website.types.' . $product['type']),
+                'category' => $product['category'],
                 'url' => $seo['canonical'],
             ];
             if ($product['sku'] !== '') {
@@ -60,7 +60,7 @@
                             type="button"
                             class="gallery-thumbnail"
                             data-image="{{ $image['src'] }}"
-                            data-srcset="{{ $image['srcset'] }}"
+                            data-srcset="{{ $image['srcset'] ?? '' }}"
                             data-alt="{{ $product['name'] . ' · ' . __('website.image', ['number' => $loop->iteration]) }}"
                             aria-label="{{ __('website.image', ['number' => $loop->iteration]) }}"
                             aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
@@ -83,7 +83,7 @@
                 class="eyebrow"
                 href="{{ route('website.category', ['locale' => $locale, 'type' => $product['type']]) }}"
             >
-                {{ __('website.types.' . $product['type']) }}
+                {{ $product['category'] }}
             </a>
             <h1>
                 {{ $product['name'] }}
@@ -91,9 +91,10 @@
             <p class="text-xl text-muted">
                 {{ $product['subtitle'] }}
             </p>
-            <p class="product-description">
-                {{ $product['description'] }}
-            </p>
+            <div class="product-description prose-content">
+                {!! $product['description'] !!}
+            </div>
+            <x-website.product-pricing :product="$product"/>
             <x-website.product-actions :product="$product" class="product-detail-actions"/>
             <a class="button" href="{{ route('website.page', ['locale' => $locale, 'page' => 'contacts']) }}">
                 {{ __('website.nav.contacts') }} ↗
@@ -135,21 +136,7 @@
                                 {{ $section['title'] }}
                             </h3>
                             <div class="prose-content">
-                                @foreach (explode("\n", $section['text']) as $paragraph)
-                                    @if (trim($paragraph) !== '')
-                                        <p>
-                                            {{ $paragraph }}
-                                        </p>
-                                    @endif
-                                @endforeach
-                                @foreach ($section['links'] as $link)
-                                    <p>
-                                        <a class="text-link" href="{{ $link }}" target="_blank" rel="noopener">
-                                            {{ __('website.certificate', ['number' => $loop->iteration]) }}
-                                            ↗
-                                        </a>
-                                    </p>
-                                @endforeach
+                                {!! $section['content'] !!}
                             </div>
                         </section>
                     @endforeach

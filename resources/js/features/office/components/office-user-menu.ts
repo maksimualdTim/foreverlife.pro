@@ -293,8 +293,29 @@ const adminMaintenanceItem: OfficeNavigationItem = {
   icon: Wrench,
 };
 
+const adminShopItem: OfficeNavigationItem = {
+  id: 'shop',
+  labelKey: 'shop',
+  icon: Store,
+  children: [
+    {
+      id: 'products',
+      labelKey: 'products',
+      href: '/office/admin/products',
+      icon: ShoppingBasket,
+    },
+    {
+      id: 'shopOrders',
+      labelKey: 'shopOrders',
+      href: '/office/admin/orders',
+      icon: History,
+    },
+  ],
+};
+
 const administratorSidebar = [
   ...adminSidebar,
+  adminShopItem,
   adminPaymentRatesItem,
   adminMaintenanceItem,
 ];
@@ -337,6 +358,7 @@ const adminMobileMore: OfficeNavigationItem[] = [
 
 const administratorMobileMore = [
   ...adminMobileMore,
+  adminShopItem,
   adminPaymentRatesItem,
   adminMaintenanceItem,
 ];
@@ -391,6 +413,7 @@ export function isOfficeRouteAvailable(href: string): boolean {
     '/catalog',
 
     '/office/admin/users',
+    '/office/admin/products',
     '/office/admin/settings/payments',
     '/office/admin/settings/maintenance',
   ].includes(href);

@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 final class WebsiteLocaleRedirectTest extends TestCase
 {
+    use LazilyRefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -132,7 +135,7 @@ final class WebsiteLocaleRedirectTest extends TestCase
         $response = $this->get('/'.$locale.'/catalog');
 
         $response->assertOk()->assertHeaderMissing('Set-Cookie')
-            ->assertHeader('Cache-Control', 'max-age=300, public');
+            ->assertHeader('Cache-Control', 'max-age=0, public');
         $document = new \DOMDocument;
         @$document->loadHTML($response->getContent());
         $xpath = new \DOMXPath($document);

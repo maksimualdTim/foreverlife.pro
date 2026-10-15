@@ -25,7 +25,9 @@ final class SetWebsiteLocale
             $response->headers->set('Content-Language', $locale);
 
             if ($response->getStatusCode() === 200) {
-                $response->setPublic()->setMaxAge(300)->setEtag(hash('sha256', $response->getContent()));
+                $hasRegionalPrices = $request->routeIs('website.home', 'website.catalog', 'website.category', 'website.product')
+                    || in_array($request->route('page'), ['parfume', 'self-care'], true);
+                $response->setPublic()->setMaxAge($hasRegionalPrices ? 0 : 300)->setEtag(hash('sha256', $response->getContent()));
                 $response->isNotModified($request);
             }
 

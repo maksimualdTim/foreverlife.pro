@@ -1551,6 +1551,8 @@ Jadval 2026-yil 14-fevralda e’lon qilingan tasvir asosida berilgan.',
         ],
     ],
     'shop_ui' => [
+        'region' => 'Hudud',
+        'out_of_stock' => 'Sotuvda yo‘q',
         'search' => 'Qidiruv',
         'search_shop' => 'Do‘kondan qidirish',
         'favorites' => 'Sevimlilar',

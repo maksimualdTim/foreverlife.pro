@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use Illuminate\Support\Facades\DB;
+use Database\Seeders\ProductSeeder;
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 final class WebsiteTest extends TestCase
 {
+    use LazilyRefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->app['url']->forceRootUrl('http://localhost');
         $this->withoutVite();
+        $this->seed(ProductSeeder::class);
     }
 
     public static function publicPages(): array
@@ -37,13 +41,8 @@ final class WebsiteTest extends TestCase
     }
 
     #[DataProvider('publicPages')]
-    public function test_renders_localized_content_metadata_and_assets_without_database_queries(string $locale, string $path, string $word): void
+    public function test_renders_localized_content_metadata_and_assets_from_the_catalog(string $locale, string $path, string $word): void
     {
-        $queries = [];
-        DB::listen(function ($query) use (&$queries): void {
-            $queries[] = $query->sql;
-        });
-
         $response = $this->get('/'.$locale.$path);
 
         $response->assertOk()->assertHeader('Content-Language', $locale)
@@ -52,7 +51,6 @@ final class WebsiteTest extends TestCase
             ->assertSee('rel="canonical" href="http://localhost/'.$locale.$path.'"', false)
             ->assertSee('hreflang="uz"', false)->assertSee('hreflang="ru"', false)->assertSee('hreflang="kk"', false)->assertSee('hreflang="x-default"', false)
             ->assertSee('application/ld+json')->assertDontSee('data-page=')->assertDontSee('website.');
-        $this->assertSame([], $queries);
         $document = new \DOMDocument;
         @$document->loadHTML($response->getContent());
         $xpath = new \DOMXPath($document);

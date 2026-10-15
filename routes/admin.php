@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\ImpersonationController;
 use App\Http\Controllers\Admin\OfficeMaintenanceSettingsController;
 use App\Http\Controllers\Admin\PaymentSettingsController;
+use App\Http\Controllers\Admin\ProductController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware([
@@ -16,6 +17,8 @@ Route::middleware([
     ->prefix('office/admin')
     ->name('admin.')
     ->group(function (): void {
+        Route::resource('products', ProductController::class)->except('show');
+
         Route::get(
             '/settings/payments',
             [PaymentSettingsController::class, 'index'],

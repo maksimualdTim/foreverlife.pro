@@ -87,7 +87,7 @@ final class WebsiteController extends Controller
             'data' => $data,
             'seo' => $this->content->seo($locale, 'website.page', compact('page'), $data['title'], $data['description']),
             'breadcrumbs' => [['label' => $data['title'], 'url' => route('website.page', compact('locale', 'page'))]],
-            'products' => array_map(fn (string $slug): array => $products[$slug], $featuredSlugs),
+            'products' => array_values(Arr::only($products, $featuredSlugs)),
             'articles' => $this->content->articles($locale),
         ]);
     }
@@ -139,7 +139,7 @@ final class WebsiteController extends Controller
             'seo' => $this->content->seo($locale, 'website.product', compact('slug'), $product['name'].' · '.$product['subtitle'], $product['name'].': '.$product['description'], $product['images'][0]),
             'breadcrumbs' => [
                 ['label' => __('website.catalog.title'), 'url' => route('website.catalog', compact('locale'))],
-                ['label' => __('website.types.'.$product['type']), 'url' => route('website.category', ['locale' => $locale, 'type' => $product['type']])],
+                ['label' => $product['category'], 'url' => route('website.category', ['locale' => $locale, 'type' => $product['type']])],
                 ['label' => $product['name'], 'url' => route('website.product', compact('locale', 'slug'))],
             ],
             'related' => array_slice(array_values(array_filter($products, fn (array $related): bool => $related['type'] === $product['type'] && $related['slug'] !== $slug)), 0, 4),
@@ -219,7 +219,7 @@ final class WebsiteController extends Controller
     public function sitemap(): Response
     {
         return response()->view('website.sitemap', [
-            'products' => config('website.products'),
+            'products' => $this->content->products(config('website.default_locale')),
             'articles' => config('website.articles'),
             'pages' => ['about', 'team', 'parfume', 'self-care', 'blog', 'contacts'],
         ])->header('Content-Type', 'application/xml; charset=UTF-8')->setPublic()->setMaxAge(3600);

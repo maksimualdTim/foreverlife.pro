@@ -6,6 +6,13 @@
     data-cart-label="{{ __('website.shop_ui.cart') }}"
     data-favorites-label="{{ __('website.shop_ui.favorites') }}"
 >
+    <div class="site-container flex items-center justify-end gap-2 border-b border-current/10 py-2 text-xs">
+        <label for="shop-region">{{ __('website.shop_ui.region') }}</label>
+        <select id="shop-region" data-shop-region class="rounded-md border border-current/20 bg-transparent px-2 py-1 text-sm">
+            <option value="uz" selected>Uzbekiston</option>
+            <option value="kk">Qazaqstan</option>
+        </select>
+    </div>
     <div class="site-container header-inner">
         <a
             href="{{ route('website.home', ['locale' => $locale]) }}"

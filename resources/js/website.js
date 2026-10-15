@@ -1,3 +1,39 @@
+const regionStorageKey = 'shop-region';
+const regionSelectors = [...document.querySelectorAll('[data-shop-region]')];
+const applyRegion = (value) => {
+  const region = ['uz', 'kk'].includes(value) ? value : 'uz';
+  regionSelectors.forEach((selector) => {
+    selector.value = region;
+  });
+  document.querySelectorAll('[data-region-offer]').forEach((offer) => {
+    offer.hidden = offer.dataset.regionOffer !== region;
+  });
+};
+const loadRegion = () => {
+  let region = 'uz';
+  try {
+    region = localStorage.getItem(regionStorageKey) || 'uz';
+  } catch {
+    /* Storage can be unavailable in private browsing. */
+  }
+  applyRegion(region);
+};
+regionSelectors.forEach((selector) => {
+  selector.addEventListener('change', () => {
+    applyRegion(selector.value);
+    try {
+      localStorage.setItem(regionStorageKey, selector.value);
+    } catch {
+      /* The selection still works without persistence. */
+    }
+  });
+});
+window.addEventListener('pageshow', loadRegion);
+window.addEventListener('storage', (event) => {
+  if (event.key === regionStorageKey) loadRegion();
+});
+loadRegion();
+
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 

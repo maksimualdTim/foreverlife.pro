@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
 final class WebsiteSessionTest extends TestCase
 {
+    use LazilyRefreshDatabase;
+
     public function test_guests_receive_no_account_details_and_the_response_cannot_be_cached(): void
     {
         $this->getJson('/website/session')
@@ -36,7 +39,7 @@ final class WebsiteSessionTest extends TestCase
 
         $this->actingAs($user)->get('/ru')
             ->assertOk()
-            ->assertHeader('Cache-Control', 'max-age=300, public')
+            ->assertHeader('Cache-Control', 'max-age=0, public')
             ->assertDontSee('PrivateFirstname')
             ->assertDontSee('PrivateLastname');
     }

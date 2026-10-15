@@ -1610,6 +1610,8 @@ Essence (Niacinamide / Collagen / Hyaluronic Acid) — усиление ночн
         ],
     ],
     'shop_ui' => [
+        'region' => 'Регион',
+        'out_of_stock' => 'Нет в наличии',
         'search' => 'Поиск',
         'search_shop' => 'Поиск по магазину',
         'favorites' => 'Избранное',

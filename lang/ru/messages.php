@@ -1,6 +1,21 @@
 <?php
 
 return [
+    'productFields' => [
+        'name' => 'Название',
+        'category' => 'Категория',
+        'product_type' => 'Тип продукта / объём',
+        'short_description' => 'Краткое описание',
+        'details' => 'Детали продукта',
+        'sectionTitle' => 'Название вкладки',
+        'sectionContent' => 'Содержимое вкладки',
+        'price' => 'Цена',
+        'pv' => 'PV',
+        'stock' => 'Остаток',
+    ],
+    'productSaved' => 'Товар сохранён.',
+    'productDeleted' => 'Товар удалён.',
+    'productGalleryRequired' => 'Добавьте от 1 до 20 изображений.',
     'duplicatePhone' => 'Пользователь с таким номером уже зарегистрирован.',
     'sponsorUnavailable' => 'Выбранный спонсор недоступен.',
     'positiveAmount' => 'Сумма должна быть больше 0.',
