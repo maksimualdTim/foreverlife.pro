@@ -97,7 +97,7 @@ final class PasswordResetController extends Controller
             $user = $verifications->eligibleUser($verified);
             $user->forceFill(['password' => $data['password'], 'remember_token' => Str::random(60),
                 'telegram_user_id' => $verified->telegram_user_id, 'telegram_username' => $verified->telegram_username,
-                'telegram_locale' => $verified->locale, 'phone_verified_at' => $verified->contact_verified_at])->save();
+                'phone_verified_at' => $verified->contact_verified_at])->save();
             if (config('session.driver') === 'database') {
                 DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
             }

@@ -89,7 +89,8 @@ final class TelegramVerificationService
     public function bind(string $token, int $telegramUserId): TelegramVerification
     {
         return DB::transaction(function () use ($token, $telegramUserId): TelegramVerification {
-            $verification = TelegramVerification::query()->where('token_hash', hash('sha256', $token))->first();
+            $verification = TelegramVerification::query()->whereIn('purpose', TelegramVerificationPurpose::cases())
+                ->where('token_hash', hash('sha256', $token))->first();
             if ($verification === null || $telegramUserId <= 0) {
                 $this->fail('verificationExpired');
             }
@@ -108,7 +109,8 @@ final class TelegramVerificationService
     public function confirmContact(int $telegramUserId, string $phone, ?string $username): TelegramVerification
     {
         return DB::transaction(function () use ($telegramUserId, $phone, $username): TelegramVerification {
-            $verification = TelegramVerification::query()->where('telegram_user_id', $telegramUserId)
+            $verification = TelegramVerification::query()->whereIn('purpose', TelegramVerificationPurpose::cases())
+                ->where('telegram_user_id', $telegramUserId)
                 ->whereNull('revoked_at')->whereNull('consumed_at')->where('expires_at', '>', now())
                 ->whereNotNull('bound_at')->latest('bound_at')->latest('id')->first();
             if ($verification === null) {
@@ -131,17 +133,7 @@ final class TelegramVerificationService
             }
             $verification->update(['contact_verified_at' => now(), 'telegram_username' => $username]);
 
-            if ($verification->purpose === TelegramVerificationPurpose::TelegramLink) {
-                $user = $this->eligibleUser($verification);
-                $user->update(['telegram_user_id' => $telegramUserId, 'telegram_username' => $username,
-                    'telegram_locale' => $verification->locale, 'phone_verified_at' => now()]);
-                $verification->update(['consumed_at' => now()]);
-                $this->bot->sendMessage($telegramUserId, __('messages.telegramLinked', [], $verification->locale), [
-                    'reply_markup' => ['remove_keyboard' => true],
-                ]);
-            } else {
-                $this->sendOtp($verification);
-            }
+            $this->sendOtp($verification);
 
             return $verification;
         });

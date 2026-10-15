@@ -129,10 +129,6 @@ final class LoginController extends Controller
             ->session()
             ->regenerate();
 
-        if ($request->user()?->telegram_user_id === null) {
-            return redirect()->route('telegram.link');
-        }
-
         return redirect()->intended(
             route(
                 'office',
@@ -299,10 +295,6 @@ final class LoginController extends Controller
         $request
             ->session()
             ->regenerate();
-
-        if ($request->user()?->telegram_user_id === null) {
-            return redirect()->route('telegram.link');
-        }
 
         return redirect()->intended(
             route(

@@ -40,11 +40,8 @@ return [
 Код 15 минут жарамды. Оны Forever Life сайтында енгізіңіз. Кодты ешкімге бермеңіз.',
     'otpPurpose_registration' => 'Тіркелу',
     'otpPurpose_password_reset' => 'Құпиясөзді қалпына келтіру',
-    'telegramLinked' => 'Telegram байланыстырылды. Енді Forever Life хабарламаларын аласыз. Сайтқа оралыңыз.',
     'telegramReturnToWebsite' => 'Код жіберілді. Оны сайтта енгізіңіз. 15 минуттан кейін сайтта жаңа код сұрауға болады.',
-    'telegramStartFromWebsite' => 'Нөмірді растау немесе хабарламаларды қосу үшін Forever Life сайтындағы сілтеме арқылы ботты ашыңыз.',
+    'telegramStartFromWebsite' => 'Тіркелу немесе құпиясөзді қалпына келтіру кезінде нөмірді растау үшін Forever Life сайтындағы сілтеме арқылы ботты ашыңыз.',
     'telegramUnavailable' => 'Telegram-мен байланысу мүмкін болмады. Кейінірек көріңіз.',
     'accountRecoveryUnavailable' => 'Бұл аккаунтты қалпына келтіру мүмкін болмады. Нөмір мен тармақты тексеріңіз немесе қолдау қызметіне хабарласыңыз.',
-    'telegramTransferSent' => 'Сіз :name пайдаланушысына :amount USD аудардыңыз.',
-    'telegramTransferReceived' => 'Сіз :name пайдаланушысынан :amount USD алдыңыз.',
 ];

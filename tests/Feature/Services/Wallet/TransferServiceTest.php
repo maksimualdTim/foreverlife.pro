@@ -25,9 +25,11 @@ class TransferServiceTest extends TestCase
 
     public function test_transfer_between_markets_posts_balanced_entries_updates_projections_and_notifies_once(): void
     {
-        Queue::fake([SendTransferTelegramNotification::class]);
+        Queue::fake();
         $sender = $this->partner('100.00', 'UZ');
         $receiver = $this->partner('5.00', 'KZ');
+        $sender->update(['telegram_user_id' => 123]);
+        $receiver->update(['telegram_user_id' => 456]);
         $uuid = (string) Str::uuid();
         $service = app(TransferService::class);
         $transaction = $service->transfer($sender, $receiver->id, '12.34', $uuid);
@@ -44,6 +46,7 @@ class TransferServiceTest extends TestCase
         $this->assertDatabaseHas('notifications', ['user_id' => $receiver->id, 'type' => 'funds_received']);
         Queue::assertPushed(SendTransferTelegramNotification::class, fn ($job): bool => $job->transactionId === $transaction->id && $job->afterCommit === true);
         Queue::assertPushed(SendTransferTelegramNotification::class, 1);
+        Queue::assertCount(1);
     }
 
     #[TestWith(['amount'])]

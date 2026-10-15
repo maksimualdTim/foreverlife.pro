@@ -26,7 +26,7 @@ class AuthFlowTest extends TestCase
     public function test_login_normalizes_kazakh_phone_and_authenticates_the_kz_branch(): void
     {
         $user = User::factory()->create(['market' => 'KZ', 'phone' => '+77012345678']);
-        $this->post('/login', ['phone' => '+7 (701) 234-56-78', 'password' => 'password', 'remember' => true])->assertRedirect('/telegram/link');
+        $this->post('/login', ['phone' => '+7 (701) 234-56-78', 'password' => 'password', 'remember' => true])->assertRedirect('/office');
         $this->assertAuthenticatedAs($user);
     }
 
@@ -36,7 +36,7 @@ class AuthFlowTest extends TestCase
         $kz = User::factory()->create(['phone' => '+998901234567', 'market' => 'KZ']);
         $this->post('/login', ['phone' => '+998901234567', 'password' => 'password'])->assertRedirect('/login/branch');
         $this->assertGuest();
-        $this->post('/login/branch', ['market' => 'KZ'])->assertRedirect('/telegram/link');
+        $this->post('/login/branch', ['market' => 'KZ'])->assertRedirect('/office');
         $this->assertAuthenticatedAs($kz);
         $this->delete('/logout')->assertRedirect('/login');
         $this->assertGuest();
@@ -107,12 +107,24 @@ class AuthFlowTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_registered_telegram_user_skips_link_suggestion_and_preserves_intended_destination(): void
+    #[TestWith([null])]
+    #[TestWith([123])]
+    public function test_login_preserves_intended_destination_regardless_of_telegram_account(?int $telegramUserId): void
     {
-        $user = User::factory()->create(['phone' => '+998901234567', 'telegram_user_id' => 123]);
+        $user = User::factory()->create(['phone' => '+998901234567', 'telegram_user_id' => $telegramUserId]);
         $this->withSession(['url.intended' => '/office/settings'])->post('/login', ['phone' => $user->phone, 'password' => 'password'])
             ->assertRedirect('/office/settings');
         $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_optional_telegram_linking_endpoints_are_unavailable(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->get('/telegram/link')->assertNotFound();
+        $this->post('/telegram/link')->assertNotFound();
+        $this->delete('/telegram/link')->assertNotFound();
+        $this->assertDatabaseCount('telegram_verifications', 0);
     }
 
     public function test_missing_bot_configuration_keeps_registration_form_and_creates_no_account(): void

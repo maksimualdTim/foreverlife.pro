@@ -96,13 +96,6 @@
       "success": "Parol o‘zgartirildi. Yangi parol bilan kiring.",
       "branchTitle": "Hisob tarmog‘ini tanlang",
       "branchSubtitle": "{{phone}} raqami ikkala tarmoqda ham ro‘yxatdan o‘tgan. Parolini tiklamoqchi bo‘lgan hisobni tanlang."
-    },
-    "telegramLink": {
-      "title": "Telegramni ulang",
-      "subtitle": "Hisobingizni botimizga ulang va pul o‘tkazmalari kabi bildirishnomalarni oling. Hozir ulashingiz yoki ulamasdan davom etishingiz mumkin.",
-      "link": "Telegramni ulash",
-      "skip": "Ulamasdan davom etish",
-      "share": "Botni oching va {{phone}} raqamli o‘z kontaktingizni ulashing."
     }
   },
   "validation": {

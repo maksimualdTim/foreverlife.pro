@@ -40,11 +40,8 @@ return [
 Kod 15 daqiqa amal qiladi. Uni Forever Life saytiga kiriting. Kodni hech kimga bermang.',
     'otpPurpose_registration' => 'ro‘yxatdan o‘tish',
     'otpPurpose_password_reset' => 'parolni tiklash',
-    'telegramLinked' => 'Telegram ulandi. Endi Forever Life bildirishnomalarini olasiz. Saytga qayting.',
     'telegramReturnToWebsite' => 'Kod yuborildi. Uni saytga kiriting. 15 daqiqadan keyin saytda yangi kod so‘rashingiz mumkin.',
-    'telegramStartFromWebsite' => 'Raqamni tasdiqlash yoki bildirishnomalarni ulash uchun Forever Life saytidagi havola orqali botni oching.',
+    'telegramStartFromWebsite' => 'Ro‘yxatdan o‘tish yoki parolni tiklashda raqamni tasdiqlash uchun Forever Life saytidagi havola orqali botni oching.',
     'telegramUnavailable' => 'Telegram bilan bog‘lanib bo‘lmadi. Keyinroq urinib ko‘ring.',
     'accountRecoveryUnavailable' => 'Bu hisobni tiklab bo‘lmadi. Raqam va tarmoqni tekshiring yoki qo‘llab-quvvatlash xizmatiga murojaat qiling.',
-    'telegramTransferSent' => 'Siz :name foydalanuvchisiga :amount USD yubordingiz.',
-    'telegramTransferReceived' => 'Siz :name foydalanuvchisidan :amount USD oldingiz.',
 ];

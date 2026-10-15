@@ -5,7 +5,6 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegistrationController;
 use App\Http\Controllers\Auth\SponsorController;
-use App\Http\Controllers\Auth\TelegramLinkController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\Office\BalanceController;
@@ -103,12 +102,6 @@ Route::middleware('guest')
         Route::delete('/forgot-password', [PasswordResetController::class, 'destroy'])->name('password.cancel');
         Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:auth-flows')->name('password.update');
     });
-
-Route::middleware(['auth', 'not-banned'])->group(function (): void {
-    Route::get('/telegram/link', [TelegramLinkController::class, 'create'])->name('telegram.link');
-    Route::post('/telegram/link', [TelegramLinkController::class, 'store'])->middleware('throttle:auth-flows')->name('telegram.link.store');
-    Route::delete('/telegram/link', [TelegramLinkController::class, 'destroy'])->name('telegram.link.skip');
-});
 
 Route::delete(
     '/logout',

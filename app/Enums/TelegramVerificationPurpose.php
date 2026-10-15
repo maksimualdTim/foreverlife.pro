@@ -8,5 +8,4 @@ enum TelegramVerificationPurpose: string
 {
     case Registration = 'registration';
     case PasswordReset = 'password_reset';
-    case TelegramLink = 'telegram_link';
 }

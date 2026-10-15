@@ -40,11 +40,8 @@ return [
 Он действителен 15 минут. Введите его на сайте Forever Life. Никому не сообщайте этот код.',
     'otpPurpose_registration' => 'регистрации',
     'otpPurpose_password_reset' => 'восстановления пароля',
-    'telegramLinked' => 'Telegram привязан. Теперь вы будете получать уведомления от Forever Life. Вернитесь на сайт.',
     'telegramReturnToWebsite' => 'Код уже отправлен. Введите его на сайте. После истечения 15 минут новый код можно запросить на сайте.',
-    'telegramStartFromWebsite' => 'Откройте бота по ссылке на сайте Forever Life для подтверждения номера или подключения уведомлений.',
+    'telegramStartFromWebsite' => 'Для подтверждения номера при регистрации или восстановлении пароля откройте бота по ссылке на сайте Forever Life.',
     'telegramUnavailable' => 'Не удалось связаться с Telegram. Попробуйте позже.',
     'accountRecoveryUnavailable' => 'Не удалось восстановить этот аккаунт. Проверьте номер и ветку или обратитесь в поддержку.',
-    'telegramTransferSent' => 'Вы перевели :amount USD пользователю :name.',
-    'telegramTransferReceived' => 'Вы получили :amount USD от :name.',
 ];

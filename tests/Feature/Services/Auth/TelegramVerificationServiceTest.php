@@ -9,6 +9,7 @@ use App\Models\TelegramVerification;
 use App\Models\User;
 use App\Services\Auth\TelegramVerificationService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
@@ -145,6 +146,43 @@ class TelegramVerificationServiceTest extends TestCase
         } catch (ValidationException) {
             $this->assertSame(123, $issued->verification->fresh()->telegram_user_id);
         }
+    }
+
+    #[TestWith(['start'])]
+    #[TestWith(['contact'])]
+    public function test_old_notification_linking_requests_are_rejected_without_linking_an_account(string $action): void
+    {
+        Http::fake();
+        $user = User::factory()->create(['phone' => '+998901234567']);
+        $token = str_repeat('a', 43);
+        $verification = TelegramVerification::factory()->create([
+            'user_id' => $user->id,
+            'token_hash' => hash('sha256', $token),
+            'telegram_user_id' => 123,
+            'bound_at' => now(),
+        ]);
+        DB::table('telegram_verifications')->where('id', $verification->id)->update(['purpose' => 'telegram_link']);
+        $service = app(TelegramVerificationService::class);
+
+        try {
+            if ($action === 'start') {
+                $service->bind($token, 123);
+            } else {
+                $service->confirmContact(123, $user->phone, null);
+            }
+            $this->fail('An old notification linking request was accepted.');
+        } catch (ValidationException $exception) {
+            $this->assertSame(__('messages.verificationExpired'), $exception->errors()['code'][0]);
+        }
+
+        $this->assertNull($user->fresh()->telegram_user_id);
+        $this->assertDatabaseHas('telegram_verifications', [
+            'id' => $verification->id,
+            'contact_verified_at' => null,
+            'otp_hash' => null,
+            'consumed_at' => null,
+        ]);
+        Http::assertNothingSent();
     }
 
     public function test_delivery_failure_rolls_back_contact_and_otp_for_webhook_retry(): void

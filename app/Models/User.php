@@ -31,7 +31,6 @@ class User extends Authenticatable
         'balance',
         'telegram_user_id',
         'telegram_username',
-        'telegram_locale',
         'status',
         'role',
         'phone_verified_at',

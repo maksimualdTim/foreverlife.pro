@@ -54,7 +54,6 @@ final class RegistrationService
                 'balance' => '0.00',
                 'telegram_user_id' => $verified->telegram_user_id,
                 'telegram_username' => $verified->telegram_username,
-                'telegram_locale' => $locale,
                 'phone_verified_at' => $verified->contact_verified_at,
                 'activated_at' => now(),
             ]);
