@@ -43,6 +43,7 @@
                         '' => __('website.catalog.all'),
                         'perfumery' => __('website.types.perfumery'),
                         'cosmetics' => __('website.types.cosmetics'),
+                        'packages' => __('website.types.packages'),
                     ]"
                 />
                 <button type="submit" class="button sm:col-span-2 lg:col-span-1">
@@ -57,7 +58,7 @@
                 >
                     {{ __('website.catalog.all') }}
                 </a>
-                @foreach (['perfumery', 'cosmetics'] as $category)
+                @foreach (['perfumery', 'cosmetics', 'packages'] as $category)
                     <a
                         class="category-pill"
                         href="{{ route('website.category', ['locale' => $locale, 'type' => $category, ...$query ? ['q' => $query] : []]) }}"

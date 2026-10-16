@@ -1,3 +1,4 @@
+import type { TreeActivity, RankVolumes } from '../types';
 import type { PartnerStatus } from '@/features/partner-status/types';
 
 export type TreeApiPosition = 'left' | 'right';
@@ -32,6 +33,8 @@ export type TreeApiNode = {
   rightVolume: number | string;
 
   packageName: string | null;
+  activity?: TreeActivity;
+  rankVolumes?: RankVolumes;
 
   registeredAt: string | null;
 

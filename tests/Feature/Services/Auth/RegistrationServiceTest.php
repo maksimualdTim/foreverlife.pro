@@ -33,6 +33,9 @@ class RegistrationServiceTest extends TestCase
         $this->assertDatabaseHas('user_agreements', ['user_id' => $result->id, 'locale' => $locale,
             'document_path' => '/documents/foreverlife_public_offer_'.$locale.'.pdf', 'ip_address' => '127.0.0.1']);
         $this->assertDatabaseHas('ledger_accounts', ['user_id' => $result->id, 'asset_code' => 'BALANCE']);
+        $this->assertDatabaseHas('ledger_accounts', ['user_id' => $result->id, 'asset_code' => 'GIFT_BALANCE']);
+        $this->assertDatabaseHas('notifications', ['user_id' => $sponsor->id, 'type' => 'new_sponsored_partner']);
+        $this->assertDatabaseCount('notifications', 1);
         $this->assertSame(123, $result->telegram_user_id);
         $this->assertNotNull(TelegramVerification::query()->first()->consumed_at);
     }

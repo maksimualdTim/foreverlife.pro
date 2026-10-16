@@ -1,9 +1,7 @@
-import i18n from '@/i18n';
 import type {
   BinaryTreeSlot,
   EmptyTreeSlot,
   PartnerTreeNode,
-  TreeSearchResult,
   TreeSide,
 } from '../types';
 
@@ -82,6 +80,8 @@ export function normalizeTreeNode(node: TreeApiNode): PartnerTreeNode {
     rightVolume: Number(node.rightVolume),
 
     packageName: node.packageName,
+    activity: node.activity,
+    rankVolumes: node.rankVolumes,
 
     registeredAt: node.registeredAt,
 
@@ -116,40 +116,4 @@ export function findNode(
   }
 
   return null;
-}
-
-export function createPlacedPartnerNode(
-  partner: TreeSearchResult,
-): PartnerTreeNode {
-  return {
-    publicId: partner.publicId,
-
-    firstName: partner.firstName,
-
-    lastName: partner.lastName,
-
-    sponsorPublicId: null,
-
-    leftBranchPublicId: null,
-
-    rightBranchPublicId: null,
-
-    leftVolume: 0,
-    rightVolume: 0,
-
-    packageName: null,
-
-    registeredAt: new Date().toISOString(),
-
-    status: {
-      code: 'none',
-      name: i18n.t('office.status.ranks.none'),
-    },
-
-    isExpanded: true,
-
-    childrenLoaded: true,
-
-    children: createEmptySlots(partner.publicId),
-  };
 }

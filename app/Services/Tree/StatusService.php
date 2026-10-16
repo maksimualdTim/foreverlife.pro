@@ -6,8 +6,10 @@ namespace App\Services\Tree;
 
 use App\Enums\PartnerRank;
 use App\Models\User;
+use App\Models\UserRankHistory;
 use App\Repositories\TreeRepository;
 use Brick\Math\BigDecimal;
+use Illuminate\Support\Facades\DB;
 
 class StatusService
 {
@@ -194,5 +196,44 @@ class StatusService
 
             'statuses' => $statuses,
         ];
+    }
+
+    /** @param array<int> $affectedIds
+     * @param  array<int>  $qualifiedPurchasers
+     */
+    public function recalculate(array $affectedIds, array $qualifiedPurchasers = []): void
+    {
+        DB::select("SELECT pg_advisory_xact_lock(hashtextextended('mlm:ranks', 0))");
+        $queue = array_values(array_unique($affectedIds));
+        while ($queue !== []) {
+            $id = array_shift($queue);
+            $user = User::whereKey($id)->lockForUpdate()->first();
+            if ($user === null) {
+                continue;
+            }
+            $rank = (int) ($user->current_rank ?? -1);
+            if (in_array($id, $qualifiedPurchasers, true)) {
+                $rank = max(0, $rank);
+            }
+            $volumes = $this->repository->getUpgradeVolumes($id);
+            $matched = BigDecimal::of($volumes['left'])->isLessThan($volumes['right']) ? $volumes['left'] : $volumes['right'];
+            $partners = $this->repository->getDirectPartners($id);
+            foreach (self::RULES as $rule) {
+                if ($rule['rank'] === 0 || BigDecimal::of($matched)->isLessThan($rule['volume'])) {
+                    continue;
+                }
+                $qualified = count(array_filter($partners, fn (object $partner): bool => (int) $partner->rank >= $rule['partner_rank']));
+                if ($qualified >= $rule['partners']) {
+                    $rank = max($rank, $rule['rank']);
+                }
+            }
+            if ($rank > (int) ($user->current_rank ?? -1)) {
+                $user->forceFill(['current_rank' => $rank])->save();
+                UserRankHistory::create(['user_id' => $id, 'rank' => $rank, 'awarded_at' => now()]);
+                if ($user->sponsor_id !== null) {
+                    $queue[] = $user->sponsor_id;
+                }
+            }
+        }
     }
 }

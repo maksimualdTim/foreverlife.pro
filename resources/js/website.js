@@ -1,9 +1,13 @@
 const regionStorageKey = 'shop-region';
 const regionSelectors = [...document.querySelectorAll('[data-shop-region]')];
+let accountRegion =
+  document.querySelector('[data-account-region]')?.dataset.accountRegion ??
+  null;
 const applyRegion = (value) => {
-  const region = ['uz', 'kk'].includes(value) ? value : 'uz';
+  const region = accountRegion ?? (['uz', 'kk'].includes(value) ? value : 'uz');
   regionSelectors.forEach((selector) => {
     selector.value = region;
+    selector.dispatchEvent(new Event('select:sync'));
   });
   document.querySelectorAll('[data-region-offer]').forEach((offer) => {
     offer.hidden = offer.dataset.regionOffer !== region;
@@ -14,17 +18,34 @@ const loadRegion = () => {
   try {
     region = localStorage.getItem(regionStorageKey) || 'uz';
   } catch {
-    /* Storage can be unavailable in private browsing. */
+    /* Region selection also works without browser storage. */
   }
   applyRegion(region);
 };
+const setAccountRegion = (region) => {
+  accountRegion = ['uz', 'kk'].includes(region) ? region : null;
+  document.querySelectorAll('[data-shop-region-choice]').forEach((choice) => {
+    choice.hidden = accountRegion !== null;
+  });
+  document.querySelectorAll('[data-shop-region-fixed]').forEach((fixed) => {
+    fixed.hidden = accountRegion === null;
+  });
+  document.querySelectorAll('[data-shop-region-name]').forEach((name) => {
+    name.textContent = accountRegion === 'kk' ? 'Qazaqstan' : 'Uzbekiston';
+  });
+  loadRegion();
+};
 regionSelectors.forEach((selector) => {
   selector.addEventListener('change', () => {
+    if (accountRegion !== null) {
+      applyRegion(accountRegion);
+      return;
+    }
     applyRegion(selector.value);
     try {
       localStorage.setItem(regionStorageKey, selector.value);
     } catch {
-      /* The selection still works without persistence. */
+      /* Keep the active choice when persistence is unavailable. */
     }
   });
 });
@@ -32,7 +53,7 @@ window.addEventListener('pageshow', loadRegion);
 window.addEventListener('storage', (event) => {
   if (event.key === regionStorageKey) loadRegion();
 });
-loadRegion();
+setAccountRegion(accountRegion);
 
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -345,6 +366,58 @@ if (header) {
   const guestNames = profileNames.map((element) => element.textContent);
   const loginUrl = profileLinks[0].href;
   let sessionRequest;
+  const favorites = new Set();
+  const syncShoppingCount = (action, count) => {
+    const label =
+      action === 'cart'
+        ? header.dataset.cartLabel
+        : header.dataset.favoritesLabel;
+    document
+      .querySelectorAll(`[data-shopping-count="${action}"]`)
+      .forEach((badge) => {
+        badge.textContent = String(count);
+        badge.hidden = count === 0;
+        const link = badge.closest('[data-account-action]');
+        link.setAttribute(
+          'aria-label',
+          count > 0 ? `${label}: ${count}` : label,
+        );
+      });
+  };
+  const favoriteActions = [...document.querySelectorAll('[data-favorite-key]')];
+  const syncFavorites = () => {
+    syncShoppingCount('favorites', favorites.size);
+    favoriteActions.forEach((action) => {
+      const selected = favorites.has(action.dataset.favoriteKey);
+      action.classList.toggle('is-favorite', selected);
+      action.setAttribute('aria-pressed', String(selected));
+      const label = `${selected ? header.dataset.favoriteRemoveLabel : header.dataset.favoriteAddLabel} · ${action.dataset.productName ?? ''}`;
+      action.setAttribute('aria-label', label);
+      action.title = label;
+    });
+  };
+  favoriteActions.forEach((action) =>
+    action.addEventListener('keydown', (event) => {
+      if (event.key === ' ') {
+        event.preventDefault();
+        action.click();
+      }
+    }),
+  );
+  const feedback = document.createElement('p');
+  feedback.className = 'shopping-action-feedback';
+  feedback.setAttribute('role', 'status');
+  feedback.hidden = true;
+  document.body.append(feedback);
+  let feedbackTimer;
+  const announce = (message) => {
+    feedback.textContent = message;
+    feedback.hidden = false;
+    window.clearTimeout(feedbackTimer);
+    feedbackTimer = window.setTimeout(() => {
+      feedback.hidden = true;
+    }, 4000);
+  };
   const loadSession = () => {
     sessionRequest = fetch(header.dataset.sessionUrl, {
       credentials: 'same-origin',
@@ -356,6 +429,16 @@ if (header) {
       .catch(() => null)
       .then((session) => {
         const authenticated = session?.authenticated === true;
+        if (session !== null) {
+          setAccountRegion(authenticated ? session.region : null);
+          favorites.clear();
+          (session.favorites ?? []).forEach((key) => favorites.add(key));
+          syncFavorites();
+          syncShoppingCount(
+            'cart',
+            authenticated ? (session.cart_count ?? 0) : 0,
+          );
+        }
         profileLinks.forEach((link) => {
           link.href = authenticated ? header.dataset.officeUrl : loginUrl;
         });
@@ -391,18 +474,64 @@ if (header) {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
         return;
       event.preventDefault();
-      const session = await sessionRequest;
-      if (session?.authenticated !== true) {
-        window.location.assign(loginUrl);
+      if (action.getAttribute('aria-busy') === 'true') return;
+      const destination = action.href;
+      if (!action.dataset.shoppingPayload) {
+        window.location.assign(destination);
         return;
       }
-      const dialog = document.getElementById('shop-preview');
-      dialog.querySelector('[data-preview-title]').textContent =
-        header.dataset[`${action.dataset.accountAction}Label`];
-      const product = dialog.querySelector('[data-preview-product]');
-      product.textContent = action.dataset.productName || '';
-      product.hidden = !action.dataset.productName;
-      if (!openDialog(dialog)) window.location.assign(header.dataset.officeUrl);
+      const session = await sessionRequest;
+      if (session?.authenticated !== true) {
+        window.location.assign(destination);
+        return;
+      }
+      const cookie = document.cookie
+        .split('; ')
+        .find((item) => item.startsWith('XSRF-TOKEN='));
+      const isFavorite = action.dataset.accountAction === 'favorites';
+      const payload = JSON.parse(action.dataset.shoppingPayload);
+      if (isFavorite)
+        payload.favorite = !favorites.has(action.dataset.favoriteKey);
+      action.setAttribute('aria-busy', 'true');
+      try {
+        const response = await fetch(
+          action.dataset.accountAction === 'cart'
+            ? header.dataset.storeCart
+            : header.dataset.storeFavorites,
+          {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              Accept: 'application/json',
+              'Content-Type': 'application/json',
+              'X-XSRF-TOKEN': cookie
+                ? decodeURIComponent(cookie.slice(11))
+                : '',
+            },
+            body: JSON.stringify(payload),
+          },
+        );
+        if (response.redirected) {
+          window.location.assign(response.url);
+          return;
+        }
+        const result = await response.json();
+        if (!response.ok) {
+          announce(result.message ?? action.title);
+          return;
+        }
+        if (isFavorite) {
+          if (result.favorite) favorites.add(action.dataset.favoriteKey);
+          else favorites.delete(action.dataset.favoriteKey);
+          syncFavorites();
+          if (document.querySelector('[data-storefront="favorites"]'))
+            window.location.reload();
+        } else window.location.assign(result.url ?? destination);
+      } catch {
+        window.location.assign(destination);
+      } finally {
+        action.removeAttribute('aria-busy');
+      }
     });
   });
 }
@@ -528,6 +657,7 @@ document.querySelectorAll('[data-select]').forEach((field) => {
   const label = field.querySelector('[data-select-value]');
   const list = field.querySelector('[data-select-options]');
   const options = [...field.querySelectorAll('[data-select-option]')];
+  if (!options.length) return;
   let active = Math.max(
     0,
     options.findIndex((option) => option.dataset.selectOption === native.value),
@@ -587,7 +717,8 @@ document.querySelectorAll('[data-select]').forEach((field) => {
     trigger.focus();
   });
   native.addEventListener('change', sync);
-  native.form.addEventListener('reset', () => {
+  native.addEventListener('select:sync', sync);
+  native.form?.addEventListener('reset', () => {
     queueMicrotask(sync);
     close();
   });
@@ -649,3 +780,69 @@ document.querySelectorAll('[data-select]').forEach((field) => {
   });
   sync();
 });
+
+for (const form of document.querySelectorAll('[data-quantity-control]')) {
+  const quantity = form.querySelector('input[name="quantity"]');
+  quantity.addEventListener('change', () => {
+    if (quantity.checkValidity()) form.requestSubmit();
+    else quantity.reportValidity();
+  });
+  for (const button of form.querySelectorAll('[data-quantity-delta]')) {
+    button.addEventListener('click', () => {
+      const input = form.querySelector('input[name="quantity"]');
+      input.value = String(
+        Math.max(
+          1,
+          Math.min(
+            10000,
+            Number(input.value) + Number(button.dataset.quantityDelta),
+          ),
+        ),
+      );
+      form.requestSubmit();
+    });
+  }
+}
+const variantSelector = document.querySelector('[data-variant-select]');
+variantSelector?.addEventListener('change', () =>
+  variantSelector.form.requestSubmit(),
+);
+const checkoutForm = document.querySelector('[data-checkout-form]');
+if (checkoutForm) {
+  const region = checkoutForm.querySelector('[data-region-select]');
+  const district = checkoutForm.querySelector('[data-district-select]');
+  const deliveryFields = checkoutForm.querySelector('[data-delivery-fields]');
+  const updateDistricts = () => {
+    for (const option of district.options) {
+      const unavailable =
+        !!option.value && option.dataset.region !== region.value;
+      option.hidden = unavailable;
+      option.disabled = unavailable;
+    }
+    if (district.selectedOptions[0]?.disabled) district.value = '';
+  };
+  const updateCheckout = () => {
+    const delivery =
+      checkoutForm.querySelector('[name="delivery_method"]:checked')?.value ===
+      'delivery';
+    deliveryFields.hidden = !delivery;
+    for (const field of deliveryFields.querySelectorAll(
+      'input,select,textarea',
+    )) {
+      field.disabled = !delivery;
+      field.required = delivery;
+    }
+    const pv = checkoutForm.querySelector('[data-qualifying-pv]');
+    pv.textContent =
+      checkoutForm.querySelector('[name="wallet"]:checked')?.value ===
+      'gift_balance'
+        ? '0.00'
+        : pv.dataset.nominal;
+    updateDistricts();
+  };
+  checkoutForm.addEventListener('change', updateCheckout);
+  checkoutForm.addEventListener('submit', () => {
+    checkoutForm.querySelector('[data-place-order]').disabled = true;
+  });
+  updateCheckout();
+}

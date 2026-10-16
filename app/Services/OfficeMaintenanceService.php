@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\BonusSettlement;
 use App\Models\PaymentSetting;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 final class OfficeMaintenanceService
 {
@@ -70,7 +73,13 @@ final class OfficeMaintenanceService
             $attributes['updated_by_user_id'] = $updatedByUserId;
         }
 
-        $this->settings()->forceFill($attributes)->save();
+        DB::transaction(function () use ($attributes): void {
+            $settings = PaymentSetting::whereKey(self::SETTINGS_ID)->lockForUpdate()->firstOrFail();
+            if (($attributes['office_maintenance_enabled'] ?? null) === false && BonusSettlement::whereNull('completed_at')->exists()) {
+                throw ValidationException::withMessages(['enabled' => __('commerce.settlementIncomplete')]);
+            }
+            $settings->forceFill($attributes)->save();
+        });
     }
 
     private function settings(): PaymentSetting

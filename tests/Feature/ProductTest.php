@@ -243,15 +243,15 @@ final class ProductTest extends TestCase
 
         $response = $this->get('/kk/products/silk-face');
 
-        $response->assertSee('Product kk')->assertSee('120 000.50 UZS')->assertSee('12 PV')->assertSee('5 000.25 KZT')->assertSee('9 PV')
-            ->assertSee('Қоймада жоқ')->assertSee('<option value="uz" selected>', false)
+        $response->assertSee('Product kk')->assertSee('1 452 006 050.00 UZS')->assertSee('12 PV')->assertSee('2 450 122.50 KZT')->assertSee('9 PV')
+            ->assertSee('Қоймада жоқ')->assertSee('role="combobox"', false)
             ->assertHeaderMissing('Set-Cookie')->assertHeader('Cache-Control', 'max-age=0, public');
         $document = new \DOMDocument;
         @$document->loadHTML($response->getContent());
         $xpath = new \DOMXPath($document);
         $this->assertSame(1, $xpath->query('//div[@data-region-offer="kk"][@hidden]')->length);
         $this->assertSame(1, $xpath->query('//div[@data-region-offer="uz"][not(@hidden)]')->length);
-        $this->get('/uz/catalog')->assertSee('Product uz')->assertSee('120 000.50 UZS');
+        $this->get('/uz/catalog')->assertSee('Product uz')->assertSee('1 452 006 050.00 UZS');
         $this->get('/ru/catalog/cosmetics?q=Product')->assertSee('Product ru');
     }
 
@@ -263,7 +263,7 @@ final class ProductTest extends TestCase
 
         $updated = $this->withHeaders(['If-None-Match' => $initial->headers->get('ETag')])->get('/ru/products/'.$product->slug);
 
-        $updated->assertOk()->assertSee('99 000.00 UZS')->assertSee('25 PV');
+        $updated->assertOk()->assertSee('1 197 900 000.00 UZS')->assertSee('25 PV');
         $this->assertNotSame($initial->headers->get('ETag'), $updated->headers->get('ETag'));
         $document = new \DOMDocument;
         @$document->loadHTML($updated->getContent());

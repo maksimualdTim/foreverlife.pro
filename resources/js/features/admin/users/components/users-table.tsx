@@ -1,3 +1,6 @@
+import { useTranslation } from 'react-i18next';
+import { money } from '@/features/commerce/components';
+import i18n from '@/i18n';
 import { useState } from 'react';
 
 import {
@@ -281,6 +284,7 @@ function SortColumn({
 }
 
 export default function UsersTable({ users, filters }: Props) {
+  useTranslation();
   const [loading, setLoading] = useState(false);
 
   const [editUser, setEditUser] = useState<AdminUser | null>(null);
@@ -735,7 +739,16 @@ export default function UsersTable({ users, filters }: Props) {
                             whitespace-nowrap
                           "
                         >
-                          {formatMoney(user.balance)}
+                          {money(user.balance)}
+                          <span className="mt-1 block text-xs text-default-500">
+                            {i18n.t('commerce.gift_balance')}:{' '}
+                            {money(user.giftBalance)}
+                          </span>
+                          {user.balanceReviewRequired && (
+                            <span className="mt-1 block text-xs text-warning-700">
+                              {i18n.t('commerce.reviewBalance')}
+                            </span>
+                          )}
                         </span>
                       </Table.Cell>
 

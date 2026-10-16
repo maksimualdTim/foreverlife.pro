@@ -48,11 +48,12 @@ final class WalletService
         return LedgerEntry::query()
             ->with([
                 'transaction',
+                'account',
                 'counterpartyUser:id,public_id,first_name,last_name',
             ])
-            ->where(
+            ->whereIn(
                 'account_id',
-                $account->id,
+                LedgerAccount::where('user_id', $user->id)->whereIn('asset_code', ['BALANCE', 'GIFT_BALANCE'])->select('id'),
             )
             ->orderByDesc('occurred_at')
             ->orderByDesc('id')
@@ -156,12 +157,12 @@ final class WalletService
                 ->resolve($request),
 
             'meta' => [
-            'next_cursor' => $paginator
-                ->nextCursor()
-                ?->encode(),
+                'next_cursor' => $paginator
+                    ->nextCursor()
+                    ?->encode(),
 
-            'has_more' => $paginator
-                ->hasMorePages(),
+                'has_more' => $paginator
+                    ->hasMorePages(),
             ],
         ];
     }

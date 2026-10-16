@@ -45,17 +45,20 @@ final class LedgerTransactionResource extends JsonResource
                 '+-',
             ),
 
-            'asset' => 'BALANCE',
+            'asset' => $this->account->asset_code,
+            'wallet' => $this->account->asset_code === 'GIFT_BALANCE' ? 'gift_balance' : 'regular_balance',
+            'balance_before' => $this->metadata['balance_before'] ?? null,
+            'balance_after' => $this->metadata['balance_after'] ?? null,
 
             'counterparty' => [
-            'type' => $this->counterparty_type,
+                'type' => $this->counterparty_type,
 
-            'public_id' => $counterpartyUser?->public_id,
+                'public_id' => $counterpartyUser?->public_id,
 
-            'name' => $this->counterparty_name
-                ?? $this->userName(
-                    $counterpartyUser,
-                ),
+                'name' => $this->counterparty_name
+                    ?? $this->userName(
+                        $counterpartyUser,
+                    ),
             ],
 
             'description' => $this->transaction->description,

@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
 use App\Services\Auth\LoginService;
+use App\Services\ShoppingIntentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -129,7 +130,7 @@ final class LoginController extends Controller
             ->session()
             ->regenerate();
 
-        return redirect()->intended(
+        return app(ShoppingIntentService::class)->complete($request) ?? redirect()->intended(
             route(
                 'office',
                 absolute: false,
@@ -296,7 +297,7 @@ final class LoginController extends Controller
             ->session()
             ->regenerate();
 
-        return redirect()->intended(
+        return app(ShoppingIntentService::class)->complete($request) ?? redirect()->intended(
             route(
                 'office',
                 absolute: false,

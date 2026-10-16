@@ -10,7 +10,7 @@ use Throwable;
 
 class ImportLegacy extends Command
 {
-    protected $signature = 'legacy:import';
+    protected $signature = 'legacy:import {--gift-balances-only : Import gift opening balances for existing mapped users once}';
 
     protected $description =
         'Import users, sponsors, ranks, binary tree and volumes from legacy UZ database';
@@ -18,7 +18,13 @@ class ImportLegacy extends Command
     public function handle(
         LegacyImporter $importer,
     ): int {
-        $this->info('Starting legacy UZ import...');
+        if ($this->option('gift-balances-only')) {
+            $report = $importer->importGiftBalances();
+            $this->table(['Result', 'Users'], collect($report)->map(fn (int $count, string $key): array => [$key, $count])->values()->all());
+
+            return self::SUCCESS;
+        }
+        $this->info('Starting legacy UZ and KZ import...');
         $this->newLine();
 
         try {
@@ -37,6 +43,11 @@ class ImportLegacy extends Command
         $this->newLine();
 
         $this->info('Legacy import completed.');
+        foreach ($report['markets'] as $market => $data) {
+            foreach ($data['balances_for_review'] as $row) {
+                $this->warn(sprintf('[%s] Legacy user %d: balance %s preserved and flagged for review.', $market, $row['legacy_user_id'], $row['balance']));
+            }
+        }
 
         $this->table(
             [

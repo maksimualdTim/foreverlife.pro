@@ -3,7 +3,6 @@ import type { NavLinkNavigation } from '@/components/nav-link';
 
 import {
   Award,
-  BadgeDollarSign,
   Banknote,
   BarChart3,
   CircleUserRound,
@@ -120,27 +119,6 @@ const partnerSidebar: OfficeNavigationItem[] = [
     icon: WalletCards,
   },
   {
-    id: 'foreverPlus',
-    labelKey: 'foreverPlus',
-    icon: ShoppingBasket,
-    badgeKey: 'new',
-
-    children: [
-      {
-        id: 'foreverPlusHome',
-        labelKey: 'foreverPlus',
-        href: '/office/forever-plus',
-        icon: ShoppingBasket,
-      },
-      {
-        id: 'myBonuses',
-        labelKey: 'myBonuses',
-        href: '/office/forever-plus/bonuses',
-        icon: BadgeDollarSign,
-      },
-    ],
-  },
-  {
     id: 'orderHistory',
     labelKey: 'orderHistory',
     href: '/office/orders',
@@ -212,27 +190,6 @@ const partnerMobileMore: OfficeNavigationItem[] = [
     icon: WalletCards,
   },
   {
-    id: 'foreverPlus',
-    labelKey: 'foreverPlus',
-    icon: ShoppingBasket,
-    badgeKey: 'new',
-
-    children: [
-      {
-        id: 'foreverPlusHome',
-        labelKey: 'foreverPlus',
-        href: '/office/forever-plus',
-        icon: ShoppingBasket,
-      },
-      {
-        id: 'myBonuses',
-        labelKey: 'myBonuses',
-        href: '/office/forever-plus/bonuses',
-        icon: BadgeDollarSign,
-      },
-    ],
-  },
-  {
     id: 'orderHistory',
     labelKey: 'orderHistory',
     href: '/office/orders',
@@ -293,6 +250,27 @@ const adminMaintenanceItem: OfficeNavigationItem = {
   icon: Wrench,
 };
 
+const adminCommerceItems: OfficeNavigationItem[] = [
+  {
+    id: 'packages',
+    labelKey: 'packages',
+    href: '/office/admin/packages',
+    icon: ShoppingBasket,
+  },
+  {
+    id: 'geography',
+    labelKey: 'geography',
+    href: '/office/admin/geography',
+    icon: Store,
+  },
+  {
+    id: 'bonuses',
+    labelKey: 'bonusReports',
+    href: '/office/admin/bonuses',
+    icon: BarChart3,
+  },
+];
+
 const adminShopItem: OfficeNavigationItem = {
   id: 'shop',
   labelKey: 'shop',
@@ -316,6 +294,7 @@ const adminShopItem: OfficeNavigationItem = {
 const administratorSidebar = [
   ...adminSidebar,
   adminShopItem,
+  ...adminCommerceItems,
   adminPaymentRatesItem,
   adminMaintenanceItem,
 ];
@@ -359,6 +338,7 @@ const adminMobileMore: OfficeNavigationItem[] = [
 const administratorMobileMore = [
   ...adminMobileMore,
   adminShopItem,
+  ...adminCommerceItems,
   adminPaymentRatesItem,
   adminMaintenanceItem,
 ];
@@ -412,6 +392,11 @@ export function isOfficeRouteAvailable(href: string): boolean {
     '/office/settings',
     '/catalog',
 
+    '/office/orders',
+    '/office/admin/orders',
+    '/office/admin/packages',
+    '/office/admin/geography',
+    '/office/admin/bonuses',
     '/office/admin/users',
     '/office/admin/products',
     '/office/admin/settings/payments',

@@ -7,6 +7,7 @@ namespace App\Services\Auth;
 use App\Enums\TelegramVerificationPurpose;
 use App\Enums\UserStatus;
 use App\Models\LedgerAccount;
+use App\Models\Notification;
 use App\Models\TelegramVerification;
 use App\Models\User;
 use App\Models\UserAgreement;
@@ -68,6 +69,10 @@ final class RegistrationService
                 'user_agent' => $userAgent,
             ]);
             LedgerAccount::query()->create(['user_id' => $user->id, 'code' => null, 'type' => 'user', 'asset_code' => 'BALANCE', 'created_at' => now()]);
+            LedgerAccount::query()->create(['user_id' => $user->id, 'type' => 'user', 'asset_code' => 'GIFT_BALANCE', 'created_at' => now()]);
+            Notification::create(['user_id' => $sponsor->id, 'type' => 'new_sponsored_partner', 'title' => 'У вас новый партнёр!',
+                'message' => trim($user->first_name.' '.$user->last_name).' ожидает размещения в бинарной структуре.',
+                'data' => ['partner_id' => $user->id, 'public_id' => $user->public_id, 'url' => '/office/tree'], 'created_at' => now()]);
             $verified->update(['user_id' => $user->id]);
 
             return $user;

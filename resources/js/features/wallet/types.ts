@@ -21,7 +21,12 @@ export type LedgerTransaction = {
     | 'withdrawal'
     | 'purchase'
     | 'adjustment'
-    | 'balance_top_up';
+    | 'balance_top_up'
+    | 'order_payment'
+    | 'cashback_bonus'
+    | 'invite_bonus'
+    | 'binary_bonus'
+    | 'legacy_import';
 
   subtype: string | null;
 
@@ -30,6 +35,9 @@ export type LedgerTransaction = {
   amount: string;
 
   asset: string;
+  wallet?: 'regular_balance' | 'gift_balance';
+  balance_before?: string | null;
+  balance_after?: string | null;
 
   counterparty: TransactionCounterparty;
 
@@ -58,6 +66,7 @@ export type WalletSummary = {
 export type BalancePageProps = {
   wallet: {
     balance: string;
+    gift_balance: string;
     asset: string;
   };
 

@@ -1579,6 +1579,7 @@ Jadval 2026-yil 14-fevralda e’lon qilingan tasvir asosida berilgan.',
         'skip' => 'Asosiy mazmunga o‘tish',
     ],
     'types' => [
+        'packages' => 'Dastur paketlari',
         'perfumery' => 'Parfyumeriya',
         'cosmetics' => 'Shaxsiy parvarish',
     ],

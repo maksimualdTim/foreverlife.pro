@@ -29,6 +29,7 @@ class User extends Authenticatable
         'password',
         'sponsor_id',
         'balance',
+        'gift_balance',
         'telegram_user_id',
         'telegram_username',
         'status',
@@ -48,6 +49,8 @@ class User extends Authenticatable
             'password' => 'hashed',
 
             'balance' => 'decimal:2',
+            'gift_balance' => 'decimal:2',
+            'balance_review_required' => 'boolean',
             'expected_income' => 'decimal:2',
 
             'current_rank' => 'integer',
@@ -63,6 +66,17 @@ class User extends Authenticatable
         ];
     }
 
+    public function shoppingMarket(): string
+    {
+        $phone = preg_replace('/\D/', '', $this->phone);
+
+        return match (true) {
+            str_starts_with($phone, '998') => 'UZ',
+            str_starts_with($phone, '7') => 'KZ',
+            default => $this->market,
+        };
+    }
+
     public function isPartner(): bool
     {
         return $this->role === UserRole::Partner;
@@ -74,6 +88,11 @@ class User extends Authenticatable
             User::class,
             'sponsor_id',
         );
+    }
+
+    public function firstQualifyingPeriod(): BelongsTo
+    {
+        return $this->belongsTo(ActivityPeriod::class, 'first_qualifying_period_id');
     }
 
     public function personalPartners(): HasMany
@@ -118,6 +137,6 @@ class User extends Authenticatable
 
     public function ledgerAccount(): HasOne
     {
-        return $this->hasOne(LedgerAccount::class, 'user_id');
+        return $this->hasOne(LedgerAccount::class, 'user_id')->where('asset_code', 'BALANCE');
     }
 }

@@ -36,7 +36,6 @@ export function BinaryTree({ currentUserPublicId }: BinaryTreeProps) {
     selectedPartner,
     placementTarget,
 
-    availablePartners,
     isPlacingPartner,
 
     searchResults,
@@ -123,7 +122,6 @@ export function BinaryTree({ currentUserPublicId }: BinaryTreeProps) {
       <AddPartnerModal
         target={placementTarget}
         isOpen={placementTarget !== null}
-        partners={availablePartners}
         isSubmitting={isPlacingPartner}
         onClose={closePlacement}
         onSubmit={placePartner}

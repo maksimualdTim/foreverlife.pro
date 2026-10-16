@@ -37,9 +37,9 @@ export default function ProductFormPage({ product, saveUrl, indexUrl }: Props) {
       kk: emptyTranslation(),
       uz: emptyTranslation(),
     },
-    regions: product?.regions ?? {
-      uz: { price: '0.00', pv: 0, stock: 0 },
-      kk: { price: '0.00', pv: 0, stock: 0 },
+    regions: {
+      uz: { price: '0.00', pv: 0, stock: 0, ...product?.regions.uz },
+      kk: { price: '0.00', pv: 0, stock: 0, ...product?.regions.kk },
     },
     gallery: product?.gallery.map((image) => image.src) ?? [],
     images: [] as File[],
@@ -394,7 +394,8 @@ export default function ProductFormPage({ product, saveUrl, indexUrl }: Props) {
                 className="space-y-4 rounded-2xl border border-default-200 bg-content1 p-5"
               >
                 <h2 className="font-semibold">
-                  {region === 'uz' ? 'Uzbekiston · UZS' : 'Qazaqstan · KZT'}
+                  {region === 'uz' ? 'Uzbekiston' : 'Qazaqstan'} ·{' '}
+                  {t('commerce.units')}
                 </h2>
                 {(['price', 'pv', 'stock'] as const).map((field) => (
                   <Field

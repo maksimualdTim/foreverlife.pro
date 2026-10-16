@@ -232,7 +232,7 @@ export function PaymeTopUpModal({ isOpen, onOpenChange }: Props) {
                     className={`h-14 w-full rounded-2xl border bg-content1 px-4 pr-14 text-lg font-semibold tabular-nums text-foreground outline-none transition placeholder:text-default-400 focus:border-brand-action focus:ring-2 focus:ring-brand-action/10 ${amountError ? 'border-danger focus:border-danger focus:ring-danger/10' : 'border-default-200'}`}
                   />
                   <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-default-400">
-                    USD
+                    {i18n.t('commerce.units')}
                   </span>
                 </div>
 

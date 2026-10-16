@@ -29,6 +29,7 @@ final class BalanceController extends Controller
                      * открытии страницы.
                      */
                     'balance' => (string) $user->balance,
+                    'gift_balance' => (string) $user->gift_balance,
 
                     'asset' => 'BALANCE',
                 ],

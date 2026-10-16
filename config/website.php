@@ -1028,12 +1028,12 @@ return [
             ],
         ],
         'cart' => [
-            'route' => 'website.catalog',
+            'route' => 'store.cart',
             'parameters' => [
             ],
         ],
         'checkout' => [
-            'route' => 'website.catalog',
+            'route' => 'store.checkout',
             'parameters' => [
             ],
         ],

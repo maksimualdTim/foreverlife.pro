@@ -1,17 +1,16 @@
 @props(['locale', 'seo'])
 <header
     class="site-header"
-    data-session-url="{{ route('website.session') }}"
+    @if(request()->routeIs('store.*') && request()->user()) data-account-region="{{ request()->user()->shoppingMarket() === 'KZ' ? 'kk' : 'uz' }}" @endif
+    data-store-cart="{{ route('store.cart.add', ['locale' => $locale]) }}" data-store-favorites="{{ route('store.favorites.store', ['locale' => $locale]) }}" data-session-url="{{ route('website.session') }}"
     data-office-url="{{ route('office') }}"
     data-cart-label="{{ __('website.shop_ui.cart') }}"
+    data-favorite-add-label="{{ __('website.shop_ui.add_to_favorites') }}" data-favorite-remove-label="{{ __('commerce.remove') }} · {{ __('commerce.favorites') }}"
     data-favorites-label="{{ __('website.shop_ui.favorites') }}"
 >
     <div class="site-container flex items-center justify-end gap-2 border-b border-current/10 py-2 text-xs">
-        <label for="shop-region">{{ __('website.shop_ui.region') }}</label>
-        <select id="shop-region" data-shop-region class="rounded-md border border-current/20 bg-transparent px-2 py-1 text-sm">
-            <option value="uz" selected>Uzbekiston</option>
-            <option value="kk">Qazaqstan</option>
-        </select>
+        <div data-shop-region-choice @if(request()->routeIs('store.*') && request()->user()) hidden @endif><x-website.select id="shop-region" name="shop-region" :label="__('website.shop_ui.region')" value="uz" :options="['uz' => 'Uzbekiston', 'kk' => 'Qazaqstan']" :select-attributes="['data-shop-region' => true]" class="region-picker"/></div>
+        <p data-shop-region-fixed @unless(request()->routeIs('store.*') && request()->user()) hidden @endunless><span>{{ __('website.shop_ui.region') }}</span> · <strong data-shop-region-name></strong></p>
     </div>
     <div class="site-container header-inner">
         <a
@@ -50,12 +49,15 @@
             @foreach (['favorites', 'cart'] as $action)
                 <a
                     class="icon-link desktop-action"
-                    href="{{ route('login') }}"
+                    href="{{ route('store.'.$action, ['locale' => $locale]) }}"
                     data-account-action="{{ $action }}"
                     aria-label="{{ __('website.shop_ui.' . $action) }}"
                     title="{{ __('website.shop_ui.' . $action) }}"
                 >
-                    <x-website.icon :name="$action"/>
+                    <span class="shopping-icon">
+                        <x-website.icon :name="$action"/>
+                        <span class="shopping-count" data-shopping-count="{{ $action }}" aria-hidden="true" hidden></span>
+                    </span>
                 </a>
             @endforeach
             <a class="header-profile desktop-action" href="{{ route('login') }}" data-profile-link>
@@ -82,8 +84,11 @@
             {{ __('website.nav.menu') }}
         </span>
     </a>
-    <a href="{{ route('login') }}" data-account-action="favorites">
-        <x-website.icon name="favorites"/>
+    <a href="{{ route('store.favorites', ['locale' => $locale]) }}" data-account-action="favorites" aria-label="{{ __('website.shop_ui.favorites') }}">
+        <span class="shopping-icon">
+            <x-website.icon name="favorites"/>
+            <span class="shopping-count" data-shopping-count="favorites" aria-hidden="true" hidden></span>
+        </span>
         <span>
             {{ __('website.shop_ui.favorites') }}
         </span>
@@ -97,8 +102,11 @@
             {{ __('website.nav.catalog') }}
         </span>
     </a>
-    <a href="{{ route('login') }}" data-account-action="cart">
-        <x-website.icon name="cart"/>
+    <a href="{{ route('store.cart', ['locale' => $locale]) }}" data-account-action="cart" aria-label="{{ __('website.shop_ui.cart') }}">
+        <span class="shopping-icon">
+            <x-website.icon name="cart"/>
+            <span class="shopping-count" data-shopping-count="cart" aria-hidden="true" hidden></span>
+        </span>
         <span>
             {{ __('website.shop_ui.cart') }}
         </span>

@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services\Migration;
 
+use App\Enums\WalletType;
+use App\Models\LedgerAccount;
+use App\Models\User;
+use App\Services\Wallet\WalletPostingService;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -22,7 +26,7 @@ final class LegacyImporter
 
     private LegacyRankImporter $rankImporter;
 
-    public function __construct()
+    public function __construct(private readonly WalletPostingService $wallets)
     {
         $this->target = DB::connection('pgsql');
         $this->rankImporter =
@@ -268,6 +272,42 @@ final class LegacyImporter
         );
     }
 
+    /** @return array{imported:int, already_imported:int, unmapped:int, needs_review:int} */
+    public function importGiftBalances(): array
+    {
+        $report = ['imported' => 0, 'already_imported' => 0, 'unmapped' => 0, 'needs_review' => 0];
+        foreach ($this->sources() as $source) {
+            foreach (DB::connection($source->connection)->table('users')->select('id')->selectRaw('CAST(gift_balance AS CHAR) AS gift_balance')->where('gift_balance', '<>', 0)->orderBy('id')->lazyById(500) as $row) {
+                $amount = $this->decimal((string) $row->gift_balance, $source->market.':gift:'.$row->id);
+                $userId = $this->target->table('legacy_user_mappings')->where('market', $source->market)->where('legacy_user_id', $row->id)->value('user_id');
+                if ($userId === null) {
+                    $report['unmapped']++;
+
+                    continue;
+                }
+                $result = $this->target->transaction(function () use ($userId, $source, $row, $amount): string {
+                    $user = User::whereKey($userId)->lockForUpdate()->firstOrFail();
+                    $reference = $source->market.':gift:'.$row->id;
+                    if ($this->target->table('ledger_transactions')->where('reference_type', 'legacy_import')->where('reference_id', $reference)->exists()) {
+                        return 'already_imported';
+                    }
+                    $account = LedgerAccount::where('user_id', $user->id)->where('asset_code', 'GIFT_BALANCE')->first();
+                    if (! BigDecimal::of($user->gift_balance)->isZero() || ($account !== null && $account->entries()->exists())) {
+                        $user->forceFill(['balance_review_required' => true])->save();
+
+                        return 'needs_review';
+                    }
+                    $this->wallets->post($user, WalletType::GiftBalance, (string) $amount, 'legacy_import', $reference, ['opening_balance' => true, 'legacy_user_id' => $row->id, 'source' => $source->connection]);
+
+                    return 'imported';
+                });
+                $report[$result]++;
+            }
+        }
+
+        return $report;
+    }
+
     private function loadPackages(
         Connection $legacy,
         LegacySource $source,
@@ -456,11 +496,13 @@ final class LegacyImporter
     ): array {
         // KZ's BranchPackagePlusStDelta uses vip_int; UZ uses vip.
         $vipColumn = $source->market === 'KZ' ? 'vip_int' : 'vip';
+        $giftColumn = $legacy->getSchemaBuilder()->hasColumn('users', 'gift_balance') ? "COALESCE(CAST(gift_balance AS CHAR), '0')" : "'0'";
         $rows = $legacy->select(
             <<<SQL
             SELECT
                 id,
                 `key` AS legacy_key,
+                {$giftColumn} AS gift_balance,
                 `group` AS legacy_group,
                 COALESCE(username, '') AS first_name,
                 COALESCE(userfam, '') AS last_name,
@@ -560,6 +602,7 @@ final class LegacyImporter
                         $key,
                     ),
                 ),
+                'gift_balance' => $this->decimal((string) $row->gift_balance, $source->market.':gift:'.$row->id),
                 'left_key' => $this->parseLegacyKey(
                     (string) $row->left_key,
                 ),
@@ -654,6 +697,8 @@ final class LegacyImporter
                          */
                         'telegram_user_id' => null,
                         'balance' => (string) $user['balance'],
+                        'gift_balance' => '0.00',
+                        'balance_review_required' => $user['balance']->isNegative() || $user['gift_balance']->isNegative(),
                         'activated_at' => $activatedAt,
                         'created_at' => $activatedAt,
                         'updated_at' => CarbonImmutable::now(),
@@ -662,6 +707,12 @@ final class LegacyImporter
                 );
             $targetUserId =
                 (int) $targetUserId;
+            foreach (['BALANCE', 'GIFT_BALANCE'] as $asset) {
+                LedgerAccount::firstOrCreate(['user_id' => $targetUserId, 'asset_code' => $asset], ['type' => 'user']);
+            }
+            if (! $user['gift_balance']->isZero()) {
+                $this->wallets->post(User::findOrFail($targetUserId), WalletType::GiftBalance, (string) $user['gift_balance'], 'legacy_import', $source->market.':gift:'.$user['id'], ['opening_balance' => true, 'legacy_user_id' => $user['id'], 'source' => $source->connection]);
+            }
             /*
              * Persist legacy -> new mapping.
              *
@@ -1188,6 +1239,7 @@ final class LegacyImporter
         }
 
         return [
+            'balances_for_review' => array_values(array_map(fn (array $user): array => ['legacy_user_id' => $user['id'], 'balance' => (string) $user['balance']], array_filter($users, fn (array $user): bool => $user['balance']->isNegative() || $user['gift_balance']->isNegative()))),
             'market' => $source->market,
             'users' => count($users),
             'tree_nodes' => count($nodes),

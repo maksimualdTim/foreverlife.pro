@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\Auth\IssuedTelegramVerification;
 use App\Services\Auth\RegistrationService;
 use App\Services\Auth\TelegramVerificationService;
+use App\Services\ShoppingIntentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -77,7 +78,7 @@ final class RegistrationController extends Controller
         $request->session()->forget([self::SESSION_KEY, 'registration.draft']);
         $request->session()->regenerate();
 
-        return redirect()->route('office');
+        return app(ShoppingIntentService::class)->complete($request) ?? redirect()->intended(route('office'));
     }
 
     public function resend(Request $request, TelegramVerificationService $verifications): RedirectResponse

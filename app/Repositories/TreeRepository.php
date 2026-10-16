@@ -8,6 +8,29 @@ use Illuminate\Support\Facades\DB;
 
 class TreeRepository
 {
+    /** @param array<int> $purchaserIds
+     * @return array<object>
+     */
+    public function ancestorsOf(array $purchaserIds): array
+    {
+        if ($purchaserIds === []) {
+            return [];
+        }
+        $ids = implode(',', array_map('intval', $purchaserIds));
+
+        return DB::select(<<<SQL
+            WITH RECURSIVE ancestors AS (
+                SELECT user_id AS purchaser_id, parent_user_id AS ancestor_id, position AS side,
+                       ARRAY[user_id, parent_user_id] AS path, 1 AS depth
+                FROM binary_tree_nodes WHERE user_id IN ({$ids}) AND parent_user_id IS NOT NULL
+                UNION ALL
+                SELECT a.purchaser_id, n.parent_user_id, n.position, a.path || n.parent_user_id, a.depth + 1
+                FROM ancestors a JOIN binary_tree_nodes n ON n.user_id = a.ancestor_id
+                WHERE n.parent_user_id IS NOT NULL AND NOT n.parent_user_id = ANY(a.path)
+            ) SELECT purchaser_id, ancestor_id, side FROM ancestors ORDER BY depth, purchaser_id
+            SQL);
+    }
+
     public function getSubtree(
         int $ownerUserId,
         ?string $rootPublicId,

@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
 import { OfficeShell } from '@/features/office/components/office-shell';
@@ -53,10 +53,10 @@ export default function ProductsPage({ products, createUrl }: Props) {
                 {t('shop.product')}
               </th>
               <th scope="col" className="p-4">
-                Uzbekiston · UZS
+                Uzbekiston · {t('commerce.units')}
               </th>
               <th scope="col" className="p-4">
-                Qazaqstan · KZT
+                Qazaqstan · {t('commerce.units')}
               </th>
               <th scope="col" className="p-4">
                 {t('shop.actions')}
@@ -67,7 +67,11 @@ export default function ProductsPage({ products, createUrl }: Props) {
             {products.data.map((product) => (
               <tr
                 key={product.id}
-                className="border-b border-default-100 last:border-0"
+                className="cursor-pointer border-b border-default-100 transition-colors hover:bg-default-50 focus-within:bg-default-50 last:border-0"
+                onClick={(event) => {
+                  if (!(event.target as HTMLElement).closest('a,button,input'))
+                    router.visit(product.edit_url);
+                }}
               >
                 <td className="p-4">
                   <div className="flex min-w-48 items-center gap-3">

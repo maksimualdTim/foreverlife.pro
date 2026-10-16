@@ -55,6 +55,8 @@ final class AdminUserController extends Controller
                 'users.phone',
 
                 'users.balance',
+                'users.gift_balance',
+                'users.balance_review_required',
                 'users.expected_income',
 
                 'users.current_rank',
@@ -172,6 +174,8 @@ final class AdminUserController extends Controller
                     'expectedIncome' => (string) (
                         $user->expected_income ?? '0'
                     ),
+                    'giftBalance' => (string) $user->gift_balance,
+                    'balanceReviewRequired' => $user->balance_review_required,
 
                     'sponsorId' => $user->getAttribute(
                         'sponsor_public_id',

@@ -13,6 +13,8 @@ export type AdminUser = {
   market: Market;
 
   balance: string;
+  giftBalance: string;
+  balanceReviewRequired: boolean;
   expectedIncome: string;
 
   sponsorId: string | null;

@@ -4,7 +4,7 @@
         @php($offer = $product['regions'][$region] ?? ['price' => '0.00', 'pv' => 0, 'stock' => 0])
         <div data-region-offer="{{ $region }}" @if ($region !== 'uz') hidden @endif>
             <p class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                <span class="text-lg font-semibold tabular-nums">{{ number_format((float) $offer['price'], 2, '.', ' ') }} {{ $currency }}</span>
+                <span class="text-lg font-semibold tabular-nums"><x-website.amount :value="(string) $offer['price']" :currency="$currency"/></span>
                 <span class="text-sm text-muted">{{ $offer['pv'] }} PV</span>
             </p>
             @if ($offer['stock'] === 0)

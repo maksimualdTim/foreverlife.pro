@@ -19,6 +19,7 @@ final class StoreTransferRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'wallet' => ['sometimes', 'in:regular_balance'],
             'recipient_id' => [
                 'required',
                 'integer',

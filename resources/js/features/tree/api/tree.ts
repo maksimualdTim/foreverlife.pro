@@ -1,7 +1,4 @@
-import {
-  createPlacedPartnerNode,
-  normalizeTreeNode,
-} from '../lib/normalize-tree';
+import { normalizeTreeNode } from '../lib/normalize-tree';
 
 import type {
   PartnerTreeNode,
@@ -67,61 +64,42 @@ export async function searchTreePartners(
   return response.items;
 }
 
-/*
- * Placement remains temporary mock.
- *
- * The supplied Go tree service contains no
- * placement command yet.
- */
-let mockAvailablePartners: TreeSearchResult[] = [
-  {
-    publicId: 'DL70PQ01',
-
-    firstName: 'Дилшод',
-
-    lastName: 'Рахимов',
-  },
-  {
-    publicId: 'MD80RS02',
-
-    firstName: 'Мадина',
-
-    lastName: 'Хасанова',
-  },
-  {
-    publicId: 'TM90TU03',
-
-    firstName: 'Темур',
-
-    lastName: 'Назаров',
-  },
-];
-
-export async function getAvailableTreePartners(): Promise<TreeSearchResult[]> {
-  return mockAvailablePartners.map((partner) => ({
-    ...partner,
-  }));
+export async function getAvailableTreePartners(
+  query = '',
+  page = 1,
+): Promise<
+  TreeSearchResponse & { meta: { current_page: number; last_page: number } }
+> {
+  const params = new URLSearchParams({
+    q: query,
+    page: String(page),
+    per_page: '30',
+  });
+  return getJson(`/office/tree/available?${params.toString()}`);
 }
 
 export async function placeTreePartner(
   target: TreePlacementTarget,
   partnerPublicId: string,
 ): Promise<PartnerTreeNode> {
-  const partner = mockAvailablePartners.find(
-    (item) => item.publicId === partnerPublicId,
-  );
-
-  if (!partner) {
-    throw new Error('Partner is not available for placement');
-  }
-
-  await new Promise<void>((resolve) => {
-    window.setTimeout(resolve, 500);
+  const csrf =
+    document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')
+      ?.content ?? '';
+  const response = await fetch('/office/tree/placements', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      'X-CSRF-TOKEN': csrf,
+    },
+    body: JSON.stringify({
+      partner_public_id: partnerPublicId,
+      parent_public_id: target.parentPublicId,
+      side: target.side,
+    }),
   });
-
-  mockAvailablePartners = mockAvailablePartners.filter(
-    (item) => item.publicId !== partnerPublicId,
-  );
-
-  return createPlacedPartnerNode(partner);
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.message ?? 'Placement failed');
+  return normalizeTreeNode(payload.tree);
 }

@@ -305,11 +305,10 @@ function TransactionRow({
           ].join(' ')}
         >
           {isCredit ? '+' : '−'}
-
           {formatMinorUnits(
             signedTransactionAmount(transaction.amount, 'credit'),
-          )}
-          {' USD'}
+          )}{' '}
+          {i18n.t('commerce.units')}
         </div>
 
         <div className="mt-1 text-[11px] text-default-400 sm:text-xs">
@@ -339,7 +338,11 @@ function TransactionIcon({ transaction }: { transaction: LedgerTransaction }) {
     );
   }
 
-  if (transaction.type === 'bonus' || transaction.type === 'cashback') {
+  if (
+    transaction.type === 'bonus' ||
+    transaction.type === 'cashback' ||
+    transaction.type.endsWith('_bonus')
+  ) {
     return (
       <div className="flex size-11 items-center justify-center rounded-full bg-brand-gold/20 text-brand-purple sm:size-12">
         <Gift className="size-5" />
@@ -355,6 +358,12 @@ function TransactionIcon({ transaction }: { transaction: LedgerTransaction }) {
 }
 
 function transactionTitle(transaction: LedgerTransaction): string {
+  if (transaction.type === 'order_payment') return i18n.t('commerce.order');
+  if (transaction.type === 'cashback_bonus') return i18n.t('commerce.cashback');
+  if (transaction.type === 'invite_bonus') return i18n.t('commerce.invite');
+  if (transaction.type === 'binary_bonus') return i18n.t('commerce.binary');
+  if (transaction.type === 'legacy_import')
+    return i18n.t('commerce.legacyImport');
   if (transaction.type === 'balance_top_up') {
     return i18n.t('ui.topUpHistory');
   }
@@ -388,6 +397,7 @@ function transactionTitle(transaction: LedgerTransaction): string {
 }
 
 function transactionSubtitle(transaction: LedgerTransaction): string | null {
+  if (transaction.wallet) return i18n.t(`commerce.${transaction.wallet}`);
   /*
    * Description имеет приоритет.
    */
@@ -426,14 +436,18 @@ function groupTransactions(
   for (const transaction of transactions) {
     const date = new Date(transaction.occurred_at);
 
-    const key = localDateKey(date);
+    const key =
+      localDateKey(date) + ':' + (transaction.wallet ?? 'regular_balance');
 
     let group = groups.get(key);
 
     if (!group) {
       group = {
         key,
-        label: formatGroupDate(date),
+        label:
+          formatGroupDate(date) +
+          ' · ' +
+          i18n.t(`commerce.${transaction.wallet ?? 'regular_balance'}`),
         total: 0n,
         items: [],
       };

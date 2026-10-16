@@ -6,9 +6,13 @@ namespace App\Services\Tree;
 
 use App\Enums\PartnerRank;
 use App\Models\BinaryTreeNode;
+use App\Models\UserPeriodActivity;
 use App\Repositories\TreeRepository;
+use App\Services\ActivityPeriodService;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\DB;
 
 class TreeService
 {
@@ -195,11 +199,20 @@ class TreeService
         array $rows,
         int $maxDepth,
     ): array {
+        $period = app(ActivityPeriodService::class)->at();
+        $ids = array_map(fn (object $row): int => (int) $row->user_id, $rows);
+        $activities = UserPeriodActivity::where('activity_period_id', $period->id)->whereIn('user_id', $ids)->get()->keyBy('user_id');
+        $rankVolumes = DB::table('binary_tree_volumes')->whereIn('user_id', $ids)->get()->keyBy('user_id');
         $nodes = [];
 
         $rootId = null;
 
         foreach ($rows as $row) {
+            $activity = $activities->get($row->user_id);
+            $activityData = $activity?->only(['is_active', 'program', 'personal_pv', 'personal_pv_without_upgrade', 'left_pv', 'right_pv', 'left_pv_without_upgrade', 'right_pv_without_upgrade', 'expires_at', 'recalculated_at']) ?? [
+                'is_active' => false, 'program' => 'A', 'personal_pv' => '0.00', 'personal_pv_without_upgrade' => '0.00', 'left_pv' => '0.00', 'right_pv' => '0.00', 'left_pv_without_upgrade' => '0.00', 'right_pv_without_upgrade' => '0.00', 'expires_at' => null, 'recalculated_at' => null];
+            $matched = BigDecimal::of($activityData['left_pv'])->isLessThan($activityData['right_pv']) ? $activityData['left_pv'] : $activityData['right_pv'];
+            $activityData = [...$activityData, 'matched_pv' => $matched, 'period_start' => $period->starts_at->toISOString(), 'period_end' => $period->ends_at->toISOString()];
             $rank = PartnerRank::from(
                 (int) $row->rank,
             );
@@ -224,6 +237,8 @@ class TreeService
                 'rightVolume' => $row->right_volume,
 
                 'packageName' => null,
+                'activity' => $activityData,
+                'rankVolumes' => collect((array) $rankVolumes->get($row->user_id))->only(['left_volume_with_upgrade', 'right_volume_with_upgrade', 'left_volume_without_upgrade', 'right_volume_without_upgrade'])->all(),
 
                 'registeredAt' => CarbonImmutable::parse(
                     $row->registered_at,

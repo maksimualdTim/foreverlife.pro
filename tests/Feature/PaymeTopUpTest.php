@@ -186,7 +186,7 @@ final class PaymeTopUpTest extends TestCase
             'services.telegram.bot_token' => 'test-telegram-token',
             'services.telegram.transfers_chat_id' => '-1001234567890',
         ]);
-        Http::fake();
+        Http::fake(['https://api.telegram.org/bottest-telegram-token/sendMessage' => Http::response(['ok' => true])]);
         (new SendPaymeTopUpTelegramNotification($order->id))
             ->handle(app(TelegramTransferNotifier::class), app(PaymentAmountCalculator::class));
 

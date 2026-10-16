@@ -8,12 +8,7 @@ import type {
   TreeSearchResult,
 } from '../types';
 
-import {
-  getAvailableTreePartners,
-  getTree,
-  placeTreePartner,
-  searchTreePartners,
-} from '../api/tree';
+import { getTree, placeTreePartner, searchTreePartners } from '../api/tree';
 
 import { createEmptySlots, findNode } from '../lib/normalize-tree';
 
@@ -107,10 +102,6 @@ export function useBinaryTree(currentUserPublicId: string) {
 
   const [placementTarget, setPlacementTarget] =
     useState<TreePlacementTarget | null>(null);
-
-  const [availablePartners, setAvailablePartners] = useState<
-    TreeSearchResult[]
-  >([]);
 
   const [isPlacingPartner, setIsPlacingPartner] = useState(false);
 
@@ -324,22 +315,28 @@ export function useBinaryTree(currentUserPublicId: string) {
 
   const openPartnerDetails = useCallback((partner: PartnerTreeNode) => {
     setSelectedPartner(partner);
+    void getTree(partner.publicId, 0)
+      .then((fresh) =>
+        setSelectedPartner((selected) =>
+          selected?.publicId === fresh.publicId
+            ? {
+                ...selected,
+                activity: fresh.activity,
+                rankVolumes: fresh.rankVolumes,
+                status: fresh.status,
+              }
+            : selected,
+        ),
+      )
+      .catch(() => {});
   }, []);
 
   const closePartnerDetails = useCallback(() => {
     setSelectedPartner(null);
   }, []);
 
-  const openPlacement = useCallback(async (target: TreePlacementTarget) => {
+  const openPlacement = useCallback((target: TreePlacementTarget) => {
     setPlacementTarget(target);
-
-    try {
-      const partners = await getAvailableTreePartners();
-
-      setAvailablePartners(partners);
-    } catch {
-      setAvailablePartners([]);
-    }
   }, []);
 
   const closePlacement = useCallback(() => {
@@ -369,10 +366,6 @@ export function useBinaryTree(currentUserPublicId: string) {
           return replaceEmptySlot(current, target, placed);
         });
 
-        setAvailablePartners((current) =>
-          current.filter((item) => item.publicId !== partnerPublicId),
-        );
-
         setPlacementTarget(null);
       } finally {
         setIsPlacingPartner(false);
@@ -397,8 +390,6 @@ export function useBinaryTree(currentUserPublicId: string) {
     selectedPartner,
 
     placementTarget,
-
-    availablePartners,
 
     isPlacingPartner,
 

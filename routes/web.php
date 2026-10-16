@@ -8,7 +8,9 @@ use App\Http\Controllers\Auth\SponsorController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\Office\BalanceController;
+use App\Http\Controllers\Office\DashboardController;
 use App\Http\Controllers\Office\NotificationController;
+use App\Http\Controllers\Office\OrderController;
 use App\Http\Controllers\Office\PaymeTopUpController;
 use App\Http\Controllers\Office\PersonalPartnersController;
 use App\Http\Controllers\Office\SettingsController;
@@ -16,7 +18,6 @@ use App\Http\Controllers\Office\StatusController;
 use App\Http\Controllers\Office\TransferController;
 use App\Http\Controllers\Office\TreeController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 require __DIR__.'/website.php';
 
@@ -111,11 +112,11 @@ Route::delete(
     ->name('logout');
 
 Route::middleware(['auth', 'not-banned', 'office-available'])->group(function () {
-    Route::get('/office', function () {
-        return Inertia::render(
-            'office/index',
-        );
-    })->name('office');
+    Route::get('/office', DashboardController::class)->name('office');
+    Route::get('/office/orders', [OrderController::class, 'index'])->name('office.orders.index');
+    Route::get('/office/orders/{order}', [OrderController::class, 'show'])->name('office.orders.show');
+    Route::get('/office/tree/available', [TreeController::class, 'available'])->name('office.tree.available');
+    Route::post('/office/tree/placements', [TreeController::class, 'place'])->name('office.tree.place');
 
     Route::prefix('office/balance')
         ->name('office.balance.')

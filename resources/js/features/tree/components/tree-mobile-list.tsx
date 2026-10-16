@@ -25,6 +25,19 @@ export function TreeMobileList({ node, onToggle, onDetails, onAdd }: Props) {
           ) : (
             <ChevronRight size={16} className="shrink-0 text-brand-purple" />
           )}
+          <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-action-soft text-xs font-semibold text-brand-action">
+            {node.firstName.charAt(0)}
+            {node.lastName.charAt(0)}
+            <span
+              role="img"
+              aria-label={t(
+                node.activity?.is_active
+                  ? 'commerce.active'
+                  : 'commerce.inactive',
+              )}
+              className={`absolute bottom-0 right-0 size-3 rounded-full border-2 border-white ${node.activity?.is_active ? 'bg-green-500' : 'bg-gray-400'}`}
+            />
+          </span>
           <span className="min-w-0">
             <span className="block break-words text-sm font-semibold">
               {node.firstName} {node.lastName}

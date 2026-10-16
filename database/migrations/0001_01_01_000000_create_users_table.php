@@ -23,6 +23,8 @@ return new class extends Migration
             $table->unsignedBigInteger('sponsor_id')->nullable();
 
             $table->decimal('balance', 18, 2)->default(0);
+            $table->decimal('gift_balance', 18, 2)->default(0);
+            $table->boolean('balance_review_required')->default(false);
 
             $table->bigInteger('telegram_user_id')->nullable();
             $table->string('telegram_username')->nullable();

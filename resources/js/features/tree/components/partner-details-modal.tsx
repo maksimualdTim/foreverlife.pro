@@ -1,13 +1,12 @@
+import { ActivityVolumes } from '@/features/commerce/components';
 import i18n from '@/i18n';
-import { formatOfficeNumber } from '@/i18n/number';
 import { officeDateParts } from '@/i18n/date';
 import {
   CalendarDays,
   CircleUserRound,
   Network,
-  Package,
   UserRound,
-  WalletCards,
+  type LucideIcon,
 } from 'lucide-react';
 
 import { Modal, Separator } from '@heroui/react';
@@ -27,10 +26,6 @@ type PartnerDetailsModalProps = {
 
   onClose: () => void;
 };
-
-function formatVolume(value: number): string {
-  return formatOfficeNumber(value);
-}
 
 function formatDate(value: string | null): string {
   if (!value) {
@@ -74,7 +69,7 @@ export function PartnerDetailsModal({
       }}
       variant="blur"
     >
-      <Modal.Container placement="center" size="md">
+      <Modal.Container placement="center" size="lg">
         <Modal.Dialog className="overflow-hidden rounded-2xl border border-default-200 bg-white shadow-xl">
           <Modal.CloseTrigger aria-label={i18n.t('office.tree.close')} />
 
@@ -96,28 +91,22 @@ export function PartnerDetailsModal({
             </div>
           </Modal.Header>
 
-          <Modal.Body className="px-6 py-5">
-            <div className="grid grid-cols-2 gap-3">
-              <VolumeCard
-                label={t('office.tree.leftBranch')}
-                value={partner.leftVolume}
-              />
-
-              <VolumeCard
-                label={t('office.tree.rightBranch')}
-                value={partner.rightVolume}
-              />
-            </div>
-
+          <Modal.Body className="max-h-[70vh] overflow-y-auto px-6 py-5">
+            <ActivityVolumes
+              activity={partner.activity}
+              period={
+                partner.activity
+                  ? {
+                      starts_at: partner.activity.period_start,
+                      ends_at: partner.activity.period_end,
+                    }
+                  : undefined
+              }
+              rankVolumes={partner.rankVolumes}
+            />
             <Separator className="my-5" />
 
             <div className="space-y-1">
-              <DetailsRow
-                icon={Package}
-                label={i18n.t('ui.package')}
-                value={partner.packageName || '—'}
-              />
-
               <DetailsRow icon={CircleUserRound} label={i18n.t('ui.status')}>
                 <PartnerStatus
                   name={partner.status.name}
@@ -158,31 +147,8 @@ export function PartnerDetailsModal({
   );
 }
 
-function VolumeCard({ label, value }: { label: string; value: number }) {
-  useTranslation();
-  return (
-    <div className="rounded-xl border border-default-200 bg-default-50 p-4">
-      <div className="flex items-center gap-2 text-default-500">
-        <WalletCards size={16} strokeWidth={1.8} />
-
-        <span className="text-xs font-medium">{label}</span>
-      </div>
-
-      <div className="mt-2">
-        <span className="text-lg font-semibold text-foreground">
-          {formatVolume(value)}
-        </span>
-
-        <span className="ml-1 text-xs font-medium text-default-400">
-          {i18n.t('ui.points')}
-        </span>
-      </div>
-    </div>
-  );
-}
-
 type DetailsRowProps = {
-  icon: typeof Package;
+  icon: LucideIcon;
 
   label: string;
 

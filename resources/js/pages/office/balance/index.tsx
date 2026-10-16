@@ -35,6 +35,7 @@ export default function BalancePage({
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.75fr)] lg:gap-5">
           <BalanceCard
             balance={wallet.balance}
+            giftBalance={wallet.gift_balance}
             onTopUp={() => setTopUpOpen(true)}
             onSend={() => setTransferOpen(true)}
           />

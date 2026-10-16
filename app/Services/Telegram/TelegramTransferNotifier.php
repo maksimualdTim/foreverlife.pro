@@ -11,6 +11,8 @@ final class TelegramTransferNotifier
 {
     public function send(
         string $message,
+        array $options = [],
+        bool $retry = true,
     ): void {
         $token = config(
             'services.telegram.bot_token',
@@ -38,9 +40,9 @@ final class TelegramTransferNotifier
             );
         }
 
-        Http::timeout(10)
+        $response = Http::connectTimeout(3)->timeout(10)
             ->retry(
-                3,
+                $retry ? 3 : 1,
                 500,
             )
             ->post(
@@ -52,8 +54,12 @@ final class TelegramTransferNotifier
                     'chat_id' => $chatId,
 
                     'text' => $message,
+                    ...$options,
                 ],
             )
             ->throw();
+        if ($response->json('ok') !== true) {
+            throw new RuntimeException('Telegram rejected the message.');
+        }
     }
 }

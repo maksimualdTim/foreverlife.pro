@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Http;
 
+use App\Models\Product;
 use App\Models\TelegramVerification;
 use App\Models\User;
 use App\Services\Auth\TelegramVerificationService;
@@ -167,5 +168,28 @@ class AuthFlowTest extends TestCase
         User::factory()->unverified()->create(['first_name' => 'Visible']);
         User::factory()->create(['first_name' => 'Visible', 'role' => 'manager']);
         $this->getJson('/register/sponsors?search=Visible')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $active->id);
+    }
+
+    public function test_verified_registration_restores_guest_shopping_intent_and_notifies_real_sponsor_once(): void
+    {
+        config(['services.telegram.bot_username' => 'test_bot', 'services.telegram.bot_token' => 'test-token']);
+        Http::preventStrayRequests();
+        Http::fake(['https://api.telegram.org/bottest-token/sendMessage' => Http::response(['ok' => true])]);
+        $sponsor = User::factory()->create();
+        $product = Product::factory()->create();
+        $this->get('/ru/shopping/intent?'.http_build_query(['action' => 'favorites', 'type' => 'product_purchase', 'product_id' => $product->id]))->assertRedirectToRoute('login');
+        $this->post('/register', $this->registrationData($sponsor))->assertRedirect('/register');
+        $pending = session('registration.pending');
+        $service = app(TelegramVerificationService::class);
+        $service->bind($pending['token'], 123);
+        $service->confirmContact(123, '+998901234567', 'partner');
+        preg_match('/(?<!\d)\d{6}(?!\d)/', Http::recorded()->last()[0]['text'], $code);
+        $this->post('/register/verify', ['code' => $code[0]])->assertRedirect('/ru/favorites');
+        $user = User::where('phone', '+998901234567')->sole();
+        $this->assertDatabaseHas('favorites', ['user_id' => $user->id, 'product_id' => $product->id]);
+        $this->assertDatabaseHas('notifications', ['user_id' => $sponsor->id, 'type' => 'new_sponsored_partner']);
+        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseHas('ledger_accounts', ['user_id' => $user->id, 'asset_code' => 'GIFT_BALANCE']);
+        Http::assertSentCount(1);
     }
 }

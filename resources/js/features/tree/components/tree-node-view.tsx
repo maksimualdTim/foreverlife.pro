@@ -57,7 +57,10 @@ export function TreeNodeView({ node, onToggle, onDetails }: TreeNodeViewProps) {
       className="group cursor-pointer outline-none"
     >
       <title>
-        {fullName} — ID: {node.publicId}
+        {fullName} — ID: {node.publicId} ·{' '}
+        {i18n.t(
+          node.activity?.is_active ? 'commerce.active' : 'commerce.inactive',
+        )}
       </title>
 
       {/* Click / hover area */}
@@ -102,6 +105,22 @@ export function TreeNodeView({ node, onToggle, onDetails }: TreeNodeViewProps) {
         className="fill-brand-action/60"
       />
 
+      <circle
+        cx={20}
+        cy={20}
+        r={7}
+        stroke="white"
+        strokeWidth={2}
+        className={
+          node.activity?.is_active ? 'fill-green-500' : 'fill-gray-400'
+        }
+      >
+        <title>
+          {i18n.t(
+            node.activity?.is_active ? 'commerce.active' : 'commerce.inactive',
+          )}
+        </title>
+      </circle>
       {/* Status */}
       {statusIconUrl ? (
         <image

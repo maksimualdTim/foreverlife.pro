@@ -1,13 +1,13 @@
-@props(['id', 'name', 'label', 'value' => '', 'options'])
-<div class="catalog-field" data-select>
+@props(['id', 'name', 'label', 'value' => '', 'options', 'selectAttributes' => []])
+<div {{ $attributes->merge(['class' => 'catalog-field']) }} data-select>
     <label id="{{ $id }}-label" for="{{ $id }}">
         {{ $label }}
     </label>
-    <select id="{{ $id }}" name="{{ $name }}" class="catalog-input" data-native-select>
+    <select id="{{ $id }}" name="{{ $name }}" class="catalog-input" data-native-select {{ new \Illuminate\View\ComponentAttributeBag($selectAttributes) }}>
         @foreach ($options as $optionValue => $optionLabel)
             <option
                 value="{{ $optionValue }}"
-                @selected($value === $optionValue)
+                @selected((string) $value === (string) $optionValue)
             >
                 {{ $optionLabel }}
             </option>
@@ -25,7 +25,7 @@
             data-select-trigger
         >
             <span id="{{ $id }}-value" data-select-value>
-                {{ $options[$value] }}
+                {{ $options[$value] ?? reset($options) }}
             </span>
             <x-website.icon name="chevron-down"/>
         </button>
@@ -43,7 +43,7 @@
                     id="{{ $id }}-option-{{ $loop->index }}"
                     class="select-option"
                     role="option"
-                    aria-selected="{{ $value === $optionValue ? 'true' : 'false' }}"
+                    aria-selected="{{ (string) $value === (string) $optionValue ? 'true' : 'false' }}"
                     tabindex="-1"
                     data-select-option="{{ $optionValue }}"
                 >

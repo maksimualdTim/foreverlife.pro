@@ -98,7 +98,7 @@ final class WebsiteController extends Controller
         $selectedType = $type ?? $request->query('type', '');
         $page = $request->query('page', '1');
         abort_unless(is_string($query) && mb_strlen($query) <= 120, 404);
-        abort_unless(is_string($selectedType) && in_array($selectedType, ['', 'perfumery', 'cosmetics'], true), 404);
+        abort_unless(is_string($selectedType) && in_array($selectedType, ['', 'perfumery', 'cosmetics', 'packages'], true), 404);
         abort_unless(is_scalar($page) && preg_match('/^[1-9][0-9]{0,5}$/D', (string) $page), 404);
         $query = trim($query);
 
@@ -106,7 +106,7 @@ final class WebsiteController extends Controller
             return redirect()->route('website.category', ['locale' => $locale, 'type' => $selectedType, ...array_filter(['q' => $query, 'page' => (int) $page > 1 ? $page : null])], 301);
         }
 
-        $products = array_values(array_filter($this->content->products($locale), fn (array $product): bool => ($selectedType === '' || $product['type'] === $selectedType)
+        $products = array_values(array_filter([...array_values($this->content->packages($locale)), ...array_values($this->content->products($locale))], fn (array $product): bool => ($selectedType === '' || $product['type'] === $selectedType)
             && ($query === '' || str_contains(mb_strtolower($product['name']), mb_strtolower($query)))));
         $paginator = new LengthAwarePaginator(array_slice($products, ((int) $page - 1) * 12, 12), count($products), 12, (int) $page, ['path' => $request->url(), 'query' => array_filter(['q' => $query])]);
         abort_if((int) $page > $paginator->lastPage(), 404);
@@ -181,7 +181,7 @@ final class WebsiteController extends Controller
         }
         $mapping = config('website.redirects')[$path];
         $parameters = $mapping['parameters'];
-        if (str_starts_with($mapping['route'], 'website.')) {
+        if (str_starts_with($mapping['route'], 'website.') || str_starts_with($mapping['route'], 'store.')) {
             $parameters['locale'] = $locale;
         }
         if ($mapping['route'] === 'website.catalog') {

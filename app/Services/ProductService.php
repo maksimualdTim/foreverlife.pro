@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\OrderItem;
 use App\Models\Product;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -46,7 +47,8 @@ final class ProductService
             }
             unset($translation);
 
-            DB::transaction(function () use ($product, $data, $gallery, $translations): void {
+            DB::transaction(function () use ($product, $data, $gallery, $translations, $previousGallery): void {
+                DB::select("SELECT pg_advisory_xact_lock(hashtextextended('commerce-catalog', 0))");
                 $product->fill([
                     'slug' => $data['slug'],
                     'category_key' => $data['category_key'],
@@ -57,13 +59,12 @@ final class ProductService
                 foreach ($data['regions'] as $region => $values) {
                     $product->regions()->updateOrCreate(['region' => $region], $values);
                 }
+                DB::afterCommit(fn () => $this->deleteImages(array_filter($previousGallery, fn (array $image): bool => ! in_array($image['src'], array_column($gallery, 'src'), true))));
             });
         } catch (Throwable $exception) {
             Storage::disk('public')->delete($uploaded);
             throw $exception;
         }
-
-        $this->deleteImages(array_filter($previousGallery, fn (array $image): bool => ! in_array($image['src'], array_column($gallery, 'src'), true)));
 
         return $product;
     }
@@ -71,15 +72,18 @@ final class ProductService
     public function delete(Product $product): void
     {
         $gallery = $product->gallery;
-        $product->delete();
-        $this->deleteImages($gallery);
+        DB::transaction(function () use ($product, $gallery): void {
+            DB::select("SELECT pg_advisory_xact_lock(hashtextextended('commerce-catalog', 0))");
+            $product->delete();
+            DB::afterCommit(fn () => $this->deleteImages($gallery));
+        });
     }
 
     /** @param array<array<string, mixed>> $gallery */
     private function deleteImages(array $gallery): void
     {
         foreach ($gallery as $image) {
-            if (isset($image['path']) && str_starts_with($image['path'], 'products/')) {
+            if (isset($image['path']) && str_starts_with($image['path'], 'products/') && ! OrderItem::referencingImage($image['src'])->exists()) {
                 Storage::disk('public')->delete($image['path']);
             }
         }
